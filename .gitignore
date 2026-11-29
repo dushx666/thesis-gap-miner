@@ -1,0 +1,19 @@
+# ---- 大体量素材：不入库 ----
+# GitHub 单文件硬上限 100MB，此 zip 为 161MB，push 会被服务端直接拒绝
+AI就业文献PDF.zip
+# 58 篇他人已发表论文，共 170MB；属研究素材而非交付成果，且涉及第三方版权
+AI就业文献PDF/
+
+# ---- 系统噪音 ----
+__MACOSX/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- 本地工具配置与内部记忆（非交付物） ----
+.workbuddy/
+.claude/
+
+# ---- 临时产物 ----
+_zt/
+*.tmp
