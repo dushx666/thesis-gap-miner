@@ -99,3 +99,15 @@
 - 主动排除（写入 .gitignore，未入库）：`AI就业文献PDF.zip`（161 MB，超 GitHub 单文件 100 MB 硬限，服务端会拒收）、`AI就业文献PDF/`（58 篇 / 170 MB，他人已发表论文，属素材非成果且涉第三方版权）、`__MACOSX/`、`.workbuddy/`、`.claude/`
 - 未入库说明：原始会话记录 `.workbuddy/projects/**/*.jsonl`（约 7 MB）含工具内部指令细节，不作项目资产；多轮对话的可读版本以 `dialog.md` 为准
 - 本次未改任何代码与正文，仅新增 README.md 与 .gitignore，并向 CHANGELOG、dialog.md 补记发布留痕
+
+### 2026-11-29 16:05 仓库转为公开 + 启用 GitHub Pages
+
+- 变更原因：需求方要求「把仓库转公开，让老师和同学都方便看到」。私有仓库他人无法访问，且私有仓库的 Pages 需付费套餐，故一并启用 Pages 提供在线预览。
+- 仓库属性：`private: true → false`，`visibility: PRIVATE → PUBLIC`。已推送的 git 历史随之公开（当前 37 个文件，无敏感内容，见下「转公开前核验」）。
+- 新增 `index.html`：项目索引首页（首屏主张 + 三步上手 + 六份成果 / 留痕清单 / 三条使用需知），单文件内联样式，支持浅色/深色切换，无外部依赖。
+- 新增 `.nojekyll`：跳过 Jekyll 处理，避免中文文件名与特殊字符被误处理。
+- 在线地址：`https://dushx666.github.io/thesis-gap-miner/`（Pages 源 = main 分支根目录）
+- 订正 6 处过期版本标注（公开后对外可见，属信息错误）：`05-交互原型.html` 的 `<title>`、脚本头注释、`PROTO.version`/`built`/`prd`、左栏说明、报告页脚，由「原型 v0.1 / 对齐 PRD v0.2」改为「原型 v0.2 / 对齐 PRD v0.3」；脚本头注释中「A1–A34」补为「A1–A35（A35 为压缩包导入）」
+- README 第一节重写：由「私有仓库需付费 Pages，请下载 raw 双击」改为「① 在线直接看（Pages 地址）② 下载本地双击」，并说明仓库页不开 Pages 时只显示源码是平台行为；同时澄清「在线原型不联网」与「正式产品原文不出本机」是两件事，不冲突
+- 转公开前核验：全仓扫描邮箱 / 手机号 / 身份证号 / `gh*_` 令牌 / `sk-` 密钥 / 私钥 / 口令字段，零命中；远程文件树 37 个 blob，确认 `.workbuddy/`、`AI就业文献PDF/`（58 篇 / 170MB）、`AI就业文献PDF.zip`（161MB）、`__MACOSX/` 均未入库
+- 回滚方法：`gh repo edit dushx666/thesis-gap-miner --visibility private`（注意：已被搜索引擎或第三方抓取的内容无法收回）

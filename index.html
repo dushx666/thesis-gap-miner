@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文献缺口挖掘与研究选题工具 · 项目索引</title>
+<style>
+:root{
+  --purple:#660874; --purple-2:#8a1a9b; --purple-soft:rgba(102,8,116,.08);
+  --bg:#ffffff; --bg-2:#f7f6f8; --panel:#ffffff;
+  --ink:#161216; --ink-2:#5d5663; --ink-3:#8b8493;
+  --line:#d9d4dd; --line-2:#ece9ef;
+  --ok:#1a7f4b; --ok-bg:#eaf5ee;
+  --warn:#9a6a00; --warn-bg:#fdf3dd;
+}
+html[data-theme="dark"]{
+  --purple:#b06ac0; --purple-2:#cf9bdc; --purple-soft:rgba(176,106,192,.14);
+  --bg:#0e0c10; --bg-2:#15121a; --panel:#141117;
+  --ink:#f3f0f5; --ink-2:#aca5b6; --ink-3:#7d7688;
+  --line:#342d3c; --line-2:#241f2a;
+  --ok:#5cc08a; --ok-bg:#12301f;
+  --warn:#e0a943; --warn-bg:#2e2410;
+}
+*{box-sizing:border-box;border-radius:0}
+body{
+  margin:0;background:var(--bg-2);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,p{margin:0}
+a{color:var(--purple);text-decoration:none}
+a:hover{text-decoration:underline}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;font-variant-numeric:tabular-nums}
+
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:10}
+.brand-mark{width:26px;height:26px;background:var(--purple);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.brand-name{font-weight:700;font-size:13px}
+.brand-sub{font-size:11px;color:var(--ink-2);border-left:1px solid var(--line);padding-left:12px;margin-left:2px}
+.spacer{flex:1}
+.tbtn{border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:12px;padding:5px 10px;cursor:pointer;font-family:inherit}
+.tbtn:hover{border-color:var(--purple);color:var(--purple)}
+
+.wrap{max-width:940px;margin:0 auto;padding:34px 20px 60px}
+
+/* 首屏 */
+.hero{border:1px solid var(--line);background:var(--panel);padding:28px 30px;margin-bottom:22px}
+.kicker{font-size:11px;letter-spacing:.12em;color:var(--purple);font-weight:700;margin-bottom:10px}
+.hero h1{font-size:25px;line-height:1.35;letter-spacing:-.01em;margin-bottom:10px}
+.hero .lede{font-size:14px;color:var(--ink-2);max-width:660px}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.cta{display:inline-flex;align-items:center;gap:8px;background:var(--purple);color:#fff;font-weight:600;font-size:13.5px;padding:11px 18px;border:1px solid var(--purple)}
+.cta:hover{background:var(--purple-2);border-color:var(--purple-2);text-decoration:none}
+.cta.ghost{background:transparent;color:var(--purple);border-color:var(--line)}
+.cta.ghost:hover{background:var(--purple-soft);border-color:var(--purple);color:var(--purple)}
+.cta-note{font-size:11.5px;color:var(--ink-3);margin-top:12px}
+
+/* 步骤 */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:16px 0 26px}
+.step{background:var(--panel);padding:15px 16px}
+.step .n{font-size:11px;font-weight:700;color:var(--purple);letter-spacing:.08em;margin-bottom:5px}
+.step .t{font-size:13px;font-weight:600;margin-bottom:3px}
+.step .d{font-size:12px;color:var(--ink-2);line-height:1.5}
+
+/* 区块 */
+section{margin-bottom:26px}
+.sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sec-head h2{font-size:15px;font-weight:700}
+.sec-head .hint{font-size:11.5px;color:var(--ink-3)}
+
+/* 文件清单 */
+.files{border:1px solid var(--line);background:var(--panel)}
+.file{display:flex;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line-2);align-items:flex-start}
+.file:last-child{border-bottom:0}
+.file:hover{background:var(--purple-soft)}
+.file .name{font-size:13px;font-weight:600;flex:none;width:230px;word-break:break-all}
+.file .desc{font-size:12.5px;color:var(--ink-2);flex:1}
+.file .tag{font-size:10.5px;padding:1px 6px;border:1px solid var(--line);color:var(--ink-3);flex:none;margin-left:auto;white-space:nowrap}
+.file .tag.key{border-color:var(--purple);color:var(--purple)}
+
+/* 说明块 */
+.note{border-left:3px solid var(--purple);background:var(--panel);padding:13px 16px;font-size:12.5px;color:var(--ink-2)}
+.note b{color:var(--ink)}
+.note + .note{margin-top:8px}
+.note.warn{border-left-color:#c99a2e}
+.note ul{margin:6px 0 0;padding-left:18px}
+.note li{margin-bottom:3px}
+
+footer{border-top:1px solid var(--line);margin-top:34px;padding-top:14px;font-size:11.5px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:14px}
+
+@media (max-width:720px){
+  .steps{grid-template-columns:1fr}
+  .file{flex-direction:column;gap:4px}
+  .file .name{width:auto}
+  .file .tag{margin-left:0;align-self:flex-start}
+  .hero{padding:22px 20px}
+  .hero h1{font-size:21px}
+  .brand-sub{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand-mark">缺</div>
+  <div class="brand-name">文献缺口挖掘与研究选题生成工具</div>
+  <div class="brand-sub">清华大学 MEM · 课程项目</div>
+  <div class="spacer"></div>
+  <button class="tbtn" id="themeBtn">深色</button>
+</div>
+
+<div class="wrap">
+
+  <div class="hero">
+    <div class="kicker">项目索引 · 策划阶段 + 交互原型 v0.2</div>
+    <h1>从一批文献里找到研究缺口，<br>并得出站得住的研究选题</h1>
+    <p class="lede">面向研究生的本地化工具：一次导入约 25 篇 PDF，逐篇抽取结构化字段，生成研究方向地形图，在评审台上筛出候选缺口，最终产出带证据链的选题卡与开题报告。所有处理在本机完成，原文不出本机。</p>
+    <div class="cta-row">
+      <a class="cta" href="05-交互原型.html">打开交互原型 →</a>
+      <a class="cta ghost" href="04-PRD.md">读产品需求文档</a>
+    </div>
+    <div class="cta-note">原型为单文件 HTML，无需安装；建议 Chrome / Edge，桌面宽度 1440 体验最佳。</div>
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="n">第一步</div>
+      <div class="t">进入自检页</div>
+      <div class="d">V0 四项环境自检，点「正常环境进入」即可载入演示数据。</div>
+    </div>
+    <div class="step">
+      <div class="n">第二步</div>
+      <div class="t">从 V1 走到 V5</div>
+      <div class="d">导入文献 → 看运行进度 → 圈选地形图 → 校对字段 → 评审缺口。</div>
+    </div>
+    <div class="step">
+      <div class="n">第三步</div>
+      <div class="t">在 V7 看出口</div>
+      <div class="d">选题卡与报告需过三道闸门才能导出，闸门未过会给阻断原因。</div>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-head">
+      <h2>交付成果</h2>
+      <span class="hint">六份主文档 + 配套留痕</span>
+    </div>
+    <div class="files">
+      <div class="file">
+        <div class="name"><a href="01-需求确认清单.md">01-需求确认清单.md</a></div>
+        <div class="desc">3 轮 12 题访谈的收敛结果：谁在用、什么算「找到缺口」、哪些明确不做。</div>
+        <div class="tag">需求</div>
+      </div>
+      <div class="file">
+        <div class="name"><a href="02-产品形态说明书.md">02-产品形态说明书.md</a></div>
+        <div class="desc">四种形态的取舍，选定「C 两段探针」；主线 S0–S7 状态机与三类角色差异。</div>
+        <div class="tag">形态</div>
+      </div>
+      <div class="file">
+        <div class="name"><a href="03-竞品分析报告.md">03-竞品分析报告.md</a></div>
+        <div class="desc">30 个竞品逐项拆解（含开源项目），定位图与 8 条「大家没做好、我们能做好」的机会。</div>
+        <div class="tag">竞品</div>
+      </div>
+      <div class="file">
+        <div class="name"><a href="04-PRD.md">04-PRD.md</a></div>
+        <div class="desc">十三节全文：34 条验收、39 条异常（E-1–E-39）、9 条关键决策（C1–C9）、完成定义与追溯矩阵。</div>
+        <div class="tag key">v0.3</div>
+      </div>
+      <div class="file">
+        <div class="name"><a href="05-交互原型.html">05-交互原型.html</a></div>
+        <div class="desc">单文件零依赖原型，V0–V7 全流程可点，无死链；支持自备 PDF 与 <span class="mono">.zip</span> 整包导入。</div>
+        <div class="tag key">v0.2</div>
+      </div>
+      <div class="file">
+        <div class="name"><a href="06-试用脚本.md">06-试用脚本.md</a></div>
+        <div class="desc">T1–T10 任务卡、8 个观察维度、问题记录表；说明哪些现象属「原型限定」不算缺陷。</div>
+        <div class="tag">v0.2</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>留痕与追溯</h2>
+      <span class="hint">项目纪律要求：决策留痕、版本留痕</span>
+    </div>
+    <div class="files">
+      <div class="file">
+        <div class="name"><a href="dialog.md">dialog.md</a></div>
+        <div class="desc">多轮对话决策台账：逐轮记录需求方原话、结论、依据、影响文件。只追加不覆盖。</div>
+        <div class="tag">对话</div>
+      </div>
+      <div class="file">
+        <div class="name"><a href="CHANGELOG.md">CHANGELOG.md</a></div>
+        <div class="desc">版本对照表与每次变更的原因、自测证据、回滚方法。</div>
+        <div class="tag">变更</div>
+      </div>
+      <div class="file">
+        <div class="name"><a href="versions/">versions/</a></div>
+        <div class="desc">PRD v0.1–v0.3、原型 v0.1–v0.2、试用脚本 v0.1–v0.2 共 7 个历史快照。</div>
+        <div class="tag">快照</div>
+      </div>
+      <div class="file">
+        <div class="name"><a href="screenshots/01_V0_启动自检.png">screenshots/</a></div>
+        <div class="desc">12 张逐页截图，含深色主题与窄屏两档，可直接用作讲义附录。</div>
+        <div class="tag">截图</div>
+      </div>
+      <div class="file">
+        <div class="name"><a href="README.md">README.md</a></div>
+        <div class="desc">仓库导航：怎么打开原型、关键决策一览、未入库内容说明。</div>
+        <div class="tag">导航</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>使用前需知道的三件事</h2>
+    </div>
+    <div class="note">
+      <b>原型不解析正文。</b>演示数据是内置模拟，字段值写死；自备 PDF 与 <span class="mono">.zip</span> 只登记「文件名 + 大小」，用于验证清单与异常分离，不做真实抽取。真实解析属开发阶段（M1）。
+    </div>
+    <div class="note">
+      <b>压缩包只读目录，不解压。</b>拖入 <span class="mono">.zip</span> 只读中央目录取包内文件名与未压缩大小，不产生解压产物、不读正文——这是决策 C9，理由是解压副本会与 C5「默认不复制原件」冲突。<span class="mono">.rar</span> / <span class="mono">.7z</span> 不支持。
+    </div>
+    <div class="note warn">
+      <b>研究素材未入库。</b>58 篇 PDF 素材（约 170 MB）与原始压缩包（161 MB，超 GitHub 单文件 100 MB 硬限）均未上传：属他人已发表论文，是素材而非交付成果。仓库只放策划文档、原型与留痕。
+    </div>
+  </section>
+
+  <footer>
+    <span>清华大学 MEM · 论文方法课程项目</span>
+    <span>·</span>
+    <span>原型 v0.2 / PRD v0.3 / 试用脚本 v0.2</span>
+    <span>·</span>
+    <a href="https://github.com/dushx666/thesis-gap-miner">GitHub 仓库</a>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var btn = document.getElementById("themeBtn");
+  function apply(t){
+    document.documentElement.setAttribute("data-theme", t);
+    btn.textContent = t === "dark" ? "浅色" : "深色";
+    try { localStorage.setItem("idx-theme", t); } catch(e){}
+  }
+  var saved = "light";
+  try { saved = localStorage.getItem("idx-theme") || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch(e){}
+  apply(saved);
+  btn.addEventListener("click", function(){
+    apply(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+})();
+</script>
+</body>
+</html>

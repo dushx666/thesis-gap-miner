@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>文献缺口挖掘与研究选题工具 · 交互原型 v0.1</title>
+<title>文献缺口挖掘与研究选题工具 · 交互原型 v0.2</title>
 <style>
 /* ===== 设计令牌：清华紫 + continuous workbench（直角、纯色、白/黑两态） ===== */
 :root{
@@ -399,17 +399,17 @@ html[data-theme="dark"] .choice button.on{color:#140f18}
 <script>
 "use strict";
 /* =========================================================================
-   05-交互原型.html · v0.1（2026-11-29）
-   严格对齐 04-PRD.md v0.2：V0–V7 页面、S0–S7 状态机（含 S2b/S5a/S5b/S5c）、
-   三道闸门、A1–A34 中可在无后端条件下呈现的交互。
+   05-交互原型.html · v0.2（2026-11-29）
+   严格对齐 04-PRD.md v0.3：V0–V7 页面、S0–S7 状态机（含 S2b/S5a/S5b/S5c）、
+   三道闸门、A1–A35 中可在无后端条件下呈现的交互（A35 为压缩包导入）。
    原型边界：不解析 PDF 正文；自备文件只登记清单；演示数据为内置样例。
    ========================================================================= */
 
 /* ---------- 0. 原型配置 ---------- */
 const PROTO = {
-  version: "v0.1",
-  built: "2026-11-29 15:09",
-  prd: "04-PRD.md v0.2",
+  version: "v0.2",
+  built: "2026-11-29 15:40",
+  prd: "04-PRD.md v0.3",
   pageCount: "V0–V7",
 };
 const DIRS = [
@@ -913,7 +913,7 @@ function renderRail() {
     });
   });
   html += '<div class="rail-group"><span>说明</span></div>' +
-    '<div style="padding:4px 16px 0;font-size:10.5px;color:var(--ink-3);line-height:1.7">原型 v0.1 · 对齐 04-PRD v0.2<br>数据为本机内置样例，不解析 PDF<br>灰色步骤表示前置未完成</div>';
+    '<div style="padding:4px 16px 0;font-size:10.5px;color:var(--ink-3);line-height:1.7">原型 v0.2 · 对齐 04-PRD v0.3<br>数据为本机内置样例，不解析 PDF<br>灰色步骤表示前置未完成</div>';
   $("#rail").innerHTML = html;
   $$("#rail .step").forEach(el => {
     el.addEventListener("click", () => requestGo(el.dataset.go));
@@ -2735,7 +2735,7 @@ function openHelp() {
       "<li>已完成的步骤再点会问「重跑这一步？」，可重跑并覆盖</li>" +
       "<li>按钮变灰时，下方一定写了为什么不能点</li>" +
       "<li>右上角「演示控制」只用于试用，正式版本没有</li></ul>" +
-      '<p class="tiny muted" style="margin-top:10px">对齐 04-PRD.md v0.2 · 原型 v0.1 · 页面 V0–V7 · 状态 S0–S7（含 S2b/S5a/S5b/S5c）</p>',
+      '<p class="tiny muted" style="margin-top:10px">对齐 04-PRD.md v0.3 · 原型 v0.2 · 页面 V0–V7 · 状态 S0–S7（含 S2b/S5a/S5b/S5c）</p>',
     foot: '<button class="btn" data-close="1">开始试</button>',
   });
 }
