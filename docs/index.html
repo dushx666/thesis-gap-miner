@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文档总目录 · 文献缺口挖掘工具</title>
+<style>
+:root{
+  --purple:#660874; --purple-2:#8a1a9b; --purple-soft:rgba(102,8,116,.08);
+  --bg:#ffffff; --bg-2:#f7f6f8; --panel:#ffffff;
+  --ink:#161216; --ink-2:#5d5663; --ink-3:#8b8493;
+  --line:#d9d4dd; --line-2:#ece9ef;
+}
+html[data-theme="dark"]{
+  --purple:#b06ac0; --purple-2:#cf9bdc; --purple-soft:rgba(176,106,192,.14);
+  --bg:#0e0c10; --bg-2:#15121a; --panel:#141117;
+  --ink:#f3f0f5; --ink-2:#aca5b6; --ink-3:#7d7688;
+  --line:#342d3c; --line-2:#241f2a;
+}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--bg-2);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:14px;line-height:1.72;-webkit-font-smoothing:antialiased}
+a{color:var(--purple);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:10}
+.brand-mark{width:26px;height:26px;background:var(--purple);color:#fff;display:grid;place-items:center;
+  font-size:12px;font-weight:700;flex:none}
+.brand-name{font-weight:700;font-size:13px}
+.grp{font-size:11px;color:var(--ink-2);border-left:1px solid var(--line);padding-left:12px}
+.spacer{flex:1}
+.tbtn{border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:12px;
+  padding:5px 10px;cursor:pointer;font-family:inherit}
+.tbtn:hover{border-color:var(--purple);color:var(--purple)}
+.wrap{max-width:900px;margin:0 auto;padding:30px 22px 70px}
+.doc{border:1px solid var(--line);background:var(--panel);padding:34px 40px}
+.doc > *:first-child{margin-top:0}
+h1,h2,h3,h4{line-height:1.35;letter-spacing:-.01em}
+h1{font-size:23px;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+h2{font-size:17px;margin:32px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line-2)}
+h3{font-size:14.5px;margin:24px 0 8px;color:var(--purple)}
+h4{font-size:13.5px;margin:18px 0 6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 13px;padding-left:22px}
+li{margin-bottom:4px}
+li > ul,li > ol{margin-top:4px;margin-bottom:4px}
+strong{font-weight:700}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+blockquote{margin:14px 0;padding:11px 16px;border-left:3px solid var(--purple);
+  background:var(--bg-2);color:var(--ink-2);font-size:13px}
+blockquote p:last-child{margin-bottom:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+  background:var(--bg-2);border:1px solid var(--line-2);padding:1px 4px;color:var(--ink)}
+pre{margin:12px 0;padding:12px 14px;background:var(--bg-2);border:1px solid var(--line-2);
+  overflow-x:auto;line-height:1.62}
+pre code{background:none;border:0;padding:0;font-size:12px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:12.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg-2);font-weight:700;white-space:nowrap}
+tbody tr:nth-child(even){background:rgba(0,0,0,.015)}
+html[data-theme="dark"] tbody tr:nth-child(even){background:rgba(255,255,255,.022)}
+img{max-width:100%;border:1px solid var(--line);margin:8px 0}
+.foot{border-top:1px solid var(--line);margin-top:22px;padding-top:13px;font-size:11.5px;
+  color:var(--ink-3);display:flex;flex-wrap:wrap;gap:14px}
+@media (max-width:720px){ .doc{padding:24px 18px} h1{font-size:20px} .grp{display:none} }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand-mark">缺</div>
+  <div class="brand-name">文档总目录</div>
+  <div class="grp">全部</div>
+  <div class="spacer"></div>
+  <a class="tbtn" href="../index.html">← 成果索引</a>
+  <button class="tbtn" id="themeBtn">深色</button>
+</div>
+<div class="wrap">
+  <div class="doc"><h1>文档总目录</h1>
+<p>共 15 份 HTML，全部由 <code>tools/build-docs.mjs</code> 从仓库根的同名 Markdown 渲染而来。仓库根有 <code>.nojekyll</code>，Pages 会把 <code>.md</code> 以 <code>text/markdown</code> 原样返回，浏览器点击即下载——所以每份文档都另出了一份 HTML。</p>
+<p>需要原始 Markdown 提交或引用，点表中「源文件」列的路径，回仓库根取同名文件。</p>
+<h2>策划文档</h2><table><thead><tr><th>文档</th><th>体积</th><th>源文件</th></tr></thead><tbody>
+<tr><td><a href="01-需求确认清单.html">01 需求确认清单</a></td><td class="num">25 KB</td><td><code>01-需求确认清单.md</code></td></tr>
+<tr><td><a href="02-产品形态说明书.html">02 产品形态说明书</a></td><td class="num">25 KB</td><td><code>02-产品形态说明书.md</code></td></tr>
+<tr><td><a href="03-竞品分析报告.html">03 竞品分析报告</a></td><td class="num">98 KB</td><td><code>03-竞品分析报告.md</code></td></tr>
+<tr><td><a href="04-PRD.html">04 产品需求文档 PRD</a></td><td class="num">127 KB</td><td><code>04-PRD.md</code></td></tr>
+<tr><td><a href="06-试用脚本.html">06 试用脚本</a></td><td class="num">51 KB</td><td><code>06-试用脚本.md</code></td></tr>
+</tbody></table>
+<h2>开发</h2><table><thead><tr><th>文档</th><th>体积</th><th>源文件</th></tr></thead><tbody>
+<tr><td><a href="07-开发计划.html">07 开发计划</a></td><td class="num">48 KB</td><td><code>07-开发计划.md</code></td></tr>
+<tr><td><a href="08-缺陷登记.html">08 缺陷登记</a></td><td class="num">115 KB</td><td><code>08-缺陷登记.md</code></td></tr>
+<tr><td><a href="测试报告.html">测试报告</a></td><td class="num">16 KB</td><td><code>tests/report.md</code></td></tr>
+</tbody></table>
+<h2>提交包</h2><table><thead><tr><th>文档</th><th>体积</th><th>源文件</th></tr></thead><tbody>
+<tr><td><a href="06-MVP-README.html">06-MVP 说明</a></td><td class="num">12 KB</td><td><code>成果文档/杜诗雪-2026210522-1129杨述老师/06-MVP/README.md</code></td></tr>
+<tr><td><a href="04-PRD-全版本.html">04 产品需求文档（v0.3 / v0.2 / v0.1 全版本）</a></td><td class="num">310 KB</td><td><code>成果文档/杜诗雪-2026210522-1129杨述老师/04-PRD（含所有版本）.md</code></td></tr>
+<tr><td><a href="提交包-README.html">提交包总说明</a></td><td class="num">9 KB</td><td><code>成果文档/README.md</code></td></tr>
+<tr><td><a href="过程证据-README.html">过程证据说明</a></td><td class="num">7 KB</td><td><code>成果文档/杜诗雪-2026210522-1129杨述老师/过程证据/README.md</code></td></tr>
+</tbody></table>
+<h2>留痕</h2><table><thead><tr><th>文档</th><th>体积</th><th>源文件</th></tr></thead><tbody>
+<tr><td><a href="dialog.html">对话决策台账</a></td><td class="num">50 KB</td><td><code>dialog.md</code></td></tr>
+<tr><td><a href="CHANGELOG.html">变更日志</a></td><td class="num">52 KB</td><td><code>CHANGELOG.md</code></td></tr>
+<tr><td><a href="README.html">仓库导航 README</a></td><td class="num">20 KB</td><td><code>README.md</code></td></tr>
+</tbody></table>
+<p style="margin-top:26px;font-size:12.5px;color:var(--ink-3)">返回 <a href="../index.html">成果索引</a></p></div>
+  <div class="foot">
+    <span>清华大学 MEM · 论文方法课程项目 · 杜诗雪</span>
+    <span>·</span>
+    <a href="../index.html">成果索引</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById("themeBtn");
+  function apply(t){document.documentElement.setAttribute("data-theme",t);
+    btn.textContent = t==="dark"?"浅色":"深色"; try{localStorage.setItem("idx-theme",t)}catch(e){}}
+  var s="light";
+  try{s=localStorage.getItem("idx-theme")|| (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}
+  apply(s);
+  btn.addEventListener("click",function(){
+    apply(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");});
+})();
+</script>
+</body>
+</html>

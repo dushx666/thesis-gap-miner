@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import net from "node:net";
 import { fileURLToPath } from "node:url";
-import { HOST, PORT_BASE, PORT_TRIES, MAX_BODY_BYTES, SCAN, GATES, TOPICS, MODEL, LLM } from "./lib/config.mjs";
+import { HOST, PORT_BASE, PORT_TRIES, MAX_BODY_BYTES, SCAN, DEEP, GATES, TOPICS, MODEL, LLM } from "./lib/config.mjs";
 import { projectRoot, dataDir, ensureProject, readJson, writeJson, appendLog, listProjects, shortHash } from "./lib/store.mjs";
 import { runSelfCheck } from "./lib/selfcheck.mjs";
 import { scanDir } from "./lib/ingest.mjs";
@@ -461,14 +461,19 @@ function handleGetScan(res, pid) {
   sendJson(res, 200, { scan: scan || null });
 }
 
-// 深抽目标：显式 docIds 优先；否则取 scan.json 排序前 8 篇。
+// 深抽目标：显式 docIds 优先；否则取 scan.json 排序前 DEEP.maxDocs 篇。
+// DEF-032：此处原为字面量 slice(0, 8)，架空了 config.mjs 的 DEEP.maxDocs = 12，
+// 深抽永远只做 8 篇、白扔 4 篇余量。池内缺口条数直接受深抽篇目数影响，
+// 要让池从 3 条长到 ≥8 条，正确的做法是扩证据基数（多深抽几篇），
+// 而不是下调判据阈值（GATES 一个字都不许动）。
 function deepTargets(pid, want) {
   const docs = readDocs(pid);
   const byId = new Map(docs.map((d) => [d.doc_id, d]));
   if (want.length) return want.map((id) => byId.get(id)).filter(Boolean);
   const scan = readJson(path.join(dataDir(pid), "scan.json"), null);
   const ranked = scan && scan.summary && Array.isArray(scan.summary.ranked) ? scan.summary.ranked : [];
-  return ranked.slice(0, 8).map((r) => byId.get(String(r.doc_id))).filter(Boolean);
+  const limit = Math.min(DEEP.maxDocs, DEEP_HARD_MAX);
+  return ranked.slice(0, limit).map((r) => byId.get(String(r.doc_id))).filter(Boolean);
 }
 
 // POST /api/deep {projectId, docIds} → SSE：start / progress / done
@@ -1098,13 +1103,19 @@ async function handleReportExport(req, res) {
   const abs = path.join(dir, fileName);
 
   let buf;
+  // DEF-034：页眉话术只在 report.mjs 一处判定（它知道卡的是深抽还是池内条数），
+  // 这里不再各写一份字面量——上一版在 1112 / 1165 两处硬编码，等于同一件事改三遍，
+  // 结果正文写「缺口不足·非完整报告」、页眉还印「未深抽」，自相矛盾。
+  // report.header 为空但仍需降级时（用户显式点「导出观察清单」且闸门 1 已过），兜一句中性话术。
+  const exportHeader = fallback ? (report.header || "观察清单·仅供参考") : "";
   try {
     buf = buildDocx({
       cover: { ...report.cover, title: report.cover.title || base },
       sections,
       title: report.cover.title || base,
-      // 闸门 1 未过：页眉「未深抽·仅供参考」；闸门已过但用户点名要观察清单：页眉改口径。
-      header: fallback ? (byKey.depth.pass ? "观察清单·仅供参考" : "未深抽·仅供参考") : "",
+      // 闸门 1 未过：页眉按实际卡点印「缺口不足·非完整报告」或「未深抽·仅供参考」；
+      // 闸门已过但用户点名要观察清单：页眉改口径为「观察清单·仅供参考」。
+      header: exportHeader,
     });
     const chk = auditSections(sections, { requireAllSections: !fallback });
     if (!chk.pass) throw Object.assign(new Error(chk.problems.map((x) => x.message).join("；")), { code: "E-DOC" });
@@ -1157,7 +1168,7 @@ async function handleReportExport(req, res) {
     bytes: buf.length,
     gates,
     fallback_only: fallback,
-    header: fallback ? (byKey.depth.pass ? "观察清单·仅供参考" : "未深抽·仅供参考") : "",
+    header: exportHeader,
     audit,
     exports: listReports(pid),
   });

@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 需求确认清单 · 文献缺口挖掘工具</title>
+<style>
+:root{
+  --purple:#660874; --purple-2:#8a1a9b; --purple-soft:rgba(102,8,116,.08);
+  --bg:#ffffff; --bg-2:#f7f6f8; --panel:#ffffff;
+  --ink:#161216; --ink-2:#5d5663; --ink-3:#8b8493;
+  --line:#d9d4dd; --line-2:#ece9ef;
+}
+html[data-theme="dark"]{
+  --purple:#b06ac0; --purple-2:#cf9bdc; --purple-soft:rgba(176,106,192,.14);
+  --bg:#0e0c10; --bg-2:#15121a; --panel:#141117;
+  --ink:#f3f0f5; --ink-2:#aca5b6; --ink-3:#7d7688;
+  --line:#342d3c; --line-2:#241f2a;
+}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--bg-2);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:14px;line-height:1.72;-webkit-font-smoothing:antialiased}
+a{color:var(--purple);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:10}
+.brand-mark{width:26px;height:26px;background:var(--purple);color:#fff;display:grid;place-items:center;
+  font-size:12px;font-weight:700;flex:none}
+.brand-name{font-weight:700;font-size:13px}
+.grp{font-size:11px;color:var(--ink-2);border-left:1px solid var(--line);padding-left:12px}
+.spacer{flex:1}
+.tbtn{border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:12px;
+  padding:5px 10px;cursor:pointer;font-family:inherit}
+.tbtn:hover{border-color:var(--purple);color:var(--purple)}
+.wrap{max-width:900px;margin:0 auto;padding:30px 22px 70px}
+.doc{border:1px solid var(--line);background:var(--panel);padding:34px 40px}
+.doc > *:first-child{margin-top:0}
+h1,h2,h3,h4{line-height:1.35;letter-spacing:-.01em}
+h1{font-size:23px;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+h2{font-size:17px;margin:32px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line-2)}
+h3{font-size:14.5px;margin:24px 0 8px;color:var(--purple)}
+h4{font-size:13.5px;margin:18px 0 6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 13px;padding-left:22px}
+li{margin-bottom:4px}
+li > ul,li > ol{margin-top:4px;margin-bottom:4px}
+strong{font-weight:700}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+blockquote{margin:14px 0;padding:11px 16px;border-left:3px solid var(--purple);
+  background:var(--bg-2);color:var(--ink-2);font-size:13px}
+blockquote p:last-child{margin-bottom:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+  background:var(--bg-2);border:1px solid var(--line-2);padding:1px 4px;color:var(--ink)}
+pre{margin:12px 0;padding:12px 14px;background:var(--bg-2);border:1px solid var(--line-2);
+  overflow-x:auto;line-height:1.62}
+pre code{background:none;border:0;padding:0;font-size:12px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:12.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg-2);font-weight:700;white-space:nowrap}
+tbody tr:nth-child(even){background:rgba(0,0,0,.015)}
+html[data-theme="dark"] tbody tr:nth-child(even){background:rgba(255,255,255,.022)}
+img{max-width:100%;border:1px solid var(--line);margin:8px 0}
+.foot{border-top:1px solid var(--line);margin-top:22px;padding-top:13px;font-size:11.5px;
+  color:var(--ink-3);display:flex;flex-wrap:wrap;gap:14px}
+@media (max-width:720px){ .doc{padding:24px 18px} h1{font-size:20px} .grp{display:none} }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand-mark">缺</div>
+  <div class="brand-name">01 需求确认清单</div>
+  <div class="grp">策划文档</div>
+  <div class="spacer"></div>
+  <a class="tbtn" href="../index.html">← 成果索引</a>
+  <button class="tbtn" id="themeBtn">深色</button>
+</div>
+<div class="wrap">
+  <div class="doc"><h1>需求确认清单：文献缺口挖掘与研究选题生成工具</h1>
+<ul>
+<li>文档版本：v0.1</li>
+<li>确认日期：2026-11-29</li>
+<li>阶段：需求确认（策划阶段，未启用三权分立）</li>
+<li>访谈轮次：3 轮 / 12 题（第 1 轮 4 题、第 2 轮 4 题、第 3 轮 4 题）</li>
+<li>需求方：杜同学（清华大学 MEM，工程管理方向）</li>
+</ul>
+<hr>
+<h2>1. 产品定位与目标用户</h2>
+<h3>1.1 一句话定位</h3>
+<p>面向工程管理（MEM）方向研究生的<strong>单机版</strong>网页工具：导入 20–30 篇 PDF 文献，自动抽取结构化信息、按证据规则识别研究缺口，并产出「1 个主推选题深论证 + 4 个备选速评」的选题论证报告。</p>
+<h3>1.2 目标用户</h3>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>使用者</td>
+<td>仅需求方本人（单用户）</td>
+</tr>
+<tr>
+<td>学科范围</td>
+<td>限定工程管理 / MEM（项目管理、工程经济、智能制造管理、系统工程）</td>
+</tr>
+<tr>
+<td>使用阶段</td>
+<td>开题前的文献综述与选题论证阶段</td>
+</tr>
+<tr>
+<td>技术水平</td>
+<td>会用浏览器、能按文档启动本地程序；不要求懂命令行之外的配置</td>
+</tr>
+<tr>
+<td>不做</td>
+<td>多用户、账号体系、团队协作、云端存储</td>
+</tr>
+</tbody></table>
+<h3>1.3 核心价值主张</h3>
+<p>把&quot;读 30 篇文献 → 归纳局限 → 找空白 → 编出一个能过开题的选题&quot;这件通常耗时 2–3 周的事，压缩到一次批处理 + 一次人工校核，且<strong>每条结论都能回指原文句子</strong>，避免 AI 编造缺口。</p>
+<h3>1.4 差异化（相对通用 AI 对话工具）</h3>
+<table>
+<thead>
+<tr>
+<th>通用对话工具</th>
+<th>本工具</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>凭印象给&quot;研究空白&quot;</td>
+<td>缺口必须绑定 doc_id + 页码 + 原文句，否则不成立</td>
+</tr>
+<tr>
+<td>无文献间对照</td>
+<td>跨文献聚类（方法/样本/结论）后由规则判定冲突与空白</td>
+</tr>
+<tr>
+<td>输出一段话</td>
+<td>输出可交导师的结构化报告（含 GB/T 7714 参考文献）</td>
+</tr>
+<tr>
+<td>上传即出网</td>
+<td>原文永不出本机，仅白名单字段可联网</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>2. 核心场景与任务流</h2>
+<h3>2.1 主场景（唯一主路径）</h3>
+<ol>
+<li><strong>导入</strong>：拖入 20–30 个 PDF（或整个文件夹），系统列队并校验是否含文本层。</li>
+<li><strong>解析与抽取</strong>：逐篇抽取 7 个结构化字段（见 §5.2），显示进度与失败原因，支持断点续跑。</li>
+<li><strong>字段校对</strong>：以&quot;原文段落 ↔ 抽取字段&quot;左右对照方式抽查/修正，标错的字段可锁定不被覆盖。</li>
+<li><strong>缺口挖掘</strong>：按 §6 规则生成缺口清单，每条带类型、证据句、支撑文献、置信度。</li>
+<li><strong>选题生成</strong>：缺口 → 研究问题（PICOT 化）→ 方法路径 → 数据可得性 → 三维评分 → 排序取 5 个。</li>
+<li><strong>报告导出</strong>：一主四辅结构导出 Word（.docx），可选 PDF；参考文献按 GB/T 7714-2015。</li>
+</ol>
+<h3>2.2 支线场景</h3>
+<ul>
+<li><strong>单条核查</strong>（按需联网）：对某条缺口点&quot;核查是否已被研究&quot;，只发送白名单字段，返回近 3 年相似研究列表，人工判断缺口是否仍成立。</li>
+<li><strong>补充批次</strong>：发现某方向文献不足，追加 5–10 篇重跑，已有批次的抽取结果复用，不重算。</li>
+</ul>
+<h3>2.3 明确不做的事（非目标）</h3>
+<ul>
+<li>不做文献管理器（不替代 Zotero/EndNote），不做笔记、标签、阅读批注。</li>
+<li>不做 50 篇以上全自动流水线（超出本期上限，仅预留分批能力）。</li>
+<li>不做全学科通用（判据不追求跨学科泛化）。</li>
+<li>不做自动下载付费全文、不做查重、不做翻译、不做英文报告。</li>
+<li>不做账号、云端同步、多端、遥测上报。</li>
+</ul>
+<hr>
+<h2>3. 功能范围（MVP）</h2>
+<h3>3.1 P0（缺一项即不成立）</h3>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>功能</th>
+<th>判定口径</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F1</td>
+<td>批量 PDF 导入与文本层校验</td>
+<td>支持多选/文件夹；无文本层文件明确标&quot;需 OCR（本期不支持）&quot;并跳过</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>结构化抽取（7 字段）</td>
+<td>每篇输出 §5.2 schema，缺失字段写 <code>null</code>，禁止推测填充</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>原文定位</td>
+<td>每个字段值附 doc_id + 页码 + 句子原文，可点击回跳并高亮</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>缺口识别（6 类规则）</td>
+<td>按 §6 类型与阈值产出 8–20 条，每条带证据与置信度</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>候选选题生成</td>
+<td>5 个，每个含研究问题、方法路径、数据可得性、三维评分与理由</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>报告导出</td>
+<td>一主四辅，.docx 可正常打开，含 6 节结构与参考文献表</td>
+</tr>
+<tr>
+<td>F7</td>
+<td>断点续跑</td>
+<td>进程中断重启后，已完成批次不重跑；失败篇目可单独重试</td>
+</tr>
+<tr>
+<td>F8</td>
+<td>本地数据目录</td>
+<td>项目/文献/结果全部落在本机指定目录，可整体备份与迁移</td>
+</tr>
+</tbody></table>
+<h3>3.2 P1（MVP 后追加）</h3>
+<ul>
+<li>F9 单条缺口联网核查（白名单字段，见 §7.2）。</li>
+<li>F10 字段人工锁定与批量修正（锁定后重跑不覆盖）。</li>
+<li>F11 缺口清单按类型/置信度筛选与人工删除（删除须留痕）。</li>
+<li>F12 报告模板可切换（学院格式 / 通用格式）。</li>
+</ul>
+<h3>3.3 P2（明确本期不做）</h3>
+<ul>
+<li>扫描件 OCR、跨语言（英文文献）深度分析、多用户协作、文献矩阵表导出、自动写作正文。</li>
+</ul>
+<hr>
+<h2>4. 交互页面清单（最小集）</h2>
+<table>
+<thead>
+<tr>
+<th>页面</th>
+<th>关键控件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>P1 导入页</td>
+<td>拖拽区、文件队列、文本层校验结果</td>
+<td>显示&quot;可用/需 OCR/加密&quot;三类状态</td>
+</tr>
+<tr>
+<td>P2 进度页</td>
+<td>批次进度、逐篇日志、失败重试</td>
+<td>支持暂停/继续，关闭页面后回到此页可续跑</td>
+</tr>
+<tr>
+<td>P3 校对页</td>
+<td>左原文 / 右字段、锁定开关</td>
+<td>抽查而非全量，默认展示低置信字段</td>
+</tr>
+<tr>
+<td>P4 缺口工作台</td>
+<td>缺口卡片列表、证据高亮、核查按钮</td>
+<td>点卡片右侧联动原文定位</td>
+</tr>
+<tr>
+<td>P5 选题卡</td>
+<td>5 张卡、三维评分雷达、排序</td>
+<td>可标记&quot;主推&quot;</td>
+</tr>
+<tr>
+<td>P6 报告页</td>
+<td>目录预览、导出 docx/pdf</td>
+<td>导出前可改标题、作者、导师姓名</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>5. 输入输出规格</h2>
+<h3>5.1 输入</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>规格</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>文件格式</td>
+<td>PDF（含文本层）</td>
+</tr>
+<tr>
+<td>单次规模</td>
+<td>20–30 篇（设计基准 25 篇；硬上限 40 篇，超出提示分批）</td>
+</tr>
+<tr>
+<td>语言</td>
+<td>中文为主，英文可处理但质量降级（见 H3）</td>
+</tr>
+<tr>
+<td>元数据</td>
+<td>优先从 PDF 首页/DOI 解析；缺失则要求手工补标题、作者、年份、期刊（仅这 4 项）</td>
+</tr>
+<tr>
+<td>用户约束输入</td>
+<td>可填：导师方向、已开题内容、可获取数据、时间窗（如&quot;近 5 年&quot;）</td>
+</tr>
+</tbody></table>
+<h3>5.2 抽取字段 schema（每篇）</h3>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+<th>缺失处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>doc_id</code></td>
+<td>string</td>
+<td>文件指纹（sha1 前 12 位）</td>
+<td>必需</td>
+</tr>
+<tr>
+<td><code>meta</code></td>
+<td>object</td>
+<td>标题/作者/年份/期刊/DOI</td>
+<td>缺项 <code>null</code></td>
+</tr>
+<tr>
+<td><code>research_question</code></td>
+<td>string</td>
+<td>该文明确陈述的研究问题</td>
+<td><code>null</code></td>
+</tr>
+<tr>
+<td><code>theory_base</code></td>
+<td>string[]</td>
+<td>理论/概念框架</td>
+<td><code>[]</code></td>
+</tr>
+<tr>
+<td><code>method</code></td>
+<td>object</td>
+<td>方法类型、数据来源、样本量与对象、时间跨度</td>
+<td>各子项可 <code>null</code></td>
+</tr>
+<tr>
+<td><code>findings</code></td>
+<td>string[]</td>
+<td>主要结论（≤5 条，逐条带证据句）</td>
+<td><code>[]</code></td>
+</tr>
+<tr>
+<td><code>limitations</code></td>
+<td>string[]</td>
+<td><strong>作者自陈</strong>局限（最强缺口证据，须逐字引用）</td>
+<td><code>[]</code></td>
+</tr>
+<tr>
+<td><code>future_work</code></td>
+<td>string[]</td>
+<td>作者自陈未来研究方向</td>
+<td><code>[]</code></td>
+</tr>
+<tr>
+<td><code>evidence_span</code></td>
+<td>object</td>
+<td>每个字段对应的 <code>{page, char_start, char_end, quote}</code></td>
+<td>必需</td>
+</tr>
+</tbody></table>
+<p><strong>硬规则</strong>：任何字段值若无 <code>evidence_span</code> 支撑，一律视为不可信并降级为 <code>null</code>；禁止模型&quot;补全&quot;。</p>
+<h3>5.3 输出</h3>
+<table>
+<thead>
+<tr>
+<th>产物</th>
+<th>规格</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>缺口清单</td>
+<td>8–20 条；字段：编号、类型(G1–G6)、缺口陈述（≤60 字）、证据句×N、支撑文献、置信度(强/中/弱)、是否已核查</td>
+</tr>
+<tr>
+<td>候选选题</td>
+<td>5 个；字段：选题名、研究问题（PICOT 化）、对应缺口编号、方法路径、数据来源与可得性、三维评分、主要风险</td>
+</tr>
+<tr>
+<td>选题论证报告</td>
+<td>.docx，一主四辅：主报告 2–3 页（背景→文献格局→缺口论证→研究问题→方法路径→预期贡献→风险），速评各 1 页；附 GB/T 7714-2015 参考文献</td>
+</tr>
+<tr>
+<td>中间数据</td>
+<td><code>project.json</code>（配置与进度）、<code>docs/*.json</code>（逐篇抽取）、<code>gaps.json</code>、<code>topics.json</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>6. 缺口判定逻辑与可信度</h2>
+<h3>6.1 缺口类型与可接受证据</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>定义</th>
+<th>可接受证据</th>
+<th>证据强度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>G1 作者自陈局限/未来研究</td>
+<td>原文明确写出 limitation / future research</td>
+<td>逐字引用 + 页码</td>
+<td>强</td>
+</tr>
+<tr>
+<td>G2 结论冲突</td>
+<td>≥2 篇对同一关系给出相反结论</td>
+<td>双方证据句并列</td>
+<td>强</td>
+</tr>
+<tr>
+<td>G3 方法单一</td>
+<td>同一问题仅用单一方法或同一数据集</td>
+<td>方法字段聚类，≥2 篇</td>
+<td>中</td>
+</tr>
+<tr>
+<td>G4 情境/样本空白</td>
+<td>样本集中于某类组织/地区/规模，未被覆盖</td>
+<td>样本字段聚类 + 缺口陈述</td>
+<td>中</td>
+</tr>
+<tr>
+<td>G5 机制未检验</td>
+<td>提及变量关系但无中介/调节检验</td>
+<td>结论 + 方法字段对照</td>
+<td>中弱</td>
+</tr>
+<tr>
+<td>G6 概念未操作化</td>
+<td>同一构念定义或测量不一致</td>
+<td>定义字段对比</td>
+<td>弱</td>
+</tr>
+</tbody></table>
+<h3>6.2 置信度与准入规则</h3>
+<ul>
+<li><strong>进清单</strong>：≥2 条强证据，或 1 强 + 1 中（须为不同文献）。</li>
+<li><strong>仅弱证据</strong>：进入&quot;待验证观察&quot;区，不进报告，可人工升级。</li>
+<li><strong>单篇支撑</strong>：必须显式标注&quot;单篇·弱证据&quot;，且不得进入主推选题。</li>
+<li><strong>去重</strong>：同一 <code>evidence_span</code> 不得支撑超过 2 条缺口；语义相似度 &gt;0.85 的缺口合并。</li>
+</ul>
+<h3>6.3 选题评分</h3>
+<ul>
+<li>创新性（1–5）：缺口强度 × 未被现有文献回答的可能（后者仅来自库内证据，须说明&quot;库内未见&quot;而非&quot;学界未见&quot;）。</li>
+<li>可行性（1–5）：数据可得性 + 方法门槛 + 周期。</li>
+<li>证据度（1–5）：支撑文献数与证据强度。</li>
+<li>排序：加权（0.4 / 0.35 / 0.25），取 Top5；主推 = 三项均 ≥3 且证据度最高者。</li>
+</ul>
+<p><strong>表述纪律</strong>：所有&quot;未被研究&quot;结论必须写成&quot;在本批 25 篇文献范围内未见&quot;，禁止出现&quot;学界空白&quot;&quot;首次提出&quot;等绝对化表述。</p>
+<hr>
+<h2>7. 技术边界、依赖与合规</h2>
+<h3>7.1 技术路线（受&quot;原文不出本机&quot;约束）</h3>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>选型</th>
+<th>约束说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>形态</td>
+<td>本地服务 + 浏览器访问 <code>127.0.0.1</code></td>
+<td>满足&quot;网页版&quot;体验，数据不出本机</td>
+</tr>
+<tr>
+<td>模型</td>
+<td>本机开源模型（8–12GB 显存档，7B–14B 量化）</td>
+<td><strong>不可用云端 API</strong>；14B Q4 为质量档，显存不足降 8B（见 H4）</td>
+</tr>
+<tr>
+<td>PDF 解析</td>
+<td>本地解析库抽文本 + 章节切分</td>
+<td>不支持扫描件 OCR（见 H2）</td>
+</tr>
+<tr>
+<td>存储</td>
+<td>本地文件（JSON）+ 轻量本地库</td>
+<td>无云端、无账号</td>
+</tr>
+<tr>
+<td>联网</td>
+<td>仅&quot;单条核查&quot;按需调用学术检索接口</td>
+<td>白名单字段，见 §7.2</td>
+</tr>
+</tbody></table>
+<h3>7.2 合规红线（已与需求方裁决）</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原文</td>
+<td>PDF 正文、引文、样本量、结论数值<strong>永不出本机</strong></td>
+</tr>
+<tr>
+<td>可出网字段</td>
+<td>仅：缺口抽象描述（≤120 字）、作者名、期刊名、年份</td>
+</tr>
+<tr>
+<td>风险声明</td>
+<td>需求方已知悉：作者+期刊+缺口描述的组合可能被反推研究方向；此为其主动放开的边界</td>
+</tr>
+<tr>
+<td>日志</td>
+<td>本地日志不得记录 PDF 正文片段；核查请求须可在设置页查看与清除</td>
+</tr>
+<tr>
+<td>数据归属</td>
+<td>所有数据留在本机目录，可一键删除项目；不做遥测</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>8. 可测验收标准</h2>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>标准</th>
+<th>通过判定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A1</td>
+<td>文本层 PDF 导入成功率</td>
+<td>25 篇中 ≥24 篇解析成功，失败项有明确原因</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>抽取字段完整性</td>
+<td>7 字段全部产出；缺失为 <code>null</code> 而非编造（抽检 20 个字段，0 处臆造）</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>引文可溯源</td>
+<td>随机抽 30 条证据句，100% 能在标注页码定位且逐字一致（脚本校验）</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>缺口质量</td>
+<td>8–20 条；≥2 篇支撑占比 ≥70%；每条类型判定正确（人工抽检 10 条全对）</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>选题可落地</td>
+<td>5 个选题均含研究问题/方法/数据可得性/三维评分，无&quot;待补充&quot;占位</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>报告可用</td>
+<td>导出 .docx 正常打开，6 节齐全，参考文献按 GB/T 7714-2015，可直接发导师</td>
+</tr>
+<tr>
+<td>A7</td>
+<td>断点续跑</td>
+<td>处理到第 3 批时强杀进程，重启后已完成批次不重跑</td>
+</tr>
+<tr>
+<td>A8</td>
+<td>本地性</td>
+<td>网络监控下，除核查请求外无任何外发；核查请求仅含白名单字段</td>
+</tr>
+<tr>
+<td>A9</td>
+<td>稳定性</td>
+<td>8–12GB 显存不 OOM；单批 5 篇 ≤15 分钟（速度非硬指标，允许慢）</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>9. 显式假设清单</h2>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>假设</th>
+<th>若不成立的影响</th>
+<th>变更代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>H1</td>
+<td>单用户、本机部署、浏览器访问 localhost</td>
+<td>若改为云端公开服务：需账号、脱敏、审核、限流</td>
+<td>+3–4 周，且与&quot;原文不出本机&quot;冲突，须重定合规方案</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>输入均为含文本层的 PDF，扫描件不做 OCR</td>
+<td>若大量扫描件：需加 OCR 模块，识别错误会污染证据句</td>
+<td>+1–2 周，证据可信度下降需二次校对</td>
+</tr>
+<tr>
+<td>H3</td>
+<td>文献以中文为主，英文可处理但降级</td>
+<td>若英文占比超 60%：小模型长文理解不足，需换更大模型或分节摘要</td>
+<td>质量下降一档，或提高硬件门槛</td>
+</tr>
+<tr>
+<td>H4</td>
+<td>以 14B 量化模型为主引擎（8–12GB 显存）</td>
+<td>显存不足降 8B：缺口类型 G5/G6 识别率明显下降</td>
+<td>降级可接受；升级需 ≥16GB 显存</td>
+</tr>
+<tr>
+<td>H5</td>
+<td>用户愿意在 P3 校对页抽查字段（人在环）</td>
+<td>若要求全自动零校对：错误会被放大到报告</td>
+<td>需引入交叉验证与自检机制，+2 周</td>
+</tr>
+<tr>
+<td>H6</td>
+<td>本期上限 20–30 篇（硬上限 40）</td>
+<td>若需 50+：需分批调度、存储与算力优化</td>
+<td>+2 周，且单次耗时显著上升</td>
+</tr>
+<tr>
+<td>H7</td>
+<td>学术检索接口（作者+标题维度）可用</td>
+<td>若接口不可用：核查功能降级为手动检索</td>
+<td>功能缺失，不影响主链路</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>10. 待定项与决策记录</h2>
+<h3>10.1 待定项</h3>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>待定内容</th>
+<th>需要什么才能定</th>
+<th>责任方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D1</td>
+<td>本地模型最终选型（Qwen3-14B / GLM-4-9B / Llama3.1-8B 等）</td>
+<td>在目标机器上跑同一批 5 篇做抽取对齐率实测</td>
+<td>需求方 + 开发</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>OCR 是否进 v1</td>
+<td>统计现有 PDF 中扫描件占比</td>
+<td>需求方</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>核查所用检索后端（Semantic Scholar / OpenAlex / Crossref）</td>
+<td>各接口对中文期刊的覆盖率实测</td>
+<td>开发</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>报告模板是否需贴合学院开题格式</td>
+<td>提供学院开题报告模板一份</td>
+<td>需求方</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>英文文献占比</td>
+<td>抽样统计现有文献库</td>
+<td>需求方</td>
+</tr>
+</tbody></table>
+<h3>10.2 决策记录（访谈原话摘要）</h3>
+<table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>决策点</th>
+<th>结论</th>
+<th>需求方原话/选择</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>R1</td>
+<td>使用者</td>
+<td>仅自己使用</td>
+<td>选择&quot;仅自己使用&quot;</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>核心产物</td>
+<td>缺口清单 + 3-5 候选选题 + 选题论证报告（不做文献矩阵）</td>
+<td>多选三项，未选&quot;文献对比矩阵&quot;</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>文献输入</td>
+<td>只上传 PDF 全文</td>
+<td>仅选&quot;上传 PDF 全文&quot;，排除 DOI 清单与 Zotero 导入</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>缺口依据</td>
+<td>仅文献内部证据 + 自有约束（不联网、不用模型通用知识）</td>
+<td>选&quot;仅上传文献内部、用户自有约束&quot;</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>学科范围</td>
+<td>限定工程管理 / MEM</td>
+<td>选择&quot;限定工程管理/MEM&quot;</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>数据合规</td>
+<td>文献不能出本机 → 排除云端 API，走本地模型</td>
+<td>选择&quot;不能出本机&quot;</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>验收口径</td>
+<td>缺口可溯源、选题可落地、报告可直接发导师（速度非硬指标）</td>
+<td>三项多选，未选&quot;20 篇 ≤10 分钟&quot;</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>时效取舍</td>
+<td>折中：默认离线，提供&quot;按需核查&quot;按钮</td>
+<td>选择&quot;折中：按需核查&quot;</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>本地算力</td>
+<td>独显 8–12GB → 7B–14B 量化档</td>
+<td>选择&quot;独显 8–12GB&quot;</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>文献规模</td>
+<td>20–30 篇，需分批与断点续跑</td>
+<td>选择&quot;20–30 篇&quot;</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>核查口径冲突</td>
+<td>裁决：作者/期刊名可出网，原文/引文/样本/结论不出网</td>
+<td>选择&quot;需带作者/期刊&quot;（与&quot;不出本机&quot;存在张力，已记入 §7.2 风险）</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>报告形态</td>
+<td>一主四辅，一次成型</td>
+<td>选择&quot;一主四辅，一次成型&quot;</td>
+</tr>
+</tbody></table>
+<h3>10.3 遗留冲突（已裁决，但需在实施时反复校验）</h3>
+<ul>
+<li>「原文不出本机」vs「核查需带作者/期刊」：按字段白名单执行，实施时须做网络层校验（A8），任何新增出网字段必须经需求方书面确认。</li>
+</ul>
+</div>
+  <div class="foot">
+    <span>清华大学 MEM · 论文方法课程项目 · 杜诗雪</span>
+    <span>·</span>
+    <a href="../index.html">成果索引</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById("themeBtn");
+  function apply(t){document.documentElement.setAttribute("data-theme",t);
+    btn.textContent = t==="dark"?"浅色":"深色"; try{localStorage.setItem("idx-theme",t)}catch(e){}}
+  var s="light";
+  try{s=localStorage.getItem("idx-theme")|| (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}
+  apply(s);
+  btn.addEventListener("click",function(){
+    apply(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");});
+})();
+</script>
+</body>
+</html>

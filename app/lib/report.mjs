@@ -245,6 +245,18 @@ export function buildReport({ project, scan, gapDoc, topicDoc, verifyReport, dee
     fallbackOnly = true;
   }
 
+  // DEF-034：闸门 1 是两个条件的合取（深抽 ≥1 且 池内 ≥8），原先一律印「未深抽·仅供参考」，
+  // 但本轮深抽 12 篇早已达标，卡住的是「池内 6 条 < 8 条」——页眉把失败原因说反了，
+  // 老师看文档会误以为没做深抽。按 04-PRD A29 选 (c) 的验收原文，缺口不足时应印
+  // 「缺口不足·非完整报告」。这里按实际卡点分档，让页眉与事实一致。
+  const deepOk = deepCount >= GATES.deepMin;
+  const poolOk = pool.length >= GATES.gapPoolMin;
+  const fallbackHeader = !fallbackOnly
+    ? ""
+    : !deepOk
+      ? "未深抽·仅供参考"
+      : "缺口不足·非完整报告";
+
   return {
     cover: {
       title: (project && project.cover && project.cover.title) || (primary ? primary.name : ""),
@@ -253,7 +265,7 @@ export function buildReport({ project, scan, gapDoc, topicDoc, verifyReport, dee
       mentor: (project && project.cover && project.cover.mentor) || "",
       date: (project && project.cover && project.cover.date) || "",
     },
-    header: fallbackOnly ? "未深抽·仅供参考" : "",
+    header: fallbackHeader,
     sections,
     range,
     audit,
@@ -263,13 +275,26 @@ export function buildReport({ project, scan, gapDoc, topicDoc, verifyReport, dee
     blocked,
     fallback_only: fallbackOnly,
     // 观察清单章节常备：闸门 1 未过时自动走它；闸门全过时用户也可显式导出留档。
+    // DEF-034：04-PRD §3.5 / A29 对选 (c) 的定义是「以 5–7 条导出观察清单」，指的是
+    // 池内那几条（本轮池正好 6 条，正落在 5–7 区间），不是观察区那些单篇弱证据。
+    // 原实现只导 observed，把已 100% 回跳回验 + 语义校验通过的池内 6 条整批丢掉，
+    // 交付物反而比实际成果更差。这里改为「池内条目（带证据页码）+ 观察区附录」。
     fallback_sections: [
       {
         heading: "观察清单",
         paragraphs: [
-          `本文件只列观察区条目（单篇·弱证据），不作为论证依据。深抽 ${deepCount} 篇、池内缺口 ${pool.length} 条、观察区 ${observed.length} 条。`,
-          `完整报告要求：深抽 ≥${GATES.deepMin} 篇且池内缺口 ≥${GATES.gapPoolMin} 条。未达线时导出本清单，整篇页眉标注「未深抽·仅供参考」。`,
+          `本文件为降级交付物（页眉：${fallbackHeader}），不作为完整报告的论证依据。深抽 ${deepCount} 篇、池内缺口 ${pool.length} 条、观察区 ${observed.length} 条。`,
+          `完整报告要求：深抽 ≥${GATES.deepMin} 篇且池内缺口 ≥${GATES.gapPoolMin} 条。本次深抽${deepOk ? `已达标（${deepCount} 篇）` : `未达标（${deepCount} 篇）`}；卡点为池内缺口 ${pool.length} 条，距门槛还差 ${Math.max(0, GATES.gapPoolMin - pool.length)} 条。`,
+          `池内 ${pool.length} 条均已通过回跳回验与语义校验（回验率 ${(vr.rate * 100).toFixed(1)}%），证据可逐条回原文核对；因条数未达线，不得作为论证基础，仅供选题方向参考。`,
         ],
+        bullets: pool.map((g) => {
+          const q = (g.evidence || []).slice(0, 2).map((e) => `「${e.quote}」（PDF 第 ${e.page == null ? "—" : e.page} 页）`).join("；");
+          return `${g.gap_id}｜${g.type_label}｜${g.statement}｜置信度${g.confidence}｜支撑 ${supportN(g)} 篇${q ? `｜证据：${q}` : ""}`;
+        }),
+      },
+      {
+        heading: "观察区条目（单篇·弱证据）",
+        paragraphs: ["以下条目仅 1 篇支撑，按规格不计入池，仅登记备查。"],
         bullets: observed.map((g) => `${g.gap_id}｜${g.type_label}｜${g.statement}｜支撑 ${supportN(g)} 篇`),
       },
     ],

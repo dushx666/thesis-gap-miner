@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 开发计划 · 文献缺口挖掘工具</title>
+<style>
+:root{
+  --purple:#660874; --purple-2:#8a1a9b; --purple-soft:rgba(102,8,116,.08);
+  --bg:#ffffff; --bg-2:#f7f6f8; --panel:#ffffff;
+  --ink:#161216; --ink-2:#5d5663; --ink-3:#8b8493;
+  --line:#d9d4dd; --line-2:#ece9ef;
+}
+html[data-theme="dark"]{
+  --purple:#b06ac0; --purple-2:#cf9bdc; --purple-soft:rgba(176,106,192,.14);
+  --bg:#0e0c10; --bg-2:#15121a; --panel:#141117;
+  --ink:#f3f0f5; --ink-2:#aca5b6; --ink-3:#7d7688;
+  --line:#342d3c; --line-2:#241f2a;
+}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--bg-2);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:14px;line-height:1.72;-webkit-font-smoothing:antialiased}
+a{color:var(--purple);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:10}
+.brand-mark{width:26px;height:26px;background:var(--purple);color:#fff;display:grid;place-items:center;
+  font-size:12px;font-weight:700;flex:none}
+.brand-name{font-weight:700;font-size:13px}
+.grp{font-size:11px;color:var(--ink-2);border-left:1px solid var(--line);padding-left:12px}
+.spacer{flex:1}
+.tbtn{border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:12px;
+  padding:5px 10px;cursor:pointer;font-family:inherit}
+.tbtn:hover{border-color:var(--purple);color:var(--purple)}
+.wrap{max-width:900px;margin:0 auto;padding:30px 22px 70px}
+.doc{border:1px solid var(--line);background:var(--panel);padding:34px 40px}
+.doc > *:first-child{margin-top:0}
+h1,h2,h3,h4{line-height:1.35;letter-spacing:-.01em}
+h1{font-size:23px;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+h2{font-size:17px;margin:32px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line-2)}
+h3{font-size:14.5px;margin:24px 0 8px;color:var(--purple)}
+h4{font-size:13.5px;margin:18px 0 6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 13px;padding-left:22px}
+li{margin-bottom:4px}
+li > ul,li > ol{margin-top:4px;margin-bottom:4px}
+strong{font-weight:700}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+blockquote{margin:14px 0;padding:11px 16px;border-left:3px solid var(--purple);
+  background:var(--bg-2);color:var(--ink-2);font-size:13px}
+blockquote p:last-child{margin-bottom:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+  background:var(--bg-2);border:1px solid var(--line-2);padding:1px 4px;color:var(--ink)}
+pre{margin:12px 0;padding:12px 14px;background:var(--bg-2);border:1px solid var(--line-2);
+  overflow-x:auto;line-height:1.62}
+pre code{background:none;border:0;padding:0;font-size:12px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:12.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg-2);font-weight:700;white-space:nowrap}
+tbody tr:nth-child(even){background:rgba(0,0,0,.015)}
+html[data-theme="dark"] tbody tr:nth-child(even){background:rgba(255,255,255,.022)}
+img{max-width:100%;border:1px solid var(--line);margin:8px 0}
+.foot{border-top:1px solid var(--line);margin-top:22px;padding-top:13px;font-size:11.5px;
+  color:var(--ink-3);display:flex;flex-wrap:wrap;gap:14px}
+@media (max-width:720px){ .doc{padding:24px 18px} h1{font-size:20px} .grp{display:none} }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand-mark">缺</div>
+  <div class="brand-name">07 开发计划</div>
+  <div class="grp">开发</div>
+  <div class="spacer"></div>
+  <a class="tbtn" href="../index.html">← 成果索引</a>
+  <button class="tbtn" id="themeBtn">深色</button>
+</div>
+<div class="wrap">
+  <div class="doc"><h1>开发计划（MVP v0.1）：文献缺口挖掘与研究选题生成工具</h1>
+<ul>
+<li>文档版本：v0.3</li>
+<li>编写日期：2026-12-02（v0.3 修订：§7 验收口径内部不一致已纠正——A21/A26/A27/A29/A32/A34 由 N/A 表移入判定表，判定 27 条 / N/A 8 条，A1–A35 全覆盖；v0.2 修订为推理运行时改 node-llama-cpp 与耗时改实测，均见 §11）</li>
+<li>上游依据：<code>04-PRD.md</code> v0.3（开发范围唯一依据）、<code>2026-杜诗雪-文献缺口挖掘与研究选题.html</code>（= 05-交互原型 v0.2，交互与视觉基线）</li>
+<li>阶段：MVP 开发（启用三权分立，角色见 §8）</li>
+<li>本文地位：<strong>本轮开发的执行依据</strong>。与 PRD 冲突时以 PRD 为准；本文只做「取哪些、缓哪些、为什么」，不改判定式。</li>
+</ul>
+<hr>
+<h2>0. 任务书（需求方原话的专业化重述）</h2>
+<blockquote>
+<p>依据 <code>04-PRD.md</code> v0.3 与交互原型 v0.2，编制《MVP 开发计划》，并按计划交付一个可运行的最小可用版本。
+须实现 PRD §5.1 状态机的最小闭环，即四段可判定能力：
+<strong>① 输入</strong>——批量 PDF 导入、文本层校验、页级文本落盘（F1 / M0-4 / M0-5）；
+<strong>② 抽取</strong>——七字段结构化抽取，每字段附「文档 + 物理页码 + 字符区间 + 原句」可回跳证据（F2 / F3 / M1-6 / M2-1）；
+<strong>③ 判缺</strong>——G1–G6 判定，含准入、去重合并、观察区分流与导出前引文回验（F4 / F14 / M1-7 / M2-2）；
+<strong>④ 成题</strong>——5 个候选选题（PICOT 化问题 + 方法路径 + 数据可得性 + 三维评分及理由），标 1 主推并导出 .docx（F5 / F6 / M1-9 / M1-10）。
+过程遵循 <code>CLAUDE.md</code> §3 三权分立：Dev / Test / Accept 三个独立上下文 Agent，互不兼任；证据链 <code>tests/report.md</code> → 验收清单 → 用户终裁，缺一环视为未完成。
+完成定义不是「功能都写了」，而是「固定语料上跑通一次、产物每条可点回原文、验收清单逐条有 PASS/FAIL 与证据」。</p>
+</blockquote>
+<p><strong>需求方已裁决的两项</strong>（2026-12-02）：</p>
+<ol>
+<li>推理通道：<strong>只做本地模型接入</strong>，不引入任何云端 API；</li>
+<li>交付边界：<strong>主链路闭环</strong>，非全量 P0。</li>
+</ol>
+<hr>
+<h2>1. 边界：本次做什么、不做什么</h2>
+<h3>1.1 进本次验收（22 项任务）</h3>
+<table>
+<thead>
+<tr>
+<th>里程碑</th>
+<th>任务</th>
+<th>PRD 编号</th>
+<th>对应验收</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D1 骨架</td>
+<td>本地服务 + 127.0.0.1 + 端口探测 + 单进程启动脚本</td>
+<td>M0-1</td>
+<td>A21（降级判）</td>
+</tr>
+<tr>
+<td>D1 骨架</td>
+<td>项目数据目录、<code>project.json</code>、相对路径自定位</td>
+<td>M0-2</td>
+<td>A16（部分）</td>
+</tr>
+<tr>
+<td>D1 骨架</td>
+<td>本地模型接入 + 四项自检 + 三出口 + 黄条</td>
+<td>M0-3 / M0-6</td>
+<td>A15、A34</td>
+</tr>
+<tr>
+<td>D1 骨架</td>
+<td>依赖登记表（§5）</td>
+<td>M0-7</td>
+<td>DoD-4</td>
+</tr>
+<tr>
+<td>D2 导入</td>
+<td>PDF 解析、四区段切分、乱码检测、token 统计</td>
+<td>M0-4</td>
+<td>A1、A31</td>
+</tr>
+<tr>
+<td>D2 导入</td>
+<td>页级文本落盘 + UTF-16/码点双偏移 + 归一文本</td>
+<td>M0-5</td>
+<td>A3</td>
+</tr>
+<tr>
+<td>D2 导入</td>
+<td>导入体检、四态分类、sha1 去重、耗时预估、<code>.zip</code> 清单</td>
+<td>M1-1</td>
+<td>A1、A14、A35</td>
+</tr>
+<tr>
+<td>D2 导入</td>
+<td>研究约束采集（可跳过）</td>
+<td>M1-1b</td>
+<td>A5</td>
+</tr>
+<tr>
+<td>D3 抽取</td>
+<td>第一段轻量抽取 + 打分排序 + 逐篇落点</td>
+<td>M1-2</td>
+<td>A2、A10、A26</td>
+</tr>
+<tr>
+<td>D3 抽取</td>
+<td>S2b 归位与聚类（4–6 方向、簇 ≤8）</td>
+<td>M1-3</td>
+<td>A10、A11</td>
+</tr>
+<tr>
+<td>D3 抽取</td>
+<td>三类标记与理由（<code>⚡</code> 含双侧原句）</td>
+<td>M1-4</td>
+<td>A11、A26</td>
+</tr>
+<tr>
+<td>D3 抽取</td>
+<td>圈选双闸门（≤3 格、8–12 篇）</td>
+<td>M1-5</td>
+<td>A25</td>
+</tr>
+<tr>
+<td>D4 深抽</td>
+<td>第二段区段深抽（7 字段 + span 数组）</td>
+<td>M1-6</td>
+<td>A2、A3</td>
+</tr>
+<tr>
+<td>D4 深抽</td>
+<td><code>evidence_span</code> 硬规则校验</td>
+<td>M2-1</td>
+<td>A2、A3</td>
+</tr>
+<tr>
+<td>D5 判缺</td>
+<td>G1–G6 两阶段判定、准入、3-gram 去重、span 限用</td>
+<td>M1-7</td>
+<td>A4、A23、A27</td>
+</tr>
+<tr>
+<td>D5 判缺</td>
+<td>评审台三态 + 观察区 + 缺口不足三选一</td>
+<td>M1-8</td>
+<td>A4、A29</td>
+</tr>
+<tr>
+<td>D6 成题</td>
+<td>选题生成（PICOT、三维评分与理由、主推准入）</td>
+<td>M1-9</td>
+<td>A5、A24</td>
+</tr>
+<tr>
+<td>D6 成题</td>
+<td>报告生成（7 节 + 一主四辅 + 封面 + 附录）</td>
+<td>M1-10</td>
+<td>A6、A19、A30</td>
+</tr>
+<tr>
+<td>D6 成题</td>
+<td>引文回验（分母快照、降级、标黄不删）</td>
+<td>M2-2</td>
+<td>A13</td>
+</tr>
+<tr>
+<td>D6 成题</td>
+<td>表述护栏（5 词 + 10 变体）</td>
+<td>M2-3</td>
+<td>A18</td>
+</tr>
+<tr>
+<td>D6 成题</td>
+<td>三道闸门</td>
+<td>M3-1</td>
+<td>A12、A13、A18</td>
+</tr>
+<tr>
+<td>D6 成题</td>
+<td>验收语料 + 用例集 + 测试报告</td>
+<td>M5-0 / M5-1 / M5-2</td>
+<td>全部</td>
+</tr>
+</tbody></table>
+<h3>1.2 不进本次验收（登记为 v1.1 已知缺口，界面与 README 双处声明）</h3>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>PRD 编号</th>
+<th>缓做理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>追加批次与增量合并</td>
+<td>M1-11</td>
+<td>跨批去重与圈选保留是独立子系统，不影响「一次跑通」</td>
+</tr>
+<tr>
+<td>断点续跑 + 暂停/继续</td>
+<td>M3-2</td>
+<td>本次实现「批次级 checkpoint + 重启可恢复」，不做模型句柄释放与暂停（E-38）</td>
+</tr>
+<tr>
+<td>失败清单一键重试</td>
+<td>M3-3</td>
+<td>本次仅「跳过并记录」，重试需重跑整批</td>
+</tr>
+<tr>
+<td>翻译校对页完整交互</td>
+<td>M3-4</td>
+<td>保留 V4 页面与「改字段→标依据已更新」回边，不做字段级锁定</td>
+</tr>
+<tr>
+<td>异常矩阵全 38 条</td>
+<td>M3-5</td>
+<td>本次实现 12 条高频（见 §7.3），其余记 N/A</td>
+</tr>
+<tr>
+<td>并发写隔离（<code>.lock</code>）</td>
+<td>M3-6</td>
+<td>单用户单标签页场景，本次仅写 <code>.lock</code> 占位不实现仲裁</td>
+</tr>
+<tr>
+<td>原件重定位</td>
+<td>M3-7</td>
+<td>依赖「原件被移动」场景，本次记录 sha1 供 v1.1 使用</td>
+</tr>
+<tr>
+<td>可复现 diff</td>
+<td>M2-5</td>
+<td>本次固定 temperature=0、seed=42 并落 <code>runs/</code>，不做两次运行比对</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>范围纪律</strong>：以上任何一项若要提前做，须先在 <code>dialog.md</code> 提变更申请并由需求方书面批准（<code>CLAUDE.md</code> §4）。</p>
+</blockquote>
+<hr>
+<h2>2. 环境实测与降级声明（本次最关键的事实）</h2>
+<h3>2.1 实测值（2026-12-02，本机）</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>PRD 要求（M0-3 / DP-6）</th>
+<th>实测</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GPU 显存</td>
+<td>8–12GB</td>
+<td><strong>2GB</strong>（NVIDIA GeForce MX450）</td>
+<td><strong>不达标</strong></td>
+</tr>
+<tr>
+<td>内存</td>
+<td>≥16GB（建议 32GB）</td>
+<td>15.7GB（当前空闲 4.2GB）</td>
+<td>临界</td>
+</tr>
+<tr>
+<td>磁盘可用</td>
+<td>≥16GB</td>
+<td>D: 58GB / C: 98.7GB</td>
+<td>达标</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>未规定</td>
+<td>i7-1165G7，4 核 8 线程</td>
+<td>达标但为低压 U</td>
+</tr>
+<tr>
+<td>本地推理服务</td>
+<td>需接入</td>
+<td><strong>已就位</strong>：node-llama-cpp 3.22.4（内嵌进程）</td>
+<td>达标（见 §2.4）</td>
+</tr>
+</tbody></table>
+<h3>2.2 降级声明（对应 PRD N5，界面与产物双处声明）</h3>
+<p>按 PRD §5.1，显存 &lt;8GB 应「降 8B + 仅 G1/G2」，加载失败再进只读。本机 2GB 显存下 8B 亦无法驻留显存，等价于纯 CPU 推理。据此定义本次为<strong>降级档 L3</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>档位</th>
+<th>模型</th>
+<th>设备</th>
+<th>本机可行性</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>L1 正常</td>
+<td>14B Q4_K_M</td>
+<td>GPU 8–12GB</td>
+<td>不可行</td>
+</tr>
+<tr>
+<td>L2 降级</td>
+<td>8B Q4_K_M</td>
+<td>GPU 部分 offload</td>
+<td>不可行（显存不足）</td>
+</tr>
+<tr>
+<td><strong>L3 本次执行</strong></td>
+<td><strong>Qwen2.5-3B-Instruct Q4_K_M（≈1.9GB）</strong></td>
+<td><strong>CPU 4 线程</strong></td>
+<td><strong>可行</strong></td>
+</tr>
+</tbody></table>
+<p><strong>L3 的连带影响，必须写进界面黄条与报告附录</strong>：</p>
+<ol>
+<li>K1（字段对齐率 ≥85%）无法按 14B 口径判定，本次不判 K1，只判 A2（臆造 = 0）；</li>
+<li>A9（12 篇深抽不 OOM / 单批 5 篇 ≤15 分钟）改判为「不崩溃 + 单批 5 篇 ≤40 分钟」，并按 PRD §7.3 走书面接受；</li>
+<li>G5/G6（机制未检验、概念未操作化）在 3B 上判别力弱，报告中标注「G5/G6 由 3B 模型判定，建议人工复核」；</li>
+<li>篇目基准：扫描 <strong>25 篇</strong>、深抽 <strong>8 篇</strong>（PRD 下限），不取 12 篇上限——CPU 吞吐决定。</li>
+</ol>
+<h3>2.3 单篇耗时（用于 V2 预计耗时与 A21 判定）</h3>
+<p>v0.1 曾按「prefill 70–90 tok/s、decode 9–12 tok/s」估算（≈60 s/篇）。<strong>v0.2 替换为实测值</strong>（详见 §2.4），原因：语法约束解码后 decode 更快但输出更短，且 PDF 解析远比预估快。</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>实测</th>
+<th>折算</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PDF 解析（47 页，pdfjs legacy）</td>
+<td>6 页 266 ms</td>
+<td><strong>≈2.1 s/篇</strong></td>
+</tr>
+<tr>
+<td>模型加载 + 建上下文（一次性）</td>
+<td>1 711 ms</td>
+<td>全局一次</td>
+</tr>
+<tr>
+<td>扫描抽取（1 600 字输入 → 169 字 JSON，语法约束）</td>
+<td>18 058 ms</td>
+<td><strong>≈18 s/篇</strong> → 25 篇 ≈ <strong>8 min</strong></td>
+</tr>
+<tr>
+<td>深抽（4 区段 × 七字段，按扫描的 1.6 倍输入/输出）</td>
+<td>估 30 s/次 × 4 次</td>
+<td><strong>≈2 min/篇</strong> → 8 篇 ≈ <strong>16 min</strong></td>
+</tr>
+<tr>
+<td>G1–G6 判定 + 成题</td>
+<td>—</td>
+<td><strong>≈4 min</strong></td>
+</tr>
+<tr>
+<td>合计（首跑）</td>
+<td>—</td>
+<td><strong>≈30 min</strong></td>
+</tr>
+</tbody></table>
+<p>V2 的耗时预估按此口径显示，不沿用原型里的「3 分钟/篇」（那是 GPU 口径）。</p>
+<h3>2.4 推理通道就位实测记录（2026-12-02）</h3>
+<table>
+<thead>
+<tr>
+<th>验证项</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>模型文件</td>
+<td><code>D:\zt-tools\models\qwen2.5-3b-instruct-q4_k_m.gguf</code>，<strong>2 104 932 768 字节</strong>，GGUF magic 校验通过，sha256 <code>626b4a66…5c62d</code></td>
+</tr>
+<tr>
+<td>通道选型</td>
+<td><strong>node-llama-cpp 3.22.4</strong>（npm 安装 123 包 / 14 s / 172 MB），<code>gpuLayers: 0</code> 纯 CPU、4 线程</td>
+</tr>
+<tr>
+<td>被否方案</td>
+<td>Ollama 0.40.19：Windows 包从 GitHub 直连下载失败（exit 35），代理通道亦不可用；且需额外常驻进程与 11434 端口</td>
+</tr>
+<tr>
+<td>中文 prompt → JSON（无约束）</td>
+<td>可解析，但模型<strong>自造 schema 并附带解释文字</strong></td>
+</tr>
+<tr>
+<td>中文 prompt → JSON（<code>createGrammarForJsonSchema</code> 语法约束）</td>
+<td><strong>纯 JSON、schema 完全对齐、零解释文字</strong>；连续 3 次抽样合法率 <strong>3/3</strong></td>
+</tr>
+<tr>
+<td>prefill / decode</td>
+<td>1 600 字中文 ≈18 s 出 169 字（含 400 token 上限的 grammar 开销）</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>3. 技术选型</h2>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>选型</th>
+<th>理由</th>
+<th>依赖</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>服务</td>
+<td>Node 22 原生 <code>http</code>，单进程</td>
+<td>零框架依赖，<code>node app/server.mjs</code> 即启动</td>
+<td>无</td>
+</tr>
+<tr>
+<td>前端</td>
+<td>原生 HTML/CSS/JS，复用原型设计令牌</td>
+<td>与原型视觉一致，无构建步骤</td>
+<td>无</td>
+</tr>
+<tr>
+<td>PDF</td>
+<td><code>pdfjs-dist</code> 4.10.38（legacy build）</td>
+<td>实测中文抽取干净（47 页、单页 1 100+ 字、无乱码）</td>
+<td>DP-2</td>
+</tr>
+<tr>
+<td>推理</td>
+<td><strong>node-llama-cpp 3.22.4</strong>（进程内加载 GGUF，<code>gpuLayers:0</code> + 4 线程；仅监听本机服务端口，不占 11434）</td>
+<td>无外部进程、无端口占用；自带 GBNF 语法约束解码，可把输出钉死在 schema 上</td>
+<td>DP-1</td>
+</tr>
+<tr>
+<td>输出约束</td>
+<td><strong><code>llama.createGrammarForJsonSchema(schema)</code></strong></td>
+<td>实测消除「自造 schema + 附带解释」问题，把 A2（臆造）与 E-17（JSON 非法）从概率问题变为结构问题</td>
+<td>DP-1</td>
+</tr>
+<tr>
+<td>模型</td>
+<td>Qwen2.5-3B-Instruct Q4_K_M</td>
+<td>中文强、1.9GB、Apache-2.0</td>
+<td>DP-1</td>
+</tr>
+<tr>
+<td>docx</td>
+<td>自写 OOXML + stored（不压缩）ZIP</td>
+<td>避免重量级依赖；Word 可正常打开</td>
+<td>DP-3</td>
+</tr>
+<tr>
+<td>存储</td>
+<td>单文件 JSON + 原子写（<code>.tmp</code> → rename → <code>.bak</code>）</td>
+<td>与 PRD §6.5 一致，可 diff、可手改</td>
+<td>无</td>
+</tr>
+</tbody></table>
+<p><strong>代码组织约定</strong>：</p>
+<ul>
+<li>服务端 <code>app/</code>，前端 <code>app/public/</code>，数据目录 <code>data/&lt;project_id&gt;/</code>（与代码分离，可整目录备份）；</li>
+<li>所有写入走 <code>app/lib/store.mjs</code> 的 <code>writeJson()</code>，禁止业务代码直接 <code>fs.writeFileSync</code> 目标文件；</li>
+<li>所有对模型的调用走 <code>app/lib/llm.mjs</code>，业务层不得直接发 HTTP —— 这是「纯本地」的可检查点（A8）。</li>
+</ul>
+<hr>
+<h2>4. 目录结构</h2>
+<pre><code>论文方法/
+  app/
+    server.mjs               # HTTP 服务、路由、SSE 进度
+    start.mjs                # 启动编排：自检 → 起服务 → 开浏览器（无外部进程可拉起）
+    lib/
+      store.mjs              # 原子写、project.json、.bak、目录初始化
+      config.mjs             # 阈值常量（篇数、token、超时、闸门口径）
+      ingest.mjs             # 文件清单、sha1、四态体检、zip 只读目录
+      parse.mjs              # pdfjs 解析、分页、双偏移、归一、乱码检测、四区段
+      llm.mjs                # 模型单例、语法约束解码、超时、重试、调用计数（唯一模型出口）
+      extract.mjs            # 七字段抽取（schema 校验 + span 硬定位）
+      span.mjs               # 由 quote 反查 page/offset（不信任模型给的偏移）
+      cluster.mjs            # 落点、归位、簇、三类标记
+      gaps.mjs               # G1–G6、准入、3-gram 去重、span 限用、观察区
+      topics.mjs             # PICOT、三维评分、主推准入
+      verify.mjs             # 引文回验
+      guard.mjs              # 表述护栏（15 词）
+      docx.mjs               # OOXML 渲染 + ZIP 打包
+      audit.mjs              # runs/ 记录、app.log
+    public/
+      index.html app.js styles.css
+  data/&lt;project&gt;/            # project.json / text / docs / gaps.json / runs / report
+  tests/
+    corpus/manifest.json     # 25 篇 sha1 冻结
+    cases/                   # Test 独占
+    report.md                # Test 产出
+</code></pre>
+<hr>
+<h2>5. 依赖登记表（M0-7 / DoD-4）</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>名称</th>
+<th>版本</th>
+<th>来源</th>
+<th>许可证</th>
+<th>失败降级</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DP-1a</td>
+<td>node-llama-cpp</td>
+<td>3.22.4</td>
+<td>npm（<code>@node-llama-cpp</code> prebuilt 二进制，CPU 版）</td>
+<td>MIT</td>
+<td>自检拦截（E-11），只读模式</td>
+</tr>
+<tr>
+<td>DP-1b</td>
+<td>Qwen2.5-3B-Instruct-GGUF</td>
+<td>q4_k_m（2 104 932 768 B，sha256 <code>626b4a66…5c62d</code>）</td>
+<td>modelscope.cn/Qwen（hf-mirror 通道 &lt;1 MB/s 已弃用）</td>
+<td>Apache-2.0</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>DP-2</td>
+<td>pdfjs-dist</td>
+<td>4.10.38</td>
+<td>npm</td>
+<td>Apache-2.0</td>
+<td>纯文本流式抽取，标「分节质量下降」</td>
+</tr>
+<tr>
+<td>DP-3</td>
+<td>OOXML/ZIP</td>
+<td>自写</td>
+<td>本仓库</td>
+<td>随项目</td>
+<td>导出 md（E-22）</td>
+</tr>
+<tr>
+<td>DP-4</td>
+<td>Node.js</td>
+<td>22.22.2</td>
+<td>系统</td>
+<td>MIT</td>
+<td>启动即拦截</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>依赖总数 4 项；除 pdfjs-dist 外均为运行时外置、不进入 node_modules。</p>
+</blockquote>
+<hr>
+<h2>6. 里程碑与任务分解</h2>
+<h3>D1 地基（预计 1 轮）</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>任务</th>
+<th>完成判据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D1-1</td>
+<td><code>start.mjs</code>：端口探测（5178 起，占用 +1，≤5 次）、自检、起服务、开浏览器</td>
+<td>执行 <code>npm start</code> 后 15 秒内出现界面</td>
+</tr>
+<tr>
+<td>D1-2</td>
+<td>四项自检：模型文件存在 + 大小、显存、内存、磁盘</td>
+<td>三分支各自可注入复现</td>
+</tr>
+<tr>
+<td>D1-3</td>
+<td>三出口与黄条：正常 / 降级 L3 / 只读</td>
+<td>黄条文案含「不达标项 + 影响 + 下一步」</td>
+</tr>
+<tr>
+<td>D1-4</td>
+<td><code>store.mjs</code> 原子写 + <code>project.json</code> 初始化 + 相对路径自定位</td>
+<td>杀进程后无半截 JSON</td>
+</tr>
+<tr>
+<td>D1-5</td>
+<td>V0 页面接真实自检数据</td>
+<td>无演示数据兜底</td>
+</tr>
+</tbody></table>
+<h3>D2 导入与解析（预计 1 轮）</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>任务</th>
+<th>完成判据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D2-1</td>
+<td>文件/文件夹/<code>.zip</code> 三入口，zip 只读中央目录（复用原型已验收的解析逻辑）</td>
+<td>A35 五包全过</td>
+</tr>
+<tr>
+<td>D2-2</td>
+<td>sha1 去重、同名短指纹、四态分类、预计耗时</td>
+<td>A1 三异常各自归位、误判 0</td>
+</tr>
+<tr>
+<td>D2-3</td>
+<td>pdfjs 分页解析 + 双偏移 + 归一文本 + 乱码检测</td>
+<td>抽 30 条 quote 回查，JS/Python 落点一致（A3）</td>
+</tr>
+<tr>
+<td>D2-4</td>
+<td>四区段切分（摘要 / 引言末段 / 结论与讨论 / 局限声明）</td>
+<td>25 篇中 ≥22 篇四段齐（不足记 null）</td>
+</tr>
+<tr>
+<td>D2-5</td>
+<td>V1 页面：队列、四态、约束折叠区、开始扫描</td>
+<td>无死链接、无无效按钮</td>
+</tr>
+</tbody></table>
+<h3>D3 扫描与地形图（预计 1–2 轮）</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>任务</th>
+<th>完成判据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D3-1</td>
+<td>第一段抽取：method / data / sample / conclusion_dir / limitation_quote</td>
+<td>每篇 ≤3 200 tok 输入；JSON 合法率 ≥95%</td>
+</tr>
+<tr>
+<td>D3-2</td>
+<td>固定打分排序（2/1/0，同分按 sha1 前 4 位）</td>
+<td>同批两次运行顺序一致</td>
+</tr>
+<tr>
+<td>D3-3</td>
+<td>S2b 归位：4–6 方向、簇 ≤8、&gt;12 篇拆子主题</td>
+<td>A10 观察值记录；A11 理由可机械推出</td>
+</tr>
+<tr>
+<td>D3-4</td>
+<td>三类标记：<code>⚡</code> 双侧原句、<code>≡</code> 同值统计、<code>◻</code> 空白</td>
+<td><code>⚡</code> 缺一侧不显示（硬规则）</td>
+</tr>
+<tr>
+<td>D3-5</td>
+<td>圈选双闸门 + 耗时预估</td>
+<td>第 4 格 / 第 13 篇置灰（A25）</td>
+</tr>
+<tr>
+<td>D3-6</td>
+<td>V2 / V3 页面接真实进度（SSE）</td>
+<td>刷新可回当前步，进度不丢</td>
+</tr>
+</tbody></table>
+<h3>D4 深抽（预计 1 轮）</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>任务</th>
+<th>完成判据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D4-1</td>
+<td>七字段抽取，逐字段要求 <code>quote</code>，缺失写 <code>null</code></td>
+<td>臆造 = 0（A2 抽 5 篇 × 4 字段人工核）</td>
+</tr>
+<tr>
+<td>D4-2</td>
+<td><code>span.mjs</code>：由 quote 反查页码与偏移，跨页拆条带 <code>part</code></td>
+<td>30/30 可定位、归一后逐字一致（A3）</td>
+</tr>
+<tr>
+<td>D4-3</td>
+<td>单篇 9 分钟硬超时、失败记入 <code>docs_failed</code></td>
+<td>超时篇不污染成功篇</td>
+</tr>
+<tr>
+<td>D4-4</td>
+<td>V4 校对页（低置信 3–5 项、三选一、改字段触发重判标记）</td>
+<td>全跳过时附录声明（A17）</td>
+</tr>
+</tbody></table>
+<h3>D5 判缺（预计 1–2 轮）</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>任务</th>
+<th>完成判据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D5-1</td>
+<td>G1–G6 判定（G2/G3/G4 摘要层，G1/G5/G6 深抽层）</td>
+<td>池 ≥8 条，类型抽检可解释（A4）</td>
+</tr>
+<tr>
+<td>D5-2</td>
+<td>准入：≥2 篇支撑进池，单篇进观察区</td>
+<td>A23</td>
+</tr>
+<tr>
+<td>D5-3</td>
+<td>3-gram Jaccard &gt;0.85 合并、span 最多支撑 2 条</td>
+<td>A27</td>
+</tr>
+<tr>
+<td>D5-4</td>
+<td>三态评审 + 弃必选理由 + 不足 8 条三选一</td>
+<td>A29</td>
+</tr>
+<tr>
+<td>D5-5</td>
+<td>V5 页面接真实数据</td>
+<td>缺口卡证据面板可展开原句</td>
+</tr>
+</tbody></table>
+<h3>D6 成题与导出（预计 1–2 轮）</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>任务</th>
+<th>完成判据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D6-1</td>
+<td>5 个选题：PICOT、方法路径、数据可得性、三维评分 + 每维一句理由</td>
+<td>无「待补充」占位（A5）</td>
+</tr>
+<tr>
+<td>D6-2</td>
+<td>主推准入（三维均 ≥3），拒绝时写明差多少</td>
+<td>A24</td>
+</tr>
+<tr>
+<td>D6-3</td>
+<td>报告 7 节渲染：3 节结构化拼装 + 4 节字段渲染</td>
+<td>逐段可回溯（A30）</td>
+</tr>
+<tr>
+<td>D6-4</td>
+<td>封面 4 字段 + 范围框 + 审计附录</td>
+<td>A19</td>
+</tr>
+<tr>
+<td>D6-5</td>
+<td>表述护栏 15 词，命中即阻断并定位</td>
+<td>A18</td>
+</tr>
+<tr>
+<td>D6-6</td>
+<td>回验：分母快照、失败降级、标黄不删</td>
+<td>A13 分母 = <code>gap_count_at_verify</code></td>
+</tr>
+<tr>
+<td>D6-7</td>
+<td>docx 生成 + md 兜底</td>
+<td>Word 可打开、7 节齐、占位符 0（A6）</td>
+</tr>
+</tbody></table>
+<h3>D7 测试与验收（Test / Accept 独立执行）</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>任务</th>
+<th>产出</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D7-1</td>
+<td>语料冻结（25 篇 + 3 异常，<code>manifest.json</code> 记 sha1）</td>
+<td><code>tests/corpus/</code></td>
+</tr>
+<tr>
+<td>D7-2</td>
+<td>用例集（按 §7.2 的 A 项逐条转可执行 + 注入手法）</td>
+<td><code>tests/cases/</code></td>
+</tr>
+<tr>
+<td>D7-3</td>
+<td>执行并填报告（命令、实际输出、截图、产物路径）</td>
+<td><code>tests/report.md</code></td>
+</tr>
+<tr>
+<td>D7-4</td>
+<td>逐条判定签发</td>
+<td><code>tests/acceptance.md</code></td>
+</tr>
+<tr>
+<td>D7-5</td>
+<td>用户终裁</td>
+<td>本轮回复 + <code>dialog.md</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>7. 验收口径（本次如何判）</h2>
+<h3>7.1 判定原则</h3>
+<ul>
+<li>判定式一律取自 PRD §8，不改写；本次不适用的项记 <strong>N/A</strong> 并写明原因，不记 PASS；</li>
+<li>降级项（§2.2）走 <code>tests/accepted-failures.md</code> 书面接受，字段按 PRD §7.3；</li>
+<li>T 出证据 → A 逐条判定 → U 终裁；Dev 不参与任何判定。</li>
+</ul>
+<h3>7.2 本次进判定的 A 项（27 条）</h3>
+<table>
+<thead>
+<tr>
+<th>A</th>
+<th>判据要点</th>
+<th>本次口径</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A1</td>
+<td>25 篇全部「文本层可用且解析成功」；3 异常各自归位</td>
+<td>全判</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>7 字段缺失为 null；20 项臆造 = 0</td>
+<td>全判（U 复核）</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>30 条证据可定位、归一后逐字一致</td>
+<td>全判（脚本 + Python 对照）</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>正式缺口 8–20；≥2 篇支撑 ≥70%</td>
+<td>判；池 &lt;8 时判 S5c 可用性</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>5 卡 7 字段 + 三维理由；无约束时标注</td>
+<td>全判</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>docx 可开、7 节、GB/T 7714、占位符 0</td>
+<td>全判</td>
+</tr>
+<tr>
+<td>A8</td>
+<td>主链路出站 = 0</td>
+<td>全判（<code>llm.mjs</code> 唯一出口 + 抓包）</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>15 分钟内落点 ≥20 且有标记</td>
+<td><strong>观察项</strong>，记录实测不判通过与否</td>
+</tr>
+<tr>
+<td>A11</td>
+<td>20 个标记理由可机械推出；<code>⚡</code> 双侧</td>
+<td>全判</td>
+</tr>
+<tr>
+<td>A12</td>
+<td>深抽 0 篇禁导出</td>
+<td>全判</td>
+</tr>
+<tr>
+<td>A13</td>
+<td>回验率 ≥0.90、分母 = 快照、改坏 3 条仍标黄在报告</td>
+<td>全判</td>
+</tr>
+<tr>
+<td>A15</td>
+<td>三分支分别拦截/降级/只读</td>
+<td>全判</td>
+</tr>
+<tr>
+<td>A17</td>
+<td>全跳过校对 → 附录声明</td>
+<td>全判</td>
+</tr>
+<tr>
+<td>A18</td>
+<td>15 处命中并阻断</td>
+<td>全判</td>
+</tr>
+<tr>
+<td>A19</td>
+<td>范围框 4 项 + 附录 3 组；删一节须被拦</td>
+<td>全判</td>
+</tr>
+<tr>
+<td>A21</td>
+<td>冷启动：界面 ≤15 s</td>
+<td>判「界面 ≤15 s」；90 s 可开始一项改判「≤60 s」并走书面接受</td>
+</tr>
+<tr>
+<td>A23</td>
+<td>单篇缺口只进观察区</td>
+<td>全判</td>
+</tr>
+<tr>
+<td>A24</td>
+<td>创新性 2 主推被拒并写明差 1 分</td>
+<td>全判</td>
+</tr>
+<tr>
+<td>A25</td>
+<td>第 4 格 / 第 13 篇置灰</td>
+<td>全判</td>
+</tr>
+<tr>
+<td>A26</td>
+<td>首个标记出现时机</td>
+<td>判；CPU 口径改为「首个标记出现在扫描第 6 篇之前」</td>
+</tr>
+<tr>
+<td>A27</td>
+<td>3-gram 去重与单条 span 最多支撑 2 条缺口</td>
+<td>判（构造用例）</td>
+</tr>
+<tr>
+<td>A29</td>
+<td>缺口不足 8 条时三选一出口可用</td>
+<td>判</td>
+</tr>
+<tr>
+<td>A30</td>
+<td>报告三节逐段可回溯</td>
+<td>全判（U 复核）</td>
+</tr>
+<tr>
+<td>A31</td>
+<td>乱码 PDF 标「文本层异常」</td>
+<td>全判</td>
+</tr>
+<tr>
+<td>A32</td>
+<td>原子写与恢复</td>
+<td>判「无半截 JSON」；<code>.bak</code> 回退判</td>
+</tr>
+<tr>
+<td>A34</td>
+<td>只读模式</td>
+<td>判</td>
+</tr>
+<tr>
+<td>A35</td>
+<td>5 个压缩包场景</td>
+<td>全判</td>
+</tr>
+</tbody></table>
+<h3>7.3 本次记 N/A 的 A 项（8 条）</h3>
+<table>
+<thead>
+<tr>
+<th>A</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A7 断点续跑</td>
+<td>本次只做批次级 checkpoint，不做「逐篇续跑」判定（M3-2 缓做）</td>
+</tr>
+<tr>
+<td>A9 资源稳定</td>
+<td>降级档不适用 14B 口径，转书面接受（§2.2-2）</td>
+</tr>
+<tr>
+<td>A14 单篇失败重试</td>
+<td>本次只做「跳过并记录」，无一键重试（M3-3 缓做）</td>
+</tr>
+<tr>
+<td>A16 原件重定位</td>
+<td>M3-7 缓做</td>
+</tr>
+<tr>
+<td>A20 异常矩阵 38 条</td>
+<td>本次实现 12 条：E-01/02/03/05/10/11/12/17/20/21/22/31；其余记 N/A（M3-5 缓做）</td>
+</tr>
+<tr>
+<td>A22 可复现</td>
+<td>只落参数，不做两次运行 Jaccard 比对（M2-5 缓做）</td>
+</tr>
+<tr>
+<td>A28 追加批次</td>
+<td>M1-11 缓做</td>
+</tr>
+<tr>
+<td>A33 并发写隔离</td>
+<td>记 N/A（本次单标签页场景，M3-6 缓做）</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>覆盖自检：7.2 的 27 条 + 7.3 的 8 条 = <strong>35 条 = A1–A35 全覆盖</strong>，无遗漏、无重复。</p>
+</blockquote>
+<hr>
+<h2>8. 三权分立执行规则</h2>
+<h3>8.1 角色与权限</h3>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>上下文</th>
+<th>可写</th>
+<th>禁止</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Dev</td>
+<td>独立 Agent</td>
+<td><code>app/</code> <code>data/</code> <code>启动.command</code> <code>README-使用说明.md</code></td>
+<td>写 <code>tests/</code>、判定通过、改验收标准</td>
+</tr>
+<tr>
+<td>Test</td>
+<td>独立 Agent</td>
+<td><code>tests/</code></td>
+<td>改 <code>app/</code>、改 §7 口径</td>
+</tr>
+<tr>
+<td>Accept</td>
+<td>独立 Agent（只读工具）</td>
+<td>无</td>
+<td>改任何文件、放行未通过项</td>
+</tr>
+<tr>
+<td>用户</td>
+<td>本人</td>
+<td>全部</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3>8.2 交接物（缺一件即未完成）</h3>
+<pre><code>Dev 交付：可运行的 app/ + 自测记录（命令 + 输出） + CHANGELOG 更新
+   ↓
+Test 交付：tests/cases/ + tests/report.md（逐条 PASS/FAIL + 证据路径）
+   ↓
+Accept 交付：tests/acceptance.md（逐条判定 + 引用证据行号）
+   ↓
+用户终裁：通过 / 退回（退回须写明 FAIL 编号）
+</code></pre>
+<h3>8.3 盲测隔离</h3>
+<ul>
+<li>Test 只读 PRD §8 与本计划 §7，不读 Dev 的实现注释与自测说明；</li>
+<li>Dev 不读 <code>tests/cases/</code>；</li>
+<li>Accept 只读 PRD、<code>tests/report.md</code> 与产物，不读 Dev 说明。</li>
+</ul>
+<h3>8.4 退回机制</h3>
+<ul>
+<li>Test 判 FAIL → 退回 Dev，Dev 修复后升次版本号，Test 重跑相关用例；</li>
+<li>连续两轮同一项 FAIL → 提交用户裁决（接受 / 降范围 / 换方案），记入 <code>dialog.md</code>。</li>
+</ul>
+<hr>
+<h2>9. 风险与应对</h2>
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>概率</th>
+<th>影响</th>
+<th>应对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>3B 模型自造 schema / 输出夹带解释（v0.1 记为「JSON 合法率低」）</td>
+<td>高 → <strong>已消解</strong></td>
+<td>抽取失败率高、A2 不可判</td>
+<td><strong>语法约束解码</strong>（<code>createGrammarForJsonSchema</code>，实测 3/3 纯 JSON）；仍失败则重试 1 次（E-17），再次失败字段置 null 并计入 A2 分母</td>
+</tr>
+<tr>
+<td>CPU 推理总时长超 1 小时</td>
+<td>中</td>
+<td>演示节奏拖沓</td>
+<td>扫描分批 + SSE 实时进度；测试用 12 篇子集</td>
+</tr>
+<tr>
+<td>span 定位失败（模型改写 quote）</td>
+<td>高</td>
+<td>A3 不达标</td>
+<td><code>span.mjs</code> 做模糊匹配（归一 + 去标点 + 滑动窗口），仍失败降级页级并标黄</td>
+</tr>
+<tr>
+<td>docx 手写 OOXML 打开异常</td>
+<td>中</td>
+<td>A6 失败</td>
+<td>先产出最小 docx 验证 Word 可开，再补样式；失败走 md 兜底</td>
+</tr>
+<tr>
+<td>25 篇语料四区段切不齐</td>
+<td>中</td>
+<td>字段缺失多</td>
+<td>退化为「首页 + 末 2 页」，记 null 不臆造</td>
+</tr>
+<tr>
+<td>缺口不足 8 条</td>
+<td>中</td>
+<td>闸门 1 拦截</td>
+<td>S5c 三选一必须可用；演示时以「放宽准入」路径展示</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>10. 执行顺序与当前状态</h2>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>负责</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. 计划编制</td>
+<td>主会话</td>
+<td>完成（本文）</td>
+</tr>
+<tr>
+<td>2. 本地推理通道就位（node-llama-cpp + 3B）</td>
+<td>主会话</td>
+<td><strong>完成</strong>（§2.4 实测记录）</td>
+</tr>
+<tr>
+<td>3. D1–D2 地基与解析</td>
+<td>Dev Agent</td>
+<td><strong>完成</strong>（4 个 BUG 已修，见 dialog.md 22:28 条）</td>
+</tr>
+<tr>
+<td>4. D3–D4 抽取与地形图</td>
+<td>Dev Agent</td>
+<td><strong>完成但带缺陷</strong>（DEF-003 已修复关闭；其余见 <code>08-缺陷登记.md</code>）</td>
+</tr>
+<tr>
+<td>5. D5–D6 判缺与成题</td>
+<td>Dev Agent</td>
+<td><strong>完成但带缺陷</strong>（代码闭环）</td>
+</tr>
+<tr>
+<td>5b. 数据层缺陷修复（DEF-006/001/005/002/004/007）</td>
+<td>Dev #3</td>
+<td><strong>已完成，但引入 15 项新缺陷</strong>（见 10.2）</td>
+</tr>
+<tr>
+<td>5c. 证据链与判定正确性修复（DEF-008~022）</td>
+<td>Dev #4</td>
+<td><strong>已完成 12 条、部分 2 条、未验收 3 条</strong>；池内如实回落至 3 条，闸门 1 真实未通过（见 10.3）</td>
+</tr>
+<tr>
+<td>5d. 语义校验与交付完整性（DEF-023/024/025）</td>
+<td>Dev #5</td>
+<td><strong>待启动</strong></td>
+</tr>
+<tr>
+<td>6. 测试</td>
+<td>Test Agent</td>
+<td>待 5d 完成、<code>topics.json</code> 与报告随新池重出后启动</td>
+</tr>
+<tr>
+<td>7. 验收</td>
+<td>Accept Agent</td>
+<td>待 Test 交付</td>
+</tr>
+<tr>
+<td>8. 用户终裁</td>
+<td>用户</td>
+<td>待验收签发，并签署 <code>tests/accepted-failures.md</code></td>
+</tr>
+</tbody></table>
+<h3>10.1 首轮缺陷（DEF-001~007）处置结果</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>级别</th>
+<th>要点</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DEF-006</td>
+<td>阻断·最高</td>
+<td>局限字段抽取语义错位，真局限率 <strong>2/10</strong>。根因含 <code>parse.mjs:78</code> 用 1800 字<strong>从段首</strong>截断，把结论段末尾的局限小节整段切掉</td>
+<td>✅ 已修复（<code>conclusion</code> 长度 0–9218，无一卡在 1800）</td>
+</tr>
+<tr>
+<td>DEF-001</td>
+<td>阻断</td>
+<td>S2b「4–6 个结论方向」未归位，实测 23 个互不相同值</td>
+<td>✅ 已修复（<code>alignToLabels</code> 归 6 组，Σ=23 对齐）</td>
+</tr>
+<tr>
+<td>DEF-005</td>
+<td>高</td>
+<td>缺口合并零生效（<code>merges:0</code>），同簇 G3 重复入池</td>
+<td>⚠️ 部分修复（规则合并已生效，但归并逻辑引入 DEF-009）</td>
+</tr>
+<tr>
+<td>DEF-002</td>
+<td>高</td>
+<td><code>◻blank</code> 用全局 24 篇做分母，永不触发</td>
+<td>✅ 已修复（改逐簇判定；本批无簇满足，如实记 0）</td>
+</tr>
+<tr>
+<td>DEF-003</td>
+<td>中</td>
+<td>聚类兜底退化为方法分组</td>
+<td>✅ 已关闭（TERRAIN-FIX 复核通过）</td>
+</tr>
+<tr>
+<td>DEF-004</td>
+<td>低</td>
+<td><code>summary</code> 分布缺「未标注」桶</td>
+<td>✅ 已修复（两分布均 24/24）</td>
+</tr>
+<tr>
+<td>DEF-007</td>
+<td>低</td>
+<td><code>observed[]</code> 缺 <code>support_docs</code></td>
+<td>✅ 已修复（改篇目 id 数组 + <code>support_count</code>）</td>
+</tr>
+</tbody></table>
+<h3>10.2 二轮复核：闸门虚假通过，新增 15 项缺陷（DEF-008~022）</h3>
+<p>Dev #3 交付称「七项全修、池内 9 条、三闸门全绿、主链路达成」。主会话独立核验后<strong>只认 4 项真修复</strong>（006/001/004/007），并发现 <strong>15 项新缺陷</strong>，其中 <strong>4 项阻断级</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>梯队</th>
+<th>ID</th>
+<th>级别</th>
+<th>要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一 · 证据真实性</td>
+<td><strong>DEF-018</strong></td>
+<td><strong>阻断·最高</strong></td>
+<td>扫描层五类字段（method_type/data_source/sample/period/conclusion_dir）<strong>无 span</strong>，<code>spans</code> 只有 2 个键。PRD §6.2「无 span 支撑降级为 null」在扫描层完全未执行</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>DEF-012</strong></td>
+<td>高</td>
+<td><code>sample</code> 字段幻觉，两篇不同文献抽成 <code>320 名硕士生</code>（018 的外显症状）</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>DEF-019</strong></td>
+<td><strong>阻断</strong></td>
+<td>G3/G4/G5/G6 用<strong>结论句</strong>顶替字段证据；GAP-010 陈述「未见机制检验」而证据明写「作用机制是…」。闸门 3 只验字符回跳、不验语义支撑，故 100% 绿</td>
+</tr>
+<tr>
+<td>二 · 判定正确性</td>
+<td><strong>DEF-008</strong></td>
+<td><strong>阻断</strong></td>
+<td>G3 丢了「单一性」约束，c1 有 4 种方法仍报「缺乏其他方法类型」</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>DEF-009</strong></td>
+<td><strong>阻断</strong></td>
+<td>G1 <code>target = max(2,min(5,ceil(n/4)))</code> 强制划分，造出虚假「多篇共识」</td>
+</tr>
+<tr>
+<td></td>
+<td>DEF-010</td>
+<td>高</td>
+<td>G4 未排除「其他」兜底桶</td>
+</tr>
+<tr>
+<td></td>
+<td>DEF-011</td>
+<td>高</td>
+<td><code>MECHANISM_WORDS</code> 缺裸「机制」</td>
+</tr>
+<tr>
+<td></td>
+<td>DEF-013</td>
+<td>低</td>
+<td><code>ECHO_PATTERNS</code> 未覆盖「留空」类回显</td>
+</tr>
+<tr>
+<td>三 · 成题与报告</td>
+<td>DEF-014</td>
+<td>高</td>
+<td>PICOT 的 I 项填成方法名 / 「其他」</td>
+</tr>
+<tr>
+<td></td>
+<td>DEF-015</td>
+<td>高</td>
+<td>5 条选题同一模板套槽；<code>else innovation = 3</code> 与 G1 分支同值</td>
+</tr>
+<tr>
+<td></td>
+<td>DEF-016</td>
+<td>中</td>
+<td>证据度天花板，4 条并列 5 分，「证据度最高」失效</td>
+</tr>
+<tr>
+<td></td>
+<td>DEF-017</td>
+<td>低</td>
+<td>RQ 语病「以…为对照为对照」</td>
+</tr>
+<tr>
+<td></td>
+<td>DEF-020</td>
+<td>高</td>
+<td>预期贡献节混入非主推选题，把缺口当贡献</td>
+</tr>
+<tr>
+<td></td>
+<td>DEF-021</td>
+<td>中</td>
+<td>参考文献无作者/无刊名/<code>[J]</code> 位置错</td>
+</tr>
+<tr>
+<td></td>
+<td>DEF-022</td>
+<td>低</td>
+<td>背景节把簇名称「研究方向」，与文献格局节重复</td>
+</tr>
+</tbody></table>
+<p><strong>关键教训（写入判定纪律）</strong>：<strong>能回跳 ≠ 语义支撑。</strong> DEF-006 与 DEF-019 是同一条教训的两次出现——前者是「抽错的句子原文确有」，后者是「挂错的句子原文确有」。闸门 3 若只做字符级定位，永远无法发现这两类问题。</p>
+<p><strong>判定纪律</strong>：</p>
+<ol>
+<li>上述缺陷修复并<strong>全量重跑</strong> <code>scan.json</code> / <code>deep/</code> / <code>gaps.json</code> / <code>topics.json</code> 之前，Test 不得对 <strong>A4 / A11 / A26 / A29</strong> 记 PASS；Accept 对相关条目的判定须注明「基于未修复版本的数据」。</li>
+<li>修复顺序见 <code>08-缺陷登记.md</code> 末节：<strong>第一梯队（018→012→019）→ 第二梯队（008→010→011→009→013）→ 第三梯队（014~022）</strong>。颠倒会做无用功——<code>sample</code> 字段本身在幻觉时，先修 G4 分类逻辑只是把错误数据算得更精确。</li>
+<li>Test / Accept <strong>不得</strong>把「池内不足 8 条」直接判为 A4 FAIL 而结案：须区分「实现缺陷导致」与「语料/模型能力导致」。前者记 FAIL，后者按 <code>tests/accepted-failures.md</code> 的 AF 预案处理。</li>
+<li><strong>修完后池内若回落至 3–5 条，属正确结果</strong>，应如实走 S5c 三选一并向用户说明差在哪个类型，<strong>不得为跨过闸门而放宽判定</strong>。这是本轮已发生过的失守点（Dev #3 在 G3 单一性与 G1 归并两处放宽，汇报却写「未放宽口径」）。</li>
+</ol>
+<h3>10.3 三轮复核：讲义第六阶段三项检查点的逐项判定</h3>
+<p>讲义《AI 缺口挖掘助手开发讲义》阶段六「开发 MVP」的检查点原文三条，交付物为「MVP + 测试与验收材料 / 代码仓库 + 测试报告」。逐项判定如下（依据 2026-12-03 13:xx 最新落盘数据）：</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>检查点原文</th>
+<th>判定</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>主线跑通：输入文献 → 给出带证据的题目建议</td>
+<td><strong>未通过</strong></td>
+<td>曾于 v0.5 跑通（5 条选题 + 22 845 B 报告），但该结果建立在虚假共识上；修正后池内如实回落至 <strong>3 条 &lt; 8</strong>，闸门 1 真实未通过，按规则只能出观察清单。<strong>当前状态下主线在 S6 被正确拦下</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>随机抽几条结果，都能点回原文</td>
+<td><strong>部分通过</strong></td>
+<td>「能回溯」硬成立：全量 25 条 evidence 回跳 <strong>25/25 exact、页码 0 不一致</strong>。「能点」不成立：前端只渲染 <code>PDF 第 N 页</code> 纯文本，无查看器 / 无跳转 / 无高亮（DEF-024）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>有说明文档、测试记录、验收报告</td>
+<td><strong>未通过</strong></td>
+<td>README.md 9 475 B 有；<code>tests/report.md</code> 仅 395 B 空模板，<code>tests/cases/</code> 与 <code>tests/manifest.json</code> 未建；<code>tests/acceptance.md</code> 未出</td>
+</tr>
+<tr>
+<td>—</td>
+<td>交付：代码仓库</td>
+<td><strong>未通过</strong></td>
+<td>`git ls-files app/</td>
+</tr>
+<tr>
+<td>—</td>
+<td>交付：测试报告</td>
+<td><strong>未通过</strong></td>
+<td>同检查点 3</td>
+</tr>
+</tbody></table>
+<p><strong>结论：第六阶段未完成，完成度约 40%</strong>（证据层地基已扎实，交付层与语义层未达标）。</p>
+<p><strong>完成它需要的四件事</strong>（已拆为 DEF-023/024/025 与 Test 流程）：</p>
+<ol>
+<li><strong>DEF-023</strong>：闸门 3 增加 <code>predicate_check</code>，G5 证据改取方法段；否则闸门绿灯不可信，第 1 项永远无法诚实通过。</li>
+<li><strong>DEF-025</strong>：<code>gaps</code> 更新后强制重算 <code>topics</code> / <code>report</code>；否则用户看到的报告与当前数据脱节。</li>
+<li><strong>DEF-024</strong>：证据条目可点开右侧抽屉并高亮原文；<code>app/</code> 入 git 打基线。</li>
+<li><strong>Test / Accept 双盲</strong>：建 <code>tests/manifest.json</code>（25 篇 sha1 冻结）+ <code>tests/cases/</code>，填 <code>tests/report.md</code> 与 <code>tests/acceptance.md</code>。</li>
+</ol>
+<p><strong>一个必须先向用户说明的事实</strong>：池内只有 3 条，凑不到闸门 1 的 8 条，这是修好之后的真实值（旧 9 条里 6 条是假共识）。补齐只有两条正路——追加同主题文献，或接受「本批语料只能支撑 3 条缺口」并在报告中如实交代。<strong>没有第三条路。</strong></p>
+<hr>
+<h2>附：与 PRD 的对应关系自检</h2>
+<ul>
+<li>本次进验收 22 项任务，全部可在 PRD §4 找到编号；</li>
+<li>缓做 8 项，全部在 §1.2 列明并给理由；</li>
+<li>验收 27 条进判定 / 8 条 N/A，N/A 均给理由（A1–A35 全覆盖，无遗漏）；</li>
+<li>无一项新增 PRD 之外的功能。</li>
+</ul>
+<hr>
+<h2>11. 修订记录</h2>
+<h3>v0.1 → v0.2（2026-12-02）</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>v0.1</th>
+<th>v0.2</th>
+<th>修订依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>推理运行时</td>
+<td>Ollama 0.40.19（免安装 zip，外部进程 + 11434 端口）</td>
+<td><strong>node-llama-cpp 3.22.4</strong>（进程内、纯 CPU）</td>
+<td>Ollama Windows 包从 GitHub 直连与代理通道均下载失败（exit 35）；node-llama-cpp <code>npm install</code> 14 s 成功</td>
+</tr>
+<tr>
+<td>输出约束</td>
+<td>Ollama <code>format: json</code> + schema 重试</td>
+<td><strong>GBNF 语法约束解码</strong>（由 JSON Schema 生成）</td>
+<td>无约束时 3B 模型自造 schema 并夹带解释；约束后 3/3 纯 JSON、schema 对齐</td>
+</tr>
+<tr>
+<td>单篇耗时口径</td>
+<td>估算 60 s/篇，合计 ≈45 min</td>
+<td><strong>实测 18 s/篇，合计 ≈30 min</strong></td>
+<td>§2.4 实测；PDF 解析 2.1 s/篇、扫描抽取 18.1 s/篇</td>
+</tr>
+<tr>
+<td>端口探测</td>
+<td>11434 + 5178</td>
+<td><strong>仅 5178</strong></td>
+<td>无外部推理服务，11434 不再占用</td>
+</tr>
+<tr>
+<td>风险 §9 首条</td>
+<td>「JSON 合法率低」列为高风险</td>
+<td>标注<strong>已消解</strong>，改述为「自造 schema / 夹带解释」</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>模型来源</td>
+<td>hf-mirror</td>
+<td><strong>modelscope</strong>（hf-mirror &lt;1 MB/s）</td>
+<td>实测 modelscope ≈40 MB/s</td>
+</tr>
+<tr>
+<td>新增章节</td>
+<td>—</td>
+<td>§2.3 实测耗时、§2.4 通道就位实测记录、§11 修订记录</td>
+<td>留痕要求（<code>CLAUDE.md</code> §1）</td>
+</tr>
+</tbody></table>
+<p>未变更：范围 22 项 / 缓做 8 项、D1–D7 任务分解、验收口径 27 判 / 8 N/A、三权分立规则、降级档 L3 声明。</p>
+<h3>v0.2 → v0.3（2026-12-02）</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>v0.2</th>
+<th>v0.3</th>
+<th>修订依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>§7.2 判定条数</td>
+<td>标题记「19 条」，表内实为 21 行</td>
+<td><strong>27 条</strong>，标题与表一致</td>
+<td>计数与内容不符，Test 会按标题取数导致漏判</td>
+</tr>
+<tr>
+<td>§7.3 N/A 条数</td>
+<td>14 条，但其中 A21/A26/A27/A29/A32/A34 的口径均写「判」</td>
+<td><strong>8 条</strong>，且 6 条「判」项已移入 §7.2</td>
+<td>同一项不能既记 N/A 又记判；分类必须互斥</td>
+</tr>
+<tr>
+<td>覆盖自检</td>
+<td>无</td>
+<td>新增「27 + 8 = 35 = A1–A35 全覆盖」一行</td>
+<td>防止再次出现计数漂移</td>
+</tr>
+<tr>
+<td>全文计数表述</td>
+<td>§10 附注与 §11 写「21 条进判定 / 14 条 N/A」</td>
+<td>统一为「27 判 / 8 N/A」</td>
+<td>与 §7 同步</td>
+</tr>
+</tbody></table>
+<p>未变更：22 项任务范围、8 项缓做、D1–D7 分解、L3 降级声明、三权分立规则、任何判定式本身（判定式仍逐字取自 PRD §8）。</p>
+</div>
+  <div class="foot">
+    <span>清华大学 MEM · 论文方法课程项目 · 杜诗雪</span>
+    <span>·</span>
+    <a href="../index.html">成果索引</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById("themeBtn");
+  function apply(t){document.documentElement.setAttribute("data-theme",t);
+    btn.textContent = t==="dark"?"浅色":"深色"; try{localStorage.setItem("idx-theme",t)}catch(e){}}
+  var s="light";
+  try{s=localStorage.getItem("idx-theme")|| (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}
+  apply(s);
+  btn.addEventListener("click",function(){
+    apply(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对话决策台账 · 文献缺口挖掘工具</title>
+<style>
+:root{
+  --purple:#660874; --purple-2:#8a1a9b; --purple-soft:rgba(102,8,116,.08);
+  --bg:#ffffff; --bg-2:#f7f6f8; --panel:#ffffff;
+  --ink:#161216; --ink-2:#5d5663; --ink-3:#8b8493;
+  --line:#d9d4dd; --line-2:#ece9ef;
+}
+html[data-theme="dark"]{
+  --purple:#b06ac0; --purple-2:#cf9bdc; --purple-soft:rgba(176,106,192,.14);
+  --bg:#0e0c10; --bg-2:#15121a; --panel:#141117;
+  --ink:#f3f0f5; --ink-2:#aca5b6; --ink-3:#7d7688;
+  --line:#342d3c; --line-2:#241f2a;
+}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--bg-2);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:14px;line-height:1.72;-webkit-font-smoothing:antialiased}
+a{color:var(--purple);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:10}
+.brand-mark{width:26px;height:26px;background:var(--purple);color:#fff;display:grid;place-items:center;
+  font-size:12px;font-weight:700;flex:none}
+.brand-name{font-weight:700;font-size:13px}
+.grp{font-size:11px;color:var(--ink-2);border-left:1px solid var(--line);padding-left:12px}
+.spacer{flex:1}
+.tbtn{border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:12px;
+  padding:5px 10px;cursor:pointer;font-family:inherit}
+.tbtn:hover{border-color:var(--purple);color:var(--purple)}
+.wrap{max-width:900px;margin:0 auto;padding:30px 22px 70px}
+.doc{border:1px solid var(--line);background:var(--panel);padding:34px 40px}
+.doc > *:first-child{margin-top:0}
+h1,h2,h3,h4{line-height:1.35;letter-spacing:-.01em}
+h1{font-size:23px;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+h2{font-size:17px;margin:32px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line-2)}
+h3{font-size:14.5px;margin:24px 0 8px;color:var(--purple)}
+h4{font-size:13.5px;margin:18px 0 6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 13px;padding-left:22px}
+li{margin-bottom:4px}
+li > ul,li > ol{margin-top:4px;margin-bottom:4px}
+strong{font-weight:700}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+blockquote{margin:14px 0;padding:11px 16px;border-left:3px solid var(--purple);
+  background:var(--bg-2);color:var(--ink-2);font-size:13px}
+blockquote p:last-child{margin-bottom:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+  background:var(--bg-2);border:1px solid var(--line-2);padding:1px 4px;color:var(--ink)}
+pre{margin:12px 0;padding:12px 14px;background:var(--bg-2);border:1px solid var(--line-2);
+  overflow-x:auto;line-height:1.62}
+pre code{background:none;border:0;padding:0;font-size:12px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:12.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg-2);font-weight:700;white-space:nowrap}
+tbody tr:nth-child(even){background:rgba(0,0,0,.015)}
+html[data-theme="dark"] tbody tr:nth-child(even){background:rgba(255,255,255,.022)}
+img{max-width:100%;border:1px solid var(--line);margin:8px 0}
+.foot{border-top:1px solid var(--line);margin-top:22px;padding-top:13px;font-size:11.5px;
+  color:var(--ink-3);display:flex;flex-wrap:wrap;gap:14px}
+@media (max-width:720px){ .doc{padding:24px 18px} h1{font-size:20px} .grp{display:none} }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand-mark">缺</div>
+  <div class="brand-name">对话决策台账</div>
+  <div class="grp">留痕</div>
+  <div class="spacer"></div>
+  <a class="tbtn" href="../index.html">← 成果索引</a>
+  <button class="tbtn" id="themeBtn">深色</button>
+</div>
+<div class="wrap">
+  <div class="doc"><h1>决策台账</h1>
+<blockquote>
+<p>只追加、不覆盖、不删除、不事后补写；决策发生当轮立即写入。</p>
+</blockquote>
+<h2>记录格式</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+</table>
+<ul>
+<li>[YYYY-MM-DD HH:MM] &lt;版本号&gt; | &lt;事件类型&gt; | &lt;参与方&gt; | &lt;决策/结论&gt; | &lt;依据&gt; | &lt;影响文件&gt; | &lt;后续动作&gt; | &lt;状态：待确认|已确认|已回退&gt;</li>
+</ul>
+<h2>记录区</h2>
+<p>（新记录追加在下方）</p>
+<ul>
+<li><p>[2026-11-29 14:01] v0.1 | 会话开局·环境配置生效 | 用户+Claude | 用户通过 /add-dir 将项目根加入本会话工作区；CLAUDE.md 四条工作纪律与 .claude/settings.json 权限规则（deny rm -rf、deny Write dialog.md）自本轮起生效；三权分立代理 dev/test/accept 已注册 | 用户提示词全文：「cd D:\清华大学-MEM工程管理硕士\26年秋季课程\杨老师课程\论文方法」「让新建的 CLAUDE.md 与权限规则在这一轮生效」 | CLAUDE.md、.claude/settings.json、dialog.md | 后续所有工作按四条纪律执行；dialog.md 只追加、不覆盖 | 已确认  </p>
+</li>
+<li><p>[2026-11-29 14:29] v0.1 | 初始化核对·确认 | 用户+Agent | 复核项目根初始化成果：受管文件与模板正文逐行一致（CLAUDE.md、CHANGELOG.md、tests/report.md、.claude/agents/dev.md、test.md、accept.md、.claude/settings.json 全部一致，versions/ 为空目录）；dialog.md 依「只追加」纪律保留既有记录，本轮不覆盖不重写 | 用户提示词见 工作纪律初始化提示词.md；核对方式为模板 BEGIN/END 区块与磁盘文件逐行比对 | CLAUDE.md、CHANGELOG.md、dialog.md、tests/report.md、versions/、.claude/agents/dev.md、.claude/agents/test.md、.claude/agents/accept.md、.claude/settings.json | 后续轮次按四条纪律执行，未做任何覆盖或删除 | 已确认</p>
+</li>
+<li><p>[2026-11-29 14:36] v0.1 | 需求确认·访谈收敛 | 用户+Agent（资深产品经理角色） | 完成 3 轮 12 题客观题访谈，产出 01-需求确认清单.md v0.1：单用户本机网页工具、限定工程管理/MEM、仅 PDF 全文输入、缺口判定仅用库内证据+用户自有约束、本地模型（8-12GB 显存档）、20-30 篇分批断点续跑、报告一主四辅一次成型；验收以「缺口可溯源、选题可落地、报告可直接发导师」为准，速度非硬指标；冲突裁决：「原文不出本机」vs「核查需带作者/期刊」→ 白名单字段（缺口描述≤120字、作者、期刊、年份可出网，原文/引文/样本/结论不出网） | 用户提示词全文：「我想做一个帮助研究生在学术论文写作过程中从一批文献里找到研究缺口并得出研究选题的网页版 AI 工具。我不专业，不知道怎么表达需求，你是资深产品经理，你来访谈我，并整理成 01-需求确认清单.md。有几个原则：1.尽量出客观题，判断题可让我补充意见，单选或多选题可留「其它」项供我补充。2.只能由我提供的，和必须由我决定的，再问我，其余你自己思考、调研、完善；3.控制访谈轮次，每轮不超过 5 题，总共不超过 3 轮，完成需求确认。如果我说得不够专业，先帮我把这段提示词改得更专业、更严谨，再按它来做。」；12 题选择结果逐条见清单 §10.2 | 01-需求确认清单.md、CHANGELOG.md、dialog.md | 下一步：D1 本地模型实机抽取对齐率实测、D2 扫描件占比统计、D4 取学院开题模板，之后再决定是否进入 PRD 与原型 | 待确认</p>
+</li>
+<li><p>[2026-11-29 15:02] v0.1 | 形态选型·C 两段探针 | 用户+Agent（资深产品经理角色） | 对比四种产品形态（A 流水线直出 / B 逐篇过堂 / C 两段探针 / D 对话助理），从赶时间的研究生、较真的导师、第一次用的新手三视角诊断卡点并给改进对策；需求方选定 C 两段探针，产出 02-产品形态说明书.md v0.1（七步主线 S0-S7、七条硬要求 G1-G7、十一条不做项、R1-R5 修订申请） | 依据 01-需求确认清单 v0.1 的 A9 耗时口径（5 篇 ≤15 分钟）推算：第一段 25 篇 13-17 分钟、第二段 8-12 篇 24-36 分钟，合计机器时间 40-50 分钟，TTFI 由约 75 分钟压到 15 分钟 | 影响文件：02-产品形态说明书.md（新建）、CHANGELOG.md | 后续动作：待需求方确认 §10 的 R1-R5 修订，确认后 01 升 v0.2、02 同步升 v0.2，再进 PRD | 状态：待确认</p>
+</li>
+<li><p>[2026-11-29 17:20] v0.1 | 竞品对标·30 项与定位空位 | 用户+Agent（资深产品经理角色） | 完成 30 个竞品逐项分析并产出 03-竞品分析报告.md v0.1；定位图取「证据边界（全网大库↔用户自有文献）×产物形态（对话式回答↔可审批交付物）」两轴，判定右上象限（自有文献+可审批文档）为唯一空位，并判定该空位属「商业不划算」而非「技术不可行」；行业通用能力分三层（标配 9 项 / 普遍做不好 8 项 / 真空 6 项）；产出机会清单 8 条并映射至 P2-P6 页面；提出 R6-R10 五条修订申请 | 关键外部依据：AnswerThis 官方 Research Gap Finder 页原文「It cannot measure the absence of research across an entire field」，印证「在本批 N 篇范围内未见」为任务认知上限而非保守措辞；Elicit 第三方实测数值一致率约 90% 但支撑引文仅 46% 匹配；GPT-4o 同类任务引用幻觉 78-90%（OpenScholar/Nature）；Undermind 白皮书四步算法含指数发现曲线收敛判据；ASReview 节省 80-95% 筛选量；Science AI Journal 论文自陈缺口覆盖率仅约 4.6%（待复核）。核心反向结论：速度非差异化来源（Undermind 3-6 分钟、Ponder 秒级），故建议 G1 由第一硬要求降为体验底线 | 影响文件：03-竞品分析报告.md（新建）、CHANGELOG.md、dialog.md；未修改 01/02 任何内容 | 后续动作：待需求方核对 §8 来源（尤其 C 级与 §9 不确定项）与裁决 R6-R10，与 02 的 R1-R5 合并后统一升版 | 状态：待确认</p>
+</li>
+<li><p>[2026-11-29 15:08] v0.2 | PRD 编制·独立评审·v0.2 定稿 | 用户+Agent（资深产品经理）+独立评审 Agent（只读，不改文件） | 读 01/02/03 写出 04-PRD.md 十三节（开发目标 / 范围与优先级 / 用户故事 / Backlog / 主要流程 / 所需数据 / DoD / 质量验收标准 / 风险与依赖 / 谁来做验收 / 冲突与决策登记 / 追溯矩阵 / 变更记录），八块必需内容全部落齐且逐条标注来源；再交独立评审按九维度挑出 P-01～P-25：阻断 6 条（C4 单篇计数可致 A23 不可构造、S5 池不足 8 篇无出口、S2 方向归位缺失、Q1/Q3 无定值致 A21/A22 不可判、闸门 3 分母可注水、S3 篇数 [8,12] 无硬闸门）、重要 8 条（任务数口径不一、追溯矩阵漏项、02-R5 误挂、只读模式无退出口、研究约束无处采集、V7 封面缺失、机会清单八条未处置、多条验收不可执行）、次要 11 条，逐条落改后 v0.2 定稿。本条按系统时钟 15:08 落笔；文件中前一条 17:20 的时间戳超前于系统时钟，依「只追加、不事后修改」纪律不予回改，实际先后以文件位置为准 | 冲突裁决 C1–C8：C1 定为 7 环节（非 6 节）、C2 分层为「清单条目 ≤60 字符 / 出网整串 ≤120 字符」、C3 校对内置于 S5 且 S5a 校对先于 S5b 评审、C4 单篇一律归观察区不进正式清单（同文献多 span 只升强度不增文献数）、C5 默认不复制 PDF 原件（故原件重定位为必需能力）、C6 不引入数据库服务、C7 PDF 导出本期不做、C8 evidence_span 由单对象改为数组（跨页拆条带 part）。Q1–Q10 全部给「值 + 推导依据 + 落点」：Q1 界面可交互 ≤15 秒 / 可点开始 ≤90 秒、Q3 同批同 seed Jaccard ≥0.80、Q4 磁盘余量 ≥16GB（12GB 估算 +15% 取整）、Q9 A3 改「归一空白后逐字一致」、Q10 K2 三段 ≥24/20–23/&lt;20 与 K3 ≥90%/80–89%/&lt;80%；推不出依据的一律降为观察项（A10），不写入判定式 | 04-PRD.md（新建 v0.1 → v0.2，974 行）、versions/04-PRD_v0.1_1129.md（评审前定稿）、versions/04-PRD_v0.2_1129.md（定稿快照）、CHANGELOG.md、dialog.md；01/02/03 一字未改 | 后续动作：① 待需求方裁决 02 的 R1–R5 与 03 的 R6–R10（PRD §11.1 已按「除 R9 暂缓外全部采纳」落基线，如有异议按 §11.3 回退并升 v0.3）；② 待三项前置数据完成：D1 本地模型抽取对齐率实测、D2 扫描件占比统计、D4 学院开题模板；③ 再决定是否进原型与三权分立开发（按纪律 §3，PRD 阶段尚未启用 dev/test/accept） | 待确认</p>
+</li>
+<li><p>[2026-11-29 15:27] v0.1 | 交互原型·V0–V7 与试用脚本 | 用户+Agent（资深产品经理 / 前端实现）、Chrome 无头（自测工具） | 依 04-PRD.md v0.2 做出单文件 HTML 原型 05-交互原型.html（2735 行 / 176 KB），覆盖 V0 启动自检（三出口：正常 / 降级 8B 仅 G1-G2 / 只读）、V1 导入（四态校验 + 可跳过约束区 + 自备 PDF 只登记不解析）、V2 运行进度（逐篇日志 / 暂停继续 / 失败重试 / 追加批次 / S2b 一次性归位）、V3 地形图与圈选（9 簇 / 三类标记 ⚡≡◻ / 冲突双栏 / 双闸门 ≤3 格且 8–12 篇）、V4 校对（低置信逐项确认 / 改字段触发「依据已更新，请复核」）、V5 缺口评审台（14 条候选 / 三态评审 / 单篇支撑进观察区 / 不足 8 条进 S5c 三选一）、V6 选题卡（T1–T5 / 三维评分与理由 / T4 创新性 2 主推被拒并写明差 1 分）、V7 报告（封面 / 六节 / 范围框 / 审计附录 / 三道闸门判定式 / 导出）。配套 06-试用脚本.md（536 行）：任务卡 T1 主线通关 + T2 表述越界、T3 回验不足、T4 缺口不足 8、T5 降级、T6 只读、T7 自备文件、T8 回看重跑、T9 窄屏深色；观察维度 O-1～O-8 与速记纸；量表 Q1–Q6 附判读口径与开放题 6 条；问题记录表含 S1–S4 分级、四选一处置（改 / 改·下版 / 不改·设计如此 / 不改·无法在原型验证）、预填 5 条自查已修项作示范；闭环流程与「已知边界」表 | 用户提示词全文：「提示词参考5 做原型，找人试用。严格按照 04-PRD.md 最终版，做出 html 交互原型。要求主要流程都可体验效果，不出现死链接，无效摁扭的情况。原型支持选择自备文件（只显示清单，不解析正文）。写试用脚本：日常任务、每个任务观察什么、试用后问的问题、一张问题记录表。我找同学试用后，按反馈修改原型。如果我说得不够专业，先帮我把这段话改得更专业、更严谨，再按它来做。」；讲义第 8 页三检查点（页面按需要设置主线走得通 / 找人试用留记录 / 按反馈修改留痕）与第 11 页附录 A（原型截图 + 记录表）为交付口径 | 05-交互原型.html（新建）、06-试用脚本.md（新建）、versions/05-交互原型_v0.1_1129.html、versions/06-试用脚本_v0.1_1129.md、CHANGELOG.md、dialog.md；01/02/03/04 一字未改 | 自测证据：node 语法校验 OK；按钮探针 V0–V7 八页 DEAD=0；弹窗抽屉开-关 8 项全 closed；回归断言 17 条全 PASS；无头截图 11 张逐页点检并根据结果修 10 处（V1 统计条 6 列、V7 题目占满整行、V3 禁用文案补篇数、V5 按钮文案、V2 完成态隐藏暂停、进度两列等宽、V2 阶段卡列宽、报告第五节恒输出、窄屏顶栏加步骤下拉、已完成步骤改三出口）。后续动作：待需求方按 06 组织 6 人试用（每类角色 2 人），完成后填 §7 记录表、按 S1 优先修复、升 v0.2 并留快照 | 待确认</p>
+</li>
+<li><p>[2026-11-29 15:32] v0.3 / v0.2 | 压缩包导入·是否支持与边界 | 用户+Agent（资深产品经理 / 前端实现）+Chrome 无头（11 场景造包自测） | 用户就原型 V1 拖拽区截图提问「这部分能传压缩包文件吗」。Agent 先答现状「不行，zip 会被静默过滤，只弹一句『没有识别到 PDF 文件』」，并从三视角给判断：真实需求成立（导师常整包发文献，逐篇点选是真实摩擦）、技术成本不低（需自行解析 ZIP）、原型阶段价值不高（原型不解析正文，压缩包只是换个入口）；荐「只改提示文案」。用户经 AskUserQuestion 明确选定「原型真支持解压 zip」。据此实施：① 原型零依赖手写 ZIP 中央目录解析（不引入 JSZip/fflate，守住单文件双击即开），只读包内文件名与未压缩大小，<strong>不解压、不读正文</strong>；② 兼容 ZIP64 判定、UTF-8 标志位（bit 11）优先回落 GBK、Windows 反斜杠路径归一、加密条目跳过计数、嵌套包只计数不递归、损坏包与空包给独立提示；③ V1 增第三个入口「选择压缩包」与 <code>#zipInput</code>，拖拽区改「PDF、整个文件夹或 .zip」，清单状态列标「已登记 · 出自压缩包」。依事前声明「真要支持得同时改 PRD §6.1 输入规格」，04-PRD 同步升 v0.3：新增 E-39 压缩包导入异常、A35 验收项、C9 决策（结论：只读中央目录不解压，理由为解压产物与 C5「默认不复制原件」冲突且需引入解压库，破坏单文件零依赖形态） | 用户原话：「这部分能传压缩包文件吗」（附图 clipboard-2026-11-29T07-32-49-445Z-37c4f0a9.png，指向 V1 拖拽区「把 PDF 或整个文件夹拖到这里」与两个选择按钮）；用户选择项原文：「原型真支持解压 zip」；不推翻的既有约束：单文件、零外部依赖、原文不出本机、只登记不解析正文 | 05-交互原型.html（v0.1 → v0.2）、04-PRD.md（v0.2 → v0.3，9 处）、06-试用脚本.md（v0.1 → v0.2，新增 T10 与边界表 5 行）、screenshots/02_V1_导入.png（重拍）、screenshots/12_V1_压缩包导入.png（新增）、versions/04-PRD_v0.3_1129.md、versions/05-交互原型_v0.2_1129.html、versions/06-试用脚本_v0.2_1129.md、CHANGELOG.md、dialog.md；01/02/03 一字未改 | 自测证据：node 语法校验 OK（8 个 script 块）；11 个构造包场景全部符合预期（正常 3 条忽略非 PDF 1 / GBK 名无乱码 / 加密 0 条只 1 条汇总提示 / 嵌套只算外层 / 空包「包内为空」/ ZIP64 整包拒收 / 反斜杠归一 / 损坏「无法读取」/ 纯 PDF 正常 / 重复 3 / 超 40 篇上限 5）；全页探针 V0–V7 DEAD=0、无 JS 报错；闸门 3/3 通过（注入后闸门 2 阻断、回验率 0.83 导出被拦）；顺带修 2 处既有问题（未载入演示时统计条误显示演示口径 → 改「—」；拖拽区点标题文字无反应 → 点击整块触发）。后续动作：待需求方按 06 §4 T10 在试用中验证「他是否误以为已解压读完正文」（T10-a，计 S2） | 待确认</p>
+</li>
+<li><p>[2026-11-29 16:00] v0.3 / v0.2 | 发布·GitHub 私有仓库 | 用户+Agent（交付） | 用户要求「将上面内容发布到 github 上，新建一个私有项目，并保证 HTML 文档和成果文件、以及多轮对话文件都能看到」。以 dushx666 账号创建私有仓库 <code>thesis-gap-miner</code>（默认分支 main）并完成首推，首次提交 04ea1f9 / 37 个文件 / 约 2.7 MB。入库：01–06 六份成果、README、CHANGELOG、dialog.md、CLAUDE.md、工作纪律初始化提示词、讲义 PDF、screenshots 12 张、versions 7 个快照、tests。主动排除并按 .gitignore 固化：<code>AI就业文献PDF.zip</code>（161 MB，超 GitHub 单文件 100 MB 硬限，push 必被拒）、<code>AI就业文献PDF/</code>（58 篇 / 170 MB，他人已发表论文，素材非成果且涉第三方版权）、<code>__MACOSX/</code>、<code>.workbuddy/</code>、<code>.claude/</code>；原始会话 jsonl（约 7 MB，含工具内部指令细节）不入库，「多轮对话文件」以 dialog.md 为准（逐轮记录用户提示词全文与决策结论） | 用户原话：「将上面内容发布到github上，新建一个私有项目，并保证HTML文档 和 成果文件、以及多轮对话文件都能看到」；环境事实：gh 2.101.0 已登录 dushx666，token scopes 含 repo；目录非 git 仓库；<code>du -sh</code> 显示总计 328 MB，其中 161 MB 为单个 zip | 新建 .gitignore、README.md（八节：打开原型 / 产品定义 / 文件导航 / 截图 / 关键决策 / 未入库说明 / 留痕机制 / 下一步）、.git 初始化、CHANGELOG.md、dialog.md；代码与 01–06 正文一字未改 | 发布前核验：<code>git status --short</code> 37 项且无 &gt;100 MB 文件、<code>.git</code> 仅 2.7 MB；敏感词扫描 gho_/ghp_/sk-/api_key 零命中；发布后核验 <code>isPrivate=true</code>、根目录 15 文件 + 4 目录、screenshots 12 / versions 7 / tests 1、05-交互原型.html 181260 字节、dialog.md 14900 字节。后续动作：如需他人可读，可将仓库转公开或加协作者；私有仓库 GitHub Pages 需付费套餐，故在线预览以「下载 raw 后双击」为准 | 已确认</p>
+</li>
+<li><p>[2026-11-29 16:05] v0.3 / v0.2 | 发布·仓库转公开与在线预览 | 用户+Agent（交付） | 用户要求「把仓库转公开，让老师和同学都方便看到」。执行：① <code>gh repo edit --visibility public</code>（isPrivate: true → false）；② 转公开前做入库影响核验——全仓扫描邮箱/手机号/身份证号/gh*_ 令牌/sk- 密钥/私钥/口令字段零命中，远程文件树 37 个 blob 确认 .workbuddy、58 篇论文素材、161MB 压缩包、__MACOSX 均未入库；③ 公开仓库可用免费 Pages，故新增 index.html 项目索引首页（首屏主张 + 三步上手 + 六份成果与留痕清单 + 三条使用需知，内联样式、深浅两态、零外部依赖）与 .nojekyll，启用 Pages 得在线地址 <a href="https://dushx666.github.io/thesis-gap-miner/">https://dushx666.github.io/thesis-gap-miner/</a> ；④ 顺带订正 6 处过期版本标注（原型内仍写 v0.1 / 对齐 PRD v0.2，公开后对外可见属信息错误）；⑤ README 第一节由「私有需付费 Pages、请下载 raw」改写为「在线直接看 / 下载双击」两条路，并澄清在线原型不联网与「正式产品原文不出本机」不冲突 | 用户原话：「把仓库转公开，让老师和同学都方便看到」；执行前置判断：转公开后 git 历史一并公开且不可撤回，故先扫描再转；私有仓库 Pages 需 Pro，公开后免费，故顺带启用 | 仓库属性（public）、新增 index.html 与 .nojekyll、README.md 第一节重写、05-交互原型.html 6 处版本标注、CHANGELOG.md、dialog.md；01–06 正文内容未改（仅原型内版本号展示订正） | 公开前核验：邮箱/手机号/身份证/令牌/密钥/私钥/口令零命中；远程 37 blobs 无敏感目录与大文件；原型改后 8 个 script 块 <code>node --check</code> 通过；index.html 无头 Chrome 1200×1500 截图目视确认布局无重叠、无样式失效，深浅两态切换正常；Pages 地址待构建完成后验证 HTTP 200 | 已确认</p>
+</li>
+<li><p>[2026-12-02 21:57] v0.1 | 开发计划·MVP 边界与推理通道裁决 | 用户+Agent（技术负责人） | 用户要求「根据 04-PRD.md 与交互原型编制开发计划并开发 MVP，启用独立开发/测试/验收三权分立，走通『输入文献→抽取证据→找到缺口→给出带证据的题目建议』全链路」，并授权先专业化重述再执行。据此：① 重述为四段可判定能力（输入/抽取/判缺/成题），写入计划 §0 任务书；② 依 PRD §5.1 与 §4 Backlog 划出 22 项进验收、8 项缓做（M1-11 追加批次、M3-2 断点续跑、M3-3 一键重试、M3-4 翻译校对完整交互、M3-5 异常矩阵仅做 12/38 条、M3-6 并发写仲裁、M3-7 原件重定位、M2-5 可复现 diff），每项给理由；③ 环境实测发现 MX450 仅 2GB 显存，PRD 规定的 &lt;8GB 应进只读模式，主链路一步都走不了，故据实披露并请用户裁决；④ 用户裁决两条：<strong>推理通道「只做本地模型接入」（不引入任何云端 API，守 N1/A8 原文不出本机）</strong>、<strong>交付边界「主链路闭环（非全量 P0）」</strong>；⑤ 由此定义降级档 L3（Qwen2.5-3B-Instruct Q4_K_M / CPU 4 线程），并把 L3 的连带影响写进界面黄条与报告附录：K1 不判、A9 改判「不崩溃 + 5 篇 ≤40 分钟」、G5/G6 标人工复核、篇目 25 扫 / 8 深抽；⑥ 验收口径收敛为 21 条 A 项进判定 + 14 条 N/A（逐条给理由），并规定改判项一律走 PRD §7.3 书面接受流程（tests/accepted-failures.md），不得静默放宽 | 用户原话：「接着继续：根据04-PRD.md，和交互原型，编制开发计划，并按照计划开发出MVP。启用独立开发、测试、验收agent三权分立模式，实现完整路线:输入文献一抽取证据找到缺口 一给出带证据的题目建议。如果我说得不够专业，先帮我把这段话改得更专业、更严谨，再按它来做。」；两处裁决原文：「只做本地模型接入」「主链路闭环（推荐）」；环境事实：Win32 / i7-1165G7 4C8T / 15.7GB RAM / D 盘 58GB / NVIDIA MX450 2GB；PRD 依据：§2.3 页面 V0–V7、§4 Backlog M0–M5、§5.1 状态机、§5.3 三道闸门、§5.4 异常矩阵 38 条、§6.2 抽取 schema、§7 DoD、§8 A1–A35、§10 谁来做验收 | 07-开发计划.md（新建 v0.1，370 行）、CHANGELOG.md、dialog.md；01–06 与原型一字未改 | 后续动作：① 推理通道就位（模型下载 + 运行时选型）；② 启动 Dev Agent 实现 D1–D6；③ Test Agent 建 manifest.json 与用例；④ Accept Agent 出逐条 PASS/FAIL；⑤ 用户终裁 | 待执行</p>
+</li>
+<li><p>[2026-12-02 22:10] v0.2 | 推理通道就位·语法约束解码实测通过 | 用户+Agent（技术负责人） | 计划 v0.1 指定 Ollama 0.40.19，实测不可得：GitHub 直连 Windows 包 exit 35（TLS 失败），ghfast.top 403、gh-proxy.com 头 200 但资产缺失、ggml-org/llama.cpp 最新 release 仅返回 nightly-tag.txt 无 Windows 资产。改选 <strong>node-llama-cpp 3.22.4</strong>（npm 安装 123 包 / 14 s / 172 MB，<code>gpuLayers:0</code> 纯 CPU）。模型经 modelscope 通道下载（≈40 MB/s，hf-mirror 仅 &lt;1 MB/s 弃用），落地 <code>D:/zt-tools/models/qwen2.5-3b-instruct-q4_k_m.gguf</code>，2 104 932 768 字节、GGUF magic 通过、sha256 626b4a66…5c62d。关键技术结论：<strong>无约束输出时 3B 模型会自造 schema 并夹带解释文字</strong>（首测输出「研究缺口」数组 + 解释段落），改用 <code>llama.createGrammarForJsonSchema()</code> 后输出为纯 JSON、schema 完全对齐、零解释，连续 3 次抽样合法率 3/3——这一条把计划 §9 登记的「JSON 合法率低」高风险从概率问题变成结构问题。同时用真实语料（A1_郑世林等，47 页）测速：PDF 解析 6 页 266 ms（≈2.1 s/篇）、模型加载 1 711 ms、1 600 字中文输入 → 169 字 JSON 用时 18 058 ms，据此把计划 §2.3 的估算口径（60 s/篇、合计 45 min）替换为实测口径（18 s/篇、合计 ≈30 min）。计划据此升 v0.2：DP-1a 由 Ollama 改 node-llama-cpp、新增语法约束行、端口探测由「11434+5178」改为「仅 5178」、新增 §2.4 实测记录与 §11 修订记录 | 实测命令与结果：<code>npm install node-llama-cpp@3.22.4</code> 14 s 成功；<code>node ltest.mjs</code> 首次无约束输出含解释段落；<code>node gtest.mjs</code> 语法约束输出 <code>{&quot;population&quot;:&quot;某高校 320 名硕士研究生&quot;,...}</code> 纯 JSON；<code>node bench.mjs</code> 真实 PDF 全链路计时如上；<code>sha256sum</code> = 626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d；踩坑记录：Git Bash 路径 <code>/d/...</code> 传给 Node 会被解析成 <code>C:/d/...</code>，需改写为 <code>D://...</code>；<code>ctx.getSequence()</code> 用尽会抛 <code>No sequences left</code>，会话需显式 dispose | 07-开发计划.md（v0.1 → v0.2，370 → 416 行）、package.json（新建，锁定 node-llama-cpp 3.22.4 与 pdfjs-dist 4.10.38）、versions/07-开发计划_v0.1_1202.md、CHANGELOG.md、dialog.md；模型文件在项目外 <code>/d/zt-tools/models/</code>，不入库 | 后续动作：启动 Dev Agent 按 D1–D6 实现；<code>llm.mjs</code> 作为唯一模型出口，必须内置语法约束解码与调用计数（A8 可检查点） | 已确认</p>
+</li>
+<li><p>[2026-12-02 22:14] v0.1 | Dev·D1+D2 实现完成 | 用户+Agent（Dev） | 按 07-开发计划.md v0.2 §6 完成 D1 地基（config / store / selfcheck / server / start）与 D2 解析层（ingest / parse / llm），配套 V0 自检页与 V1 导入页；共新建 11 个文件 1929 行，全 ESM、零新增依赖、只监听 127.0.0.1。六项自证全部通过：① 11 个文件 <code>node --check</code> 全 OK；② <code>/api/selfcheck</code> 返回 <code>level:&quot;L3&quot;</code>（model 2 104 932 768 字节 true / vram 2.0GB false / ram 15.7GB false / disk 58.9GB true），banner 三段式含「不达标项 / 影响 / 下一步」；③ <code>/api/ingest</code> 指向 <code>AI就业文献PDF</code> 得 <code>items=25 total=58 truncated=true skipped=33</code>；④ A1 篇（doc_id 83309cc58f15，47 页）解析得 <code>numPages 47 / chars 42993 / garble 0.0126 / has_text_layer true</code>，四区段 <code>abstract 343 / intro 1800 / method 1800 / conclusion 1747</code> 全非空、摘要段起「本文以生成式人工智能为研究对象…」结论段起「结论与政策建议本文基于中国职业层面…」，无乱码；⑤ <code>llm.generate</code> 七字段 schema 抽取 <code>ok:true / ms 20736 / attempts 1</code>，<code>data</code> 为对象、7 key 全齐、<code>conclusion_dir:&quot;替代为主&quot;</code>、raw 227 字纯 JSON 零解释；⑥ 实测耗时 PDF 解析 1 篇 1268–1419 ms（47 页，计划 §2.3 记 2.1 s/篇）、一次 generate 20 736 ms（1600 字入 → 227 字出，计划记 18 s/篇同量级） | 依据 07-开发计划.md v0.2 §4 目录结构、§6 D1–D2 任务、§2.3 实测口径；原型第 1–368 行设计令牌与 V0/V1 结构作视觉基准（清华紫 #660874、直角、无阴影、白/黑两态）。关键实现决策：区段切分用「中文数字章节号分组优先于关键词」的 <code>findFrom()</code> + 摘要搜索 3000 字窗口，解决「三、模型设定」误命中与摘要吞引言两个缺陷；<code>llm.runOnce</code> 在 finally 中显式 <code>sequence.dispose()</code>，否则抛 <code>No sequences left</code>；SSE 用 <code>event: progress</code> / <code>done</code> 两通道，逐篇回填 <code>docs.json</code> 的 <code>parse</code> 字段 | app/lib/{config,store,selfcheck,ingest,parse,llm}.mjs、app/{server,start}.mjs、app/public/{index.html,styles.css,app.js}（均新建）、data/自证-122-20261202141005/（自证产物，含 25 篇 docs.json 与 25 个 parsed/*.json）、CHANGELOG.md、dialog.md；01–07 与原型一字未改 | 后续动作：① 交 Test Agent 建 tests/cases 与 manifest 并跑 A 项；② 通过后由 Dev 接 D3（证据抽取）与 D4（缺口判定），复用 <code>llm.generate</code> 与 <code>docs.json</code> 的 parse 结果，不改动本轮接口签名；③ 计划 §2.3 的 2.1 s/篇与 18 s/篇实测口径可保留，本轮复测 1.27–1.42 s/篇略优于记录值，无需修订 | 待确认</p>
+</li>
+<li><p>[2026-12-02 22:28] v0.2 | 缺陷修复 | 用户+Agent（Dev） | 主会话独立核验后发现 D1+D2 交付有 3 个功能缺陷 + 1 个可读性问题，按 §3「缺陷由 Dev 修」逐项修复，未改其他逻辑、未新增功能。<strong>BUG-1（阻断）行内页数字数恒为 0</strong>：现象为 25 篇全部成功但每行显示「成功 · 0 页 · 0 字」；根因为 <code>progress</code> 事件只推 index/total/doc_id/file/status/ms/error，未带页数字数，前端读 <code>data.numPages</code> 恒得 undefined；修法是服务端补 <code>pages</code> / <code>chars</code> 两个整数字段、前端改读 <code>data.pages ?? 0</code> / <code>data.chars ?? 0</code>。<strong>BUG-2（阻断）「待解析」不递减</strong>：现象为解析完成仍显示「待解析 25」与「成功 25」并存；根因为 <code>statTotal</code> 只在清点目录时赋值、解析过程中从不更新；修法是在进度回调里刷 <code>Math.max(0, total - ok - fail)</code>、<code>done</code> 时归 0，语义仍是「待解析」而非总篇数。<strong>BUG-3（数据保真）扫描件被标成有文本层</strong>：现象为 <code>docs.json</code> 逐篇落盘时 <code>has_text_layer</code> 硬编码 <code>true</code>，中途中断会留假数据污染 A3 与后续判缺；根因为 <code>parseBatch</code> 的进度回调未透出该字段；修法是回调补齐 <code>has_text_layer</code> / <code>garble_ratio</code>，服务端落盘即写真值，整批汇总回填降为兜底。<strong>BUG-4（可读性）33 条跳过项挤成一段</strong>：改为 <code>&lt;details&gt;&lt;summary&gt;…点击展开完整清单&lt;/summary&gt;</code> + 内部每行一个文件名，保留「单批上限 25 篇」说明 | 用户逐条给出根因与修法（含 <code>app.js</code> 第 336–337 行、<code>server.mjs</code> 第 144–152 / 158 行定位）；修后自证：三文件 <code>node --check</code> 全 OK；重启服务抓 SSE 原文，首条 <code>progress</code> 为 <code>{&quot;index&quot;:0,...,&quot;status&quot;:&quot;parsing&quot;,&quot;pages&quot;:0,&quot;chars&quot;:0}</code>、首条 ok 为 <code>{&quot;pages&quot;:47,&quot;chars&quot;:42993}</code>；25 篇 <code>done</code> = <code>{&quot;ok&quot;:25,&quot;failed&quot;:0,&quot;elapsedMs&quot;:12758}</code>；无头 Chrome 走完 V1 流程截图确认行内「成功 · 47 页 · 42993 字」、底部 0/25/0、跳过区折叠可展开 33 条；落盘复核 25 篇 garble 均数值、1 篇 <code>has_text_layer:false</code> | app/server.mjs（295 → 299）、app/lib/parse.mjs（249 → 252）、app/public/app.js（396 → 407）、versions/app_{server.mjs,lib_parse.mjs,public_app.js}_v0.1_1202（改前快照）、CHANGELOG.md、dialog.md。<strong>执行事故如实登记</strong>：清理 <code>data/自证-122-…</code> 时用 <code>grep &#39;^UI自证-&#39;</code> 匹配实际小写目录名 <code>ui自证-…</code> 未命中，变量为空导致 <code>rm -rf data/</code> 连带删除两个真实项目目录，已用源 PDF 全量重建 <code>data/ai-与就业-开题项目-20261202142747</code>（25 篇解析成功），内容无损但原目录 id 与时间戳不可恢复；操作教训：批量删除前必须先 <code>ls</code> 确认匹配结果非空 | 后续动作：交主会话 / Test 复核四项修复；D3 起仍需 <code>store.writeJson</code> 唯一写入口与 <code>llm.generate</code> 唯一模型出口，接口签名未变 | 待确认</p>
+</li>
+<li><p>[2026-12-02 23:12] v0.3 | Dev·D3+D4 实现完成（含 nullable schema 裁决） | 用户+Agent（Dev） | 按 07-开发计划.md §6 完成 D3 扫描抽取（八字段：研究问题 / 方法类型 / 数据来源 / 样本 / 时段 / 结论方向 / 结论原句 / 局限自陈）与 D4（span 双偏移回定位 + 地形图 + 三类标记 + 深抽七字段），新建 <code>app/lib/span.mjs</code>（241 行）、<code>app/lib/extract.mjs</code>（444 行）、<code>app/lib/terrain.mjs</code>（330 行），改 <code>app/server.mjs</code>（299 → 629）新增 <code>POST/GET /api/scan</code>、<code>POST/GET /api/deep</code> 四个接口与 <code>POST /api/deep/edit</code>（V4 三选一校对写 <code>user_edited</code>），改 <code>app/public/{index.html,app.js,styles.css}</code>（160 → 301 / 407 → 1112 / 170 → 233）接上 V2 / V3 / V4。<strong>关键技术裁决：禁用 nullable schema。</strong> 首版为表达「无据可依的字段留空」，把 schema 写成 <code>anyOf:[{type:&quot;string&quot;},{type:&quot;null&quot;}]</code>，实测 Qwen2.5-3B 在 GBNF 约束下稳定走「先吐 null 就结束」的最短路径，3 篇扫描 8 字段全为 null（score 0、orphan 8 项），界面等于空转；改为纯 <code>{type:&quot;string&quot;}</code> + 提示词写「没有就留空」、由 <code>val()</code> 把空串收敛为 null 后，同 3 篇重扫 score 4 / orphan 0 / <code>limitation_quote</code> 命中 p39 exact，A/B 两次实测对比即为裁决依据 | 依据 07-开发计划.md v0.3 §6 的 D3/D4 任务与 §5 数据契约；PRD §6.2 抽取 schema、§5.3 三道闸门（≤3 簇、深抽 8–12 篇）、§5.4 E-54 / E-57 / E-59；实测数据：24 篇全量扫描 <code>elapsedMs 791462</code>（13 分 11 秒，单篇均 31.3 s）、<code>docs_ok 24 / docs_failed 0 / skipped 1</code>（1 篇扫描件无文本层被跳过）、<code>docs_with_limitation 11</code>、6 簇、2 条雷同标记；深抽 2 篇分别 95 997 ms 与 52 461 ms；span 30 条真实引文 30/30 定位（exact 29 / fuzzy 1）、跨页拆条 1 条、切片归一不一致 0 | 新增 <code>app/lib/span.mjs</code>、<code>app/lib/extract.mjs</code>、<code>app/lib/terrain.mjs</code>；修改 <code>app/server.mjs</code>、<code>app/public/index.html</code>、<code>app/public/app.js</code>、<code>app/public/styles.css</code>、CHANGELOG.md、dialog.md；快照 <code>versions/app_{server.mjs,public_index.html,public_app.js,public_styles.css}_v0.2_1203</code>；01–07 正文与 <code>tests/</code> 一字未改 | 后续动作：交 D5（判缺）直接消费 <code>data/&lt;pid&gt;/scan.json</code>（顶层 <code>model/level/started_at/finished_at/elapsed_ms/docs_total/docs_ok/docs_failed/items/clusters/clusters_fallback/cluster_error/markers/summary</code>；item 为 <code>doc_id/title/sha1/ok/fields/spans/orphan_fields/score/ms/error</code>）、D6（成题）消费 <code>data/&lt;pid&gt;/deep/&lt;doc_id&gt;.json</code>（<code>doc_id/title/sha1/model/level/started_at/finished_at/ok/ms/fields/dropped_for_span/low_confidence/error/user_edited</code>）；已知偏差：模型聚类在 24 篇规模下返回不合规（<code>E-CLUSTER</code>）已走确定性兜底，簇名为方法维分组而非语义主题；4 篇 score 0、9 篇有 <code>orphan_fields</code>，属 L3 3B 能力上限，按硬规则置 null 不补全 | 待确认</p>
+</li>
+<li><p>[2026-12-02 23:58] v0.4 | Dev·D5+D6 实现完成（判缺 / 成题 / 报告与导出）| 用户+Agent（Dev）、Chrome 无头（CDP 截图自测）、Word COM（docx 打开校验）| 按 07-开发计划 §6 完成 D5 判缺（G1–G6、3-gram&gt;0.85 去重、span 限用 ≤2、准入 ≥2 篇入池 / =1 入观察区、强/中/弱置信、选题潜力三项 basis、截面质检 errors[]）与 D6 成题导出（固定 5 选题 + shortfall、三维 0.4/0.35/0.25、主推三维修 ≥3 否则 primary_rejected、绝对化 5 词 + 10 变体护栏、逐条重跑 locate 的回验、7 节固定报告 + 范围框 + 审计附录 + GB/T 7714 参考文献、自写 OOXML+stored ZIP 的 docx），新建 <code>app/lib/{gaps,topics,guard,verify,report,docx}.mjs</code> 共 1493 行，<code>app/server.mjs</code> 新增 10 个接口（gaps 4 / topics 3 / report 3），前端补 V5/V6/V7 三视图（约 430 行 JS + 95 行 CSS），并把 <code>extract.mjs</code> 的聚类兜底改成 2-gram 主题词 + 平均连接层次聚类。<strong>关键裁决与修复</strong>：① 闸门判定顺序改为「2/3 硬阻断优先于 1 的观察清单兜底」——原顺序会让闸门 1 未过时绝对化词与回验不足永远判不到；② <code>auditSections</code> 对观察清单兜底件跳过 7 节齐检查，否则兜底件永远出不了 docx 只能退 md（原 E-22 即此因）；③ <code>llm.mjs</code> 新增 <code>salvageJson()</code> 抢救被 maxTokens 截断的合法前缀，3 篇 E-17 失败重跑全成（317/260/277 s 失败 → 145/136/124 s 成功）；④ <code>gaps.mjs</code> 过滤 3B 把 schema 说明当字段值的回显句（「最多 3 条」类）；⑤ 回验率由 175% 修为 100%（先重算 verified/degraded/flagged 再除「弃用前池内条数」）| 任务书 P0-0～P0-5、P1-1～P1-3、P2 原文；PRD §5.3 三道闸门、§6.3 数据结构、A18/A23/A27；01 §6.1 G1–G6 定义、§6.2 准入与置信度 | 新建 <code>app/lib/{gaps,topics,guard,verify,report,docx}.mjs</code>；修改 <code>app/server.mjs</code>（629→1227）、<code>app/public/{index.html,app.js,styles.css}</code>（301→411 / 1112→1730 / 233→309）、<code>app/lib/{llm,extract}.mjs</code>（159→218 / 444→629）；新增 <code>screenshots/{16_V5_缺口评审台,17_V6_选题,18_V7_报告}_MVP.png</code>；快照 <code>versions/app_{server.mjs,public_*}_v0.3_1203</code> 与 <code>versions/app_lib_{llm,report,docx,verify,extract,config}.mjs_v0.3_1203</code>；CHANGELOG.md、dialog.md；01–07 正文与 tests/ 一字未改 | 七项自证：12 个 <code>.mjs</code>+<code>app.js</code> <code>node --check</code> 全 OK；深抽 8 篇 5 成 3 败后重跑 3 篇全成（合计 405 727 ms）；<code>/api/gaps</code> 池 5 / 观察 12 / 候选 17 / filtered_echo 1 / errors 0；<code>/api/topics</code> 3 条（shortfall 差 2）主推 TOP-001 综合 4.65；闸门三连——注入「首次/尚无人/空白」→422 wording 且 hits 指到 GAP-011/012/013、改坏 3 条原句→422 verify 回验率 40%、闸门 1 未过→200 仅出观察清单 docx（页眉「未深抽·仅供参考」）；docx 观察清单 8 951 B / 8 部件 / testzip None，7 节件 19 377 B / 83 段 / Word 打开 13 页 2 372 字；V5/V6/V7 无头截图（V5 S5c 三列 368.7×3、②禁用；V6 黄条 + 3 卡；V7 闸门灯 1 红 2 绿）。<strong>已知偏差</strong>：池内 5 条未达 8 条，完整报告导出被闸门 1 拦，只能出观察清单；原因为 G3 要求簇内方法 100% 同值、G4 无 ≥70% 样本集中、G1 全为单篇自陈，S5c ②「放宽准入」因观察区无强/中条目禁用，正路是 ① 追加文献；选题 3 条（差 2）同源 | 后续动作：① 交 Test 跑 <code>node --check</code> + 三闸门 + docx 校验；② 若要演示完整 7 节导出，需把池补到 8（追加 ≥4 篇同主题文献后重跑扫描/深抽/判缺），本轮不伪造数据凑数；③ G1 仍以单篇自陈为主，可考虑按主题词合并同类局限（下版议题）| 待确认</p>
+</li>
+<li><p>[2026-12-03 01:51] v0.5 | Dev·六条缺陷修复与全链重跑 | 用户（team-lead）+Agent（Dev #3）| 按 <code>08-缺陷登记.md</code> 修 DEF-001/002/004/005/006/007（DEF-003 已关闭不动），池内缺口 5 → <strong>9</strong>，闸门 1 通过，D6 出 <strong>5 条选题</strong>（shortfall 0，主推 TOP-003 综合 4.65），报告 7 节齐、闸门 2/3 全绿、导出完整 docx 22 845 B（非兜底）。六条逐项：<strong>DEF-006</strong> 解析层增设 limitations 段并解除 conclusion 1800 字截断（<code>limitations_nonempty 2</code>、<code>len_eq_1800 0/25</code>、区间 0–9218）；扫描局限改为「三要素判据 + 候选句」后 <code>found 13 / rejected 11 / policy 5</code>；深抽 6 条局限 6/6 为真自陈（<code>fallback_docs 3</code>、<code>rejected_total 7</code>）。<strong>DEF-001</strong> 方向归位 6 组（11/4/2/2/2/2，合计 23 = 非空 23，<code>fallback false</code>），⚡ 冲突 0 已在报告审计附录写明「本批未见方向对立，故无 G2 缺口」。<strong>DEF-004</strong> 两桶 Σ 均 = 24。<strong>DEF-005</strong> <code>merges 2</code>（topic 5 / rule 1 / similar 1），同簇同类型重复 0。<strong>DEF-002</strong> <code>blank 0</code>，本批无簇满足「≥6 篇且 100% 同值」，不触发而非放宽。<strong>DEF-007</strong> <code>support_docs</code> 改 id 数组 + <code>support_count</code>，观察区 3/3 为长度 1 数组，池内全数组且长度一致 | 依据 <code>08-缺陷登记.md</code> 第 40–205 行验收口径、<code>01</code> §6.1/§6.2、<code>04</code> §6.3；实测以落盘 JSON 为准：<code>/api/gaps</code> 池 9 / 观察 3 / 候选 14 / <code>errors []</code>；<code>/api/topics</code> 5 条；<code>/api/report/preview</code> 闸门 1「深抽 8（需 ≥1）、池 9（需 ≥8）」、闸门 2 绝对化词 0、闸门 3 回验 9/9=100%；<code>/api/report/export</code> <code>fallback_only false</code>、22 845 B | <code>app/lib/align.mjs</code>（新建 323）、<code>parse.mjs</code>（284）、<code>extract.mjs</code>（756）、<code>terrain.mjs</code>（363）、<code>gaps.mjs</code>（685，含 G1 <code>topic</code> 落盘）、<code>topics.mjs</code>（251，G1 按主题命名）、<code>report.mjs</code>（268，审计附录增方向分布）、<code>server.mjs</code>（1281）、<code>public/app.js</code>（1736）、<code>config.mjs</code>（41）；数据侧 <code>scan.json</code>/<code>gaps.json</code>/<code>topics.json</code> 均留 <code>.bak-v0.5</code>，报告新增 <code>…_202612021750.docx</code>；<code>CHANGELOG.md</code>、<code>dialog.md</code>；01–08 与 <code>tests/</code> 一字未改 | 后续动作：① 交 Test 复核 7 条与三闸门；② 两条 G1 的 <code>cluster_ref</code> 为 null 属设计（主题归并），重复判定仅适用 G3–G6，需在验收口径中注明；③ DEF-002 若要演示 blank，需要一簇 ≥6 篇且方法/样本 100% 同值，当前语料不具备，不得造数；④ 建议把 <code>app/</code> 纳入 git，否则后续无改前基线可回 | 待确认</p>
+</li>
+<li><p>[2026-12-03 14:03] v0.7 | 语料扩充裁决·交付层改造·提交包重组 | 用户+Agent（Dev #5 / 交付） | 用户一次性下达三项要求：① 追加同主题文献（<code>AI就业文献PDF.zip</code>）后重跑，把缺口池从 3 条补到 ≥8 条——采纳「方案 A：扩语料而非放宽阈值」，即上一轮 Dev #4 红线要求的正路；② 全部跑通后同步到 GitHub，且「其他人和老师也能直接打开」，不只要求可 clone；③ 把成果文档打包到项目下、单起一个目录命名为 <code>成果文档/</code>，按课程清单组织（01 需求 / 02 形态 / 03 竞品 / 04 PRD 含所有版本 / 05-原型 / 06-MVP / 过程证据）。据此完成的交付层改造（不改主链路算法）：<strong>a.</strong> 新增 <code>tools/build-docs.mjs</code>，把 15 份主文档离线渲染为 <code>docs/*.html</code>——原因是仓库根有 <code>.nojekyll</code>，Pages 会以 <code>text/markdown</code> 原样返回 <code>.md</code>，Chrome 点击即下载，「能打开」等于没做到；<strong>b.</strong> 新增 <code>tools/check-links.mjs</code>，对四个入口页的 75 条本地链接逐条判定存在性；<strong>c.</strong> 新增 <code>tools/make-summary.mjs</code>，从 <code>data/&lt;项目&gt;/</code> 生成脱敏成果摘要，脚本末尾遍历文件名与全部字段值自查泄漏、命中即退出码 2；<strong>d.</strong> 四个脚本迁入 <code>tools/</code>（原 <code>_zt/</code> 被 gitignore），修 <code>push-api.mjs</code> 的 ROOT 基准；<strong>e.</strong> <code>成果文档/</code> 重组为 36 个文件（含 04-PRD 三版合订 2500+ 行、05-原型三份、06-MVP 三件、过程证据含 dialog + CHANGELOG + 18 张截图），并配 <code>成果文档/index.html</code> 网页落地页解决「目录链接在 Pages 上 404」；<strong>f.</strong> 缺陷台账补登记 DEF-030（<code>.md</code> 被当文件下载）与 DEF-031（批量替换短模式先于长模式生效，生成一批垃圾路径），总数 29 → 31 | 用户提示词原文：「@AI就业文献PDF.zip 按A走，@image#1 另外将这些跑通后都同步到GitHub上，确保这些成果文件都在，并且其他人和老师也能直接打开，并且将成果文档 @image#2 打包放到本文件夹下，单起一个打包文档 别与旧文件混淆，命名为 成果文档」；延续约束：推理通道只做本地模型接入（不引入云端 API）、交付边界为主链路闭环、不得为凑池放宽判据；课程清单依据为截图 #2 的目录结构（学号-姓名-缺口挖掘助手/ 下 01–08 + 05-原型 + 06-MVP + 过程证据） | <code>tools/</code>（5 脚本 + package.json + README 新建）、<code>docs/</code>（16 个 HTML 新建：15 份文档 + 总目录）、<code>成果文档/</code>（新增 index.html、06-试用脚本.md、06-MVP/测试报告.md、06-MVP/成果数据摘要.json）、<code>index.html</code>（重写为成果索引 + 状态条 + 四分组）、<code>README.md</code>（第一/六/八节重写，修 <code>--dir=</code> 错误用法）、<code>08-缺陷登记.md</code>（补 DEF-030/031）、<code>CHANGELOG.md</code>（补 v0.6 事后记 + 版本表加 app/ v0.7 与 tools/）、<code>成果文档/README.md</code>、<code>成果文档/学号-杜诗雪-缺口挖掘助手/06-MVP/README.md</code>；01–07 正文与 <code>tests/</code> 一字未改 | 自证：<code>node --check</code> 五个脚本全过；<code>node build-docs.mjs</code> 输出 15 份（04-PRD 127 KB / 04-PRD-全版本 310 KB / 08-缺陷登记 99 KB）；<code>node check-links.mjs</code> 四页 75 条链接零断链；<code>docs/*.html</code> 15 份 title 与 doc 块逐一核对正常；<code>npm run check</code> = 自检 → 渲染 → 再自检。<strong>运行结果尚未回填</strong>——58 篇全量重跑当时仍在扫描（26/38），闸门读数与池内条数待跑完另起一条记录 | 待确认</p>
+</li>
+</ul>
+</div>
+  <div class="foot">
+    <span>清华大学 MEM · 论文方法课程项目 · 杜诗雪</span>
+    <span>·</span>
+    <a href="../index.html">成果索引</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById("themeBtn");
+  function apply(t){document.documentElement.setAttribute("data-theme",t);
+    btn.textContent = t==="dark"?"浅色":"深色"; try{localStorage.setItem("idx-theme",t)}catch(e){}}
+  var s="light";
+  try{s=localStorage.getItem("idx-theme")|| (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}
+  apply(s);
+  btn.addEventListener("click",function(){
+    apply(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");});
+})();
+</script>
+</body>
+</html>

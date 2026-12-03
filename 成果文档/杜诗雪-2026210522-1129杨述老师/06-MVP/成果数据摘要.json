@@ -1,0 +1,137 @@
+{
+  "schema": "gap-miner/outcome-summary@1",
+  "generated_at": "2026-12-03T10:12:06.609Z",
+  "project": {
+    "id": "ai-与就业-开题项目-v0-7-20261203053750",
+    "name": "AI 与就业 · 开题项目 v0.7"
+  },
+  "disclosure": "脱敏摘要：本文件仅含计数、比率、类型分布与布尔判定，不含任何文献原文摘句、抽取字段值、缺口陈述或选题标题。用于在不上传他人论文全文的前提下，证明流水线确实按此配置跑过。",
+  "corpus": {
+    "files": 58,
+    "bytes_total": 177463890,
+    "duplicates": 0,
+    "parse_ok": 58,
+    "with_text_layer": 38,
+    "pages_total": 1947,
+    "chars_total": 2551210,
+    "text_layer_rate": 0.655,
+    "excluded_no_text_layer": 20,
+    "excluded_reason": "抽取不到文本层（纯图像扫描件），非解析失败，也不是被人工剔除"
+  },
+  "scan": {
+    "scanned": 38,
+    "ok": 38,
+    "failed": 0,
+    "avg_ms": 54792,
+    "field_fill": {
+      "research_question": 34,
+      "method_type": 30,
+      "data_source": 34,
+      "sample": 18,
+      "period": 33,
+      "conclusion_dir": 34,
+      "conclusion_quote": 26,
+      "limitation_quote": 7,
+      "method_quote": 30,
+      "sample_quote": 18
+    },
+    "field_fill_rate": {
+      "research_question": 0.895,
+      "method_type": 0.789,
+      "data_source": 0.895,
+      "sample": 0.474,
+      "period": 0.868,
+      "conclusion_dir": 0.895,
+      "conclusion_quote": 0.684,
+      "limitation_quote": 0.184,
+      "method_quote": 0.789,
+      "sample_quote": 0.474
+    },
+    "span_keys": {
+      "method_type": 0,
+      "method_quote": 30,
+      "sample": 0,
+      "sample_quote": 18,
+      "conclusion_quote": 26,
+      "limitation_quote": 7,
+      "period": 0,
+      "data_source": 0
+    },
+    "span_coverage_rate": {
+      "method_type": 0,
+      "method_quote": 1,
+      "sample": 0,
+      "sample_quote": 1,
+      "conclusion_quote": 1,
+      "limitation_quote": 1,
+      "period": 0,
+      "data_source": 0
+    },
+    "orphan_fields": 70
+  },
+  "deep": {
+    "docs": 12
+  },
+  "gaps": {
+    "pool": 6,
+    "observed": 6,
+    "by_type_pool": {
+      "G1": 1,
+      "G2": 1,
+      "G3": 2,
+      "G4": 0,
+      "G5": 1,
+      "G6": 1
+    },
+    "by_type_observed": {
+      "G1": 4,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0,
+      "G5": 2,
+      "G6": 0
+    },
+    "admission_relaxed": false,
+    "semantic_check": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "rate": 1
+    },
+    "evidence_by_category": {
+      "limitation": 2,
+      "findings": 2,
+      "method": 22,
+      "theory": 2
+    },
+    "support_docs_distribution": {
+      "2": 3,
+      "3": 2,
+      "8": 1
+    }
+  },
+  "topics": {
+    "count": 5,
+    "with_rq": 5
+  },
+  "verify": {
+    "run_id": "preview-20261203064903-74eb886b6899",
+    "verified": 6,
+    "degraded": 0,
+    "flagged": 0,
+    "denominator": 6,
+    "rate": 1
+  },
+  "gates": {
+    "pool_ge_8": false,
+    "guard_not_relaxed": true,
+    "verify_rate_ge_0_90": true,
+    "all_pass": false
+  },
+  "reproduce": {
+    "install": "npm i",
+    "run": "node app/pipeline.mjs \"AI 与就业 · 开题项目 v0.7\" \"AI就业文献PDF\"",
+    "resume": "node app/pipeline.mjs --from=gaps --pid=ai-与就业-开题项目-v0-7-20261203053750",
+    "model": "本地 llama.cpp / GGUF，无云端 API；原文不出本机"
+  }
+}

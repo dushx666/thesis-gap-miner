@@ -1,0 +1,17 @@
+{
+  "name": "thesis-gap-miner-tools",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "交付与核查工具：文档渲染、成果摘要、链接自检、PDF 端点自测、GitHub 推送",
+  "scripts": {
+    "docs": "node build-docs.mjs",
+    "summary": "node make-summary.mjs",
+    "check:links": "node check-links.mjs",
+    "check": "node check-links.mjs && node build-docs.mjs && node check-links.mjs",
+    "test:pdf": "node test-pdf.mjs"
+  },
+  "dependencies": {
+    "marked": "^14.1.3"
+  }
+}

@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 缺陷登记 · 文献缺口挖掘工具</title>
+<style>
+:root{
+  --purple:#660874; --purple-2:#8a1a9b; --purple-soft:rgba(102,8,116,.08);
+  --bg:#ffffff; --bg-2:#f7f6f8; --panel:#ffffff;
+  --ink:#161216; --ink-2:#5d5663; --ink-3:#8b8493;
+  --line:#d9d4dd; --line-2:#ece9ef;
+}
+html[data-theme="dark"]{
+  --purple:#b06ac0; --purple-2:#cf9bdc; --purple-soft:rgba(176,106,192,.14);
+  --bg:#0e0c10; --bg-2:#15121a; --panel:#141117;
+  --ink:#f3f0f5; --ink-2:#aca5b6; --ink-3:#7d7688;
+  --line:#342d3c; --line-2:#241f2a;
+}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--bg-2);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:14px;line-height:1.72;-webkit-font-smoothing:antialiased}
+a{color:var(--purple);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:10}
+.brand-mark{width:26px;height:26px;background:var(--purple);color:#fff;display:grid;place-items:center;
+  font-size:12px;font-weight:700;flex:none}
+.brand-name{font-weight:700;font-size:13px}
+.grp{font-size:11px;color:var(--ink-2);border-left:1px solid var(--line);padding-left:12px}
+.spacer{flex:1}
+.tbtn{border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:12px;
+  padding:5px 10px;cursor:pointer;font-family:inherit}
+.tbtn:hover{border-color:var(--purple);color:var(--purple)}
+.wrap{max-width:900px;margin:0 auto;padding:30px 22px 70px}
+.doc{border:1px solid var(--line);background:var(--panel);padding:34px 40px}
+.doc > *:first-child{margin-top:0}
+h1,h2,h3,h4{line-height:1.35;letter-spacing:-.01em}
+h1{font-size:23px;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+h2{font-size:17px;margin:32px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line-2)}
+h3{font-size:14.5px;margin:24px 0 8px;color:var(--purple)}
+h4{font-size:13.5px;margin:18px 0 6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 13px;padding-left:22px}
+li{margin-bottom:4px}
+li > ul,li > ol{margin-top:4px;margin-bottom:4px}
+strong{font-weight:700}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+blockquote{margin:14px 0;padding:11px 16px;border-left:3px solid var(--purple);
+  background:var(--bg-2);color:var(--ink-2);font-size:13px}
+blockquote p:last-child{margin-bottom:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+  background:var(--bg-2);border:1px solid var(--line-2);padding:1px 4px;color:var(--ink)}
+pre{margin:12px 0;padding:12px 14px;background:var(--bg-2);border:1px solid var(--line-2);
+  overflow-x:auto;line-height:1.62}
+pre code{background:none;border:0;padding:0;font-size:12px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:12.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg-2);font-weight:700;white-space:nowrap}
+tbody tr:nth-child(even){background:rgba(0,0,0,.015)}
+html[data-theme="dark"] tbody tr:nth-child(even){background:rgba(255,255,255,.022)}
+img{max-width:100%;border:1px solid var(--line);margin:8px 0}
+.foot{border-top:1px solid var(--line);margin-top:22px;padding-top:13px;font-size:11.5px;
+  color:var(--ink-3);display:flex;flex-wrap:wrap;gap:14px}
+@media (max-width:720px){ .doc{padding:24px 18px} h1{font-size:20px} .grp{display:none} }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand-mark">缺</div>
+  <div class="brand-name">08 缺陷登记</div>
+  <div class="grp">开发</div>
+  <div class="spacer"></div>
+  <a class="tbtn" href="../index.html">← 成果索引</a>
+  <button class="tbtn" id="themeBtn">深色</button>
+</div>
+<div class="wrap">
+  <div class="doc"><h1>缺陷登记表</h1>
+<blockquote>
+<p>维护者：技术负责人（主会话）。Dev 修、Test 验、Accept 核，三方均不修改本表判定事实。
+来源：主会话独立核验 <code>data/&lt;pid&gt;/scan.json</code>、<code>terrain.mjs</code>、PRD §5.2 状态机表，<strong>不采信 Dev 自述</strong>。
+数据基准：<code>data/ai-与就业-开题项目-20261202145513</code>（24 篇扫描成功、1 篇扫描件跳过）。</p>
+</blockquote>
+<hr>
+<h2>DEF-001【阻断】S2b 结论方向未归位，产出 23 个而非 4–6 个</h2>
+<p><strong>PRD 依据</strong>（§5.2 状态机表 S2b 行）：</p>
+<blockquote>
+<p>S2b｜进入：S2 完成｜完成条件：<strong>4–6 个结论方向确定</strong>，三类标记计算完成</p>
+</blockquote>
+<p><strong>实测事实</strong>：<code>scan.json</code> 的 24 条 <code>items[].fields.conclusion_dir</code> 共 <strong>23 个互不相同的值</strong>：</p>
+<pre><code>薪资下行 / 劳动力就业结构转型 / 劳动力再配置 / 工资极化 / 工资效应 /
+职业和城市就业结构 / 劳动力经验价值 / 数据要素在数字经济发展中的重要性 /
+生成式 AI 有望推动软件开发工作从单向任务自动化转变为「人机合作」模式 /
+人工智能对制造业就业规模和就业技能结构的影响存在非线性关系 / …（共 23 种，其中 1 篇为空）
+</code></pre>
+<p><strong>根因</strong>：<code>conclusion_dir</code> 在抽取阶段被当作自由描述生成，<strong>S2b 的归位（收敛为 4–6 个方向）环节未实现</strong>——<code>terrain.mjs</code> 只做了「主题簇聚类」，没有做「结论方向归并」。</p>
+<p><strong>影响链</strong>（逐条可验证）：</p>
+<table>
+<thead>
+<tr>
+<th>受影响项</th>
+<th>机制</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PRD §4 M1-2 打分</td>
+<td>判据「结论方向相同且方法或样本不同 = 2 分」依赖方向可比较</td>
+<td>23 个值两两不等 → 「方向相同」永不成立 → 扫描排序退化为「全 0 分 + sha1 兜底」→ 深抽选篇失去质量依据</td>
+</tr>
+<tr>
+<td><code>⚡conflict</code> 标记</td>
+<td>需「同一方向组内出现相反结论」</td>
+<td>无方向组 → <strong>⚡ 恒为 0</strong>（实测 markers 中 ⚡ = 0，与推断一致）</td>
+</tr>
+<tr>
+<td>G2 缺口（结论冲突，强证据类）</td>
+<td>依赖 ⚡ 标记与方向对立</td>
+<td>强证据类缺口<strong>无法生成</strong> → 缺口池只剩 G1/G3/G4，质量结构塌陷</td>
+</tr>
+<tr>
+<td>A11 验收（20 个标记含 ≥5 个 ⚡）</td>
+<td>需 ⚡ 可供抽样</td>
+<td><strong>数学上不可达</strong></td>
+</tr>
+<tr>
+<td>地形图（V3）呈现</td>
+<td>按方向呈现文献格局</td>
+<td>23 个方向无格局可言，只能按方法簇显示</td>
+</tr>
+<tr>
+<td>A2 验收（结论方向为非 null）</td>
+<td>值存在但语义不合规</td>
+<td>形式上过、实质上不过——Test 若只查「非 null」会误判 PASS</td>
+</tr>
+</tbody></table>
+<p><strong>修法</strong>（两选一，取 (a) 以保住信息量）：</p>
+<ul>
+<li><strong>(a) 补 S2b 归位环节</strong>：以 24 条 <code>conclusion_dir</code> 原句为输入，让模型归并为 4–6 个方向标签（复用 <code>createGrammarForJsonSchema</code> 约束为 <code>{directions:[{label, doc_ids}]}</code>，硬性要求 <code>directions.length ∈ [4,6]</code> 且并集 = 全部有值篇目），归位结果落 <code>scan.json.directions</code>，并回填 <code>items[].direction_label</code>。</li>
+<li><strong>(b) schema 直接枚举</strong>：<code>conclusion_dir</code> 改 <code>enum:[&quot;正向&quot;,&quot;负向&quot;,&quot;无显著影响&quot;,&quot;非线性/条件性&quot;,&quot;混合&quot;]</code>，需重跑 24 篇全量扫描（≈13 min）。</li>
+</ul>
+<p><strong>验收口径</strong>：<code>directions.length ∈ [4,6]</code>；<code>Σ directions[].doc_ids.length</code> = <code>conclusion_dir</code> 非空的篇目数；归位后重算 <code>⚡</code>，<code>markers</code> 中 <code>⚡</code> ≥ 1（若语料确实无对立，须在报告附录写明「本批 24 篇结论方向分布为 X: n / Y: n，未见对立」，而不是静默为 0）。</p>
+<hr>
+<h2>DEF-002【高】◻blank 用全局分布判定，导致永不触发</h2>
+<p><strong>实测事实</strong>：<code>markers</code> 仅 2 条，均为 <code>≡similar</code>；<code>◻</code> = 0、<code>⚡</code> = 0。而簇 c1 的 8 篇方法<strong>全为「计量回归」（8/8 = 100%）</strong>，正是 PRD §5.4/评审 P-13 示例「6 篇都用了问卷调查，没有访谈或实验」的情形。</p>
+<p><strong>根因</strong>：<code>app/lib/terrain.mjs:249</code> 起，<code>blank</code> 判定用 <code>distOf(items, dim.pick)</code> 取<strong>全部 24 篇</strong>作分母；24 篇方法分布为 4 类并存（<code>entries.length = 4 ≠ 1</code>）→ 第 251 行 <code>continue</code> 跳过。全局永不单一 → <code>◻</code> 永不触发。</p>
+<pre><code class="language-js">// terrain.mjs:249-253 现状
+for (const dim of dims) {
+  const d = distOf(items, dim.pick);      // ← 分母是全部 24 篇
+  if (d.entries.length !== 1) continue;   // ← 4 类并存，直接跳过
+  const [value, n] = d.entries[0];
+  if (n &lt; 6) continue;
+</code></pre>
+<p><strong>修法</strong>：<code>blank</code> 改为<strong>逐簇判定</strong>（簇内篇数 ≥6 且该维度 100% 同值即触发），<code>marker.value</code> 增 <code>cluster_id</code> 与 <code>denominator</code>；全局判定可保留为补充标记但不得替代簇内判定。</p>
+<p><strong>验收口径</strong>：c1（8 篇全计量回归）必须产出 ≥1 条 <code>◻blank</code>，理由可由字段值机械推出（「本簇 8 篇方法全为计量回归，同值 8/8」）。</p>
+<hr>
+<h2>DEF-003【中】模型聚类 24 篇规模下不合规，兜底退化为方法分组 —— <strong>已关闭（Dev #2 TERRAIN-FIX，主会话复核通过）</strong></h2>
+<p><strong>实测事实</strong>：<code>clusters_fallback: true</code>、<code>cluster_error: {code:&quot;E-CLUSTER&quot;}</code>；6 个簇名为</p>
+<pre><code>c1 方法：计量回归（1）n=8 ｜ c2 方法：计量回归（2）n=7 ｜ c3 方法：未标注方法 n=4
+c4 方法：准实验 n=2       ｜ c5 方法：实验 n=2        ｜ c6 方法：混合方法 n=1
+</code></pre>
+<p>同一方法被硬拆为「（1）（2）」两个簇，簇名不是语义主题。V3 地形图是最先给导师看的一屏，此形态不可交付。</p>
+<p><strong>根因</strong>：<code>clusterDocs(items)</code> 输入过大（24 篇摘要全文），3B 输出簇数/id 不合规；确定性兜底第一层只按 <code>method_type</code> 分组。</p>
+<p><strong>修法</strong>：兜底改主题词分组（<code>research_question</code> 抽 2-gram、去停用词、层次聚类凑 4–6 簇、簇名取最具区分度 2–3 词）；模型输入压缩为 <code>{doc_id, research_question}</code> 两条字段以提高成功率。</p>
+<p><strong>验收口径</strong>：<code>clusters.length ∈ [4,6]</code>；簇名不含「（1）」「（2）」编号且能反映主题（如「生成式 AI · 薪资」「AI 测度 · 方法」）；<code>Σ clusters[].doc_count</code> = <code>docs_ok</code>。</p>
+<p><strong>主会话复核结论（2026-12-03）——已关闭</strong>。<code>scan.json</code>（23:25 版，<code>terrain_fixed_at</code> 已落）实测 5 簇、簇名语义化：</p>
+<pre><code>c1 劳动力 · 人工智能  n=7   c2 制造业 · 技术  n=6   c3 机器人 · 工资  n=4
+c4 未标注研究问题      n=4   c5 人工智能        n=3
+</code></pre>
+<ul>
+<li>簇名无编号残留、无「方法：」前缀 ✅</li>
+<li><code>Σ doc_count</code> = 7+6+4+4+3 = <strong>24</strong> = <code>docs_ok</code> ✅</li>
+<li>簇数 5 落在 PRD 要求的 [4,6] ✅</li>
+<li>新增兜底桶 <code>未标注研究问题</code>，正确收纳 4 篇 <code>score=0</code>（研究问题抽取失败）的篇目，未强行塞进主题簇 ✅</li>
+</ul>
+<p>唯一需在 DEF-002 修复时注意的连带点：<code>未标注研究问题</code> 簇 4 篇的 <code>method_type</code> <strong>全为空</strong>，若逐簇 blank 判定不排除空值，会产出「本簇 4 篇均采用『空』，方法单一」这类无意义缺口。判定时须 <code>value !== &quot;(未标注)&quot;</code> 方可触发。</p>
+<hr>
+<h2>DEF-004【低】summary 计数不自洽，缺「未标注」桶</h2>
+<p><strong>实测事实</strong>：</p>
+<ul>
+<li><code>summary.method_dist</code> = {计量回归:15, 实验:2, 准实验:2, 混合方法:1}，合计 <strong>20</strong>，而 <code>docs_total</code> = 24；</li>
+<li><code>summary.sample_dist</code> = {企业:7, 其他:6, 学生:4, 区域:1, 员工/管理者:1}，合计 <strong>19</strong>，缺 5。</li>
+</ul>
+<p><strong>根因</strong>：字段为空（<code>null</code>）的篇目未进分布桶，也未显式给出空值计数。</p>
+<p><strong>影响</strong>：读者无法自洽核对总数，误以为统计漏算；Test 核对 A2 时也需先自行补齐分母。</p>
+<p><strong>修法</strong>：<code>distOf</code> 输出补 <code>&quot;(未标注)&quot;: n</code> 桶，或在 <code>summary</code> 增 <code>method_missing</code> / <code>sample_missing</code> 字段；<strong>不得</strong>把空值强行归入「其他」。</p>
+<p><strong>验收口径</strong>：<code>Σ method_dist</code> = <code>docs_total</code>、<code>Σ sample_dist</code> = <code>docs_total</code>。</p>
+<p><strong>主会话复核（2026-12-03）</strong>：仍未修。实测 <code>method_dist</code> 合计 15+2+2+1 = <strong>20/24</strong>、<code>sample_dist</code> 合计 7+6+4+1+1 = <strong>19/24</strong>，与登记时一致。</p>
+<hr>
+<h2>DEF-006【阻断·最高】局限字段抽取语义错位——10 条 G1 里只有 2 条是真局限</h2>
+<blockquote>
+<p>编号说明：本条于 2026-12-03 独立核验时发现，严重性高于 DEF-001，故编号靠后但<strong>修复优先级最高</strong>（见文末顺序表）。DEF-005 见下一条。</p>
+</blockquote>
+<p><strong>实测事实</strong>：<code>gaps.json</code> 观察区 10 条 G1 的 <code>evidence[].quote</code> 逐条打开核对，8 条不是局限：</p>
+<table>
+<thead>
+<tr>
+<th>条目</th>
+<th>抽取到的「局限」原文</th>
+<th>实际语义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GAP-001</td>
+<td>推动高质量就业和促进共同富裕</td>
+<td>政策目标</td>
+</tr>
+<tr>
+<td>GAP-003</td>
+<td>健全统一的劳动力大市场</td>
+<td>政策建议</td>
+</tr>
+<tr>
+<td>GAP-006</td>
+<td>讨论应对技能回报差距扩大的公共政策</td>
+<td>研究计划</td>
+</tr>
+<tr>
+<td>GAP-007</td>
+<td>通过培训提升劳动力技能的公共政策可以有效缓解…收入不平等</td>
+<td>政策结论</td>
+</tr>
+<tr>
+<td>GAP-004</td>
+<td>为了排除上述内生性偏误，本文采用以下两种方法进行修正</td>
+<td><strong>方法步骤描述</strong></td>
+</tr>
+<tr>
+<td>GAP-010</td>
+<td>样本职业的平均大语言模型暴露度略高于 Eloundou 等(2024)测算结果的平均值</td>
+<td><strong>描述性统计</strong></td>
+</tr>
+<tr>
+<td>GAP-002 / GAP-009</td>
+<td>加强认知型岗位的劳动力市场动态监测 / 现有就业监测体系难以精准识别…</td>
+<td>政策建议（含少量问题陈述）</td>
+</tr>
+<tr>
+<td>✅ GAP-005</td>
+<td>机器人应用对中国收入分配影响的系统性经验证据…仍然相对缺乏</td>
+<td><strong>真局限</strong></td>
+</tr>
+<tr>
+<td>✅ GAP-008</td>
+<td>现有多聚焦直接影响，鲜少从经验层面系统分析对其他部门劳动者收入的间接影响及其机制</td>
+<td><strong>真局限</strong></td>
+</tr>
+</tbody></table>
+<p>真局限率 <strong>2/10</strong>。G1 是六类缺口里唯一的「强证据类」之一（另一类 G2 已归零），此链条污染后，缺口池不可能有可信的强证据支撑。</p>
+<p><strong>根因链（五层叠加，前三层在解析层，非 prompt 问题）</strong>：</p>
+<ol>
+<li><p><strong><code>app/lib/parse.mjs:75-79</code> — <code>cut()</code> 从段首硬截 1800 字</strong></p>
+<pre><code class="language-js">return text.slice(start, stop).replace(/\s+/g,&quot; &quot;).trim().slice(0, SCAN.maxCharsPerSection);
+</code></pre>
+<p><code>SCAN.maxCharsPerSection = 1800</code>（<code>config.mjs:24</code>）。而中文论文的「研究不足与展望」几乎总在<strong>结论段末尾</strong>，因此<strong>在解析阶段就被切掉</strong>，根本没进模型视野。
+实测印证：<code>text/*.json</code> 里 <code>intro</code> / <code>method</code> / <code>conclusion</code> 长度<strong>精确卡在 1800</strong>（如 <code>10679db05c3e</code> 三段全 1800、<code>ca94dc72ab77</code> 三段全 1800），25 篇中仅 3 篇还能搜到局限关键词，其中 2 条还是页眉页码串入的假命中。</p>
+</li>
+<li><p><strong><code>app/lib/parse.mjs:122-127</code> — <code>splitSections</code> 只切四段</strong>（abstract / intro / method / conclusion），不产 <code>limitations</code> 段，局限无独立载体。</p>
+</li>
+<li><p><strong><code>app/lib/extract.mjs:114</code> — 二次从首截断</strong>：<code>clip(sec.conclusion, SCAN_CONC_CHARS=1500)</code>，在已被砍到 1800 字且丢失尾部的段上再取前 1500 字，误差进一步放大。
+对照 <code>deepInput</code> 对 <code>intro</code> 用了 <code>tail(sec.intro, …)</code>（从尾取，因为假设在段末），<strong>说明同一认知只落了一半</strong>——<code>conclusion</code> 的局限同样在段末，却用 <code>clip()</code>。</p>
+</li>
+<li><p><strong><code>app/lib/extract.mjs:127</code> — prompt 定义过宽</strong>：「limitation_quote：作者自陈局限<strong>或未来研究</strong>的原句」把两类混写，模型倾向抓「未来应该研究 XX」的政策口吻句子。</p>
+</li>
+<li><p><strong>无任何护栏</strong>：抽出「推动高质量就业」这类明显非局限的句子，也照样通过 <code>tryLocate</code> 回跳成功（原文确有这句），于是 <code>orphan_fields</code> 为空、字段被当作有效值保留。<strong>能回跳 ≠ 语义正确</strong>，这是本次最关键的教训。</p>
+</li>
+</ol>
+<p><strong>修法（四处，缺一不可）</strong>：</p>
+<ul>
+<li><strong>(a) <code>splitSections</code> 增设 <code>limitations</code> 段</strong>：在 <code>conclusion</code> 原文内用标题词定位 <code>研究不足|本文的不足|研究局限|局限性|不足之处|未来研究|研究展望|进一步研究</code>，切出独立段；同时<strong>保持 <code>conclusion</code> 完整不截断</strong>（把 1800 上限移到 <code>scanInput</code> 消费侧，按用途分别裁剪）。</li>
+<li><strong>(b) <code>scanInput</code> 改三段预算</strong>：<code>摘要 600 + 结论前段 800 + 局限段 700</code>（合计 1900 字 ≈1250 tokens，安全）。局限段为空时，取 <code>tail(conclusion, 700)</code> <strong>从尾部取</strong>，而非 <code>clip</code>。</li>
+<li><strong>(c) prompt 收紧</strong>：改「limitation_quote：作者对<strong>本研究自身</strong>不足的陈述原句（样本、数据、方法、外推范围的限制），20–120 字。<strong>政策建议、未来研究方向、方法步骤描述、描述性统计一律不算</strong>，没有就留空」。</li>
+<li><strong>(d) 代码护栏（最后一道闸，必须有）</strong>：<code>limitation_quote</code> 同时满足「命中政策/建议词表」且「不含局限词」时置 <code>null</code>，并记 <code>orphan_fields.push(&quot;limitation_quote:policy&quot;)</code>。<ul>
+<li>政策建议词：<code>政策|建议|应当|需要加强|健全|促进|推动|完善|构建|深化|优化|营造|培育|监测</code></li>
+<li>局限词：<code>不足|局限|限制|难以|未能|无法|缺乏|尚未|尚需|有待|鲜少|较少</code></li>
+<li>原则：<strong>宁可留空，不留错值</strong>（与 PRD「无 span 支撑降级 null」同源）。</li>
+</ul>
+</li>
+</ul>
+<p><strong>验收口径</strong>：</p>
+<ol>
+<li>抽样 10 条 G1 的 quote，人工判真局限率 ≥ <strong>8/10</strong>（现为 2/10）；</li>
+<li><code>summary</code> 新增 <code>limitation_found</code> / <code>limitation_rejected</code> 两个计数，<code>limitation_found + limitation_rejected</code> = 扫描篇数（可核对）；</li>
+<li>被护栏拒掉的条目必须在 <code>orphan_fields</code> 留痕，不得静默丢弃；</li>
+<li><code>text/*.json</code> 的 <code>sections.limitations</code> 字段存在（可为空串），且<strong>至少 1 篇非空</strong>；</li>
+<li><code>sections.conclusion</code> 长度<strong>不再恒等于 1800</strong>（允许 &gt;1800）。</li>
+</ol>
+<hr>
+<h2>DEF-005【高】缺口合并零生效，同簇 G3 重复入池</h2>
+<p><strong>实测事实</strong>：<code>gaps.json</code> 池内 5 条中有两条同属簇 <code>c1</code>：</p>
+<pre><code>GAP-012  「劳动力 · 人工智能」簇 2 篇均采用「准实验」，方法单一   support=2
+GAP-013  「劳动力 · 人工智能」簇 4 篇均采用「计量回归」，方法单一 support=4
+</code></pre>
+<p>同一个簇、同一类问题（簇内方法构成单一）被拆成两条，等于把「c1 方法结构不分散」这一件事说了两遍，<strong>虚增池内条数</strong>。而 <code>stat.merges = 0</code> —— 合并逻辑一次都没触发。</p>
+<p><strong>根因</strong>：<code>gaps.mjs</code> 的 <code>mergeSimilar</code> 用字符级 3-gram Jaccard &gt; 0.85 判定相似。两条 statement 除方法名外文本全同，但「准实验」与「计量回归」三个字不同，短句场景下 3-gram Jaccard 被迅速稀释到 0.85 以下。<strong>门槛对中文短句过严</strong>。</p>
+<p><strong>修法</strong>（推荐前置规则合并，而非降阈值）：</p>
+<ul>
+<li><strong>规则层</strong>：同一 <code>cluster_ref</code> + 同一 <code>type</code> 的候选，<strong>先按簇合并为一条</strong>，<code>statement</code> 重写为「该簇 N 篇方法构成为 A:n1 / B:n2，缺乏 C 类方法」，<code>support_docs</code> 取并集，<code>evidence</code> 取并集后按 span 复用上限截断。</li>
+<li>语义层 <code>mergeSimilar</code> 仅作跨簇兜底，阈值降至 <strong>0.70</strong> 并改用 2-gram（与 TERRAIN-FIX 的 <code>gramsOf</code> 复用同一实现，避免两套口径）。</li>
+<li><code>stat</code> 增 <code>merged_by_rule</code> / <code>merged_by_similar</code> 两个计数，便于核对。</li>
+</ul>
+<p><strong>验收口径</strong>：同一 <code>cluster_ref</code> + 同一 <code>type</code> 在池内<strong>至多 1 条</strong>；<code>stat.merges ≥ 1</code>（本批数据必然触发）；合并后 <code>support_docs</code> 长度 = 被合并条目的篇目并集大小。</p>
+<hr>
+<h2>DEF-007【低】观察区条目缺 <code>support_docs</code> 字段，前端显示 undefined</h2>
+<p><strong>实测事实</strong>：<code>gaps.json</code> 的 <code>observed[]</code> 12 条，<code>support_docs</code> <strong>字段不存在</strong>（读取得 <code>undefined</code>），而池内 <code>gaps[]</code> 均有该数组。</p>
+<pre><code>[GAP-001] support=undefined conf=弱 zone=观察区
+[GAP-015] support=undefined conf=弱 zone=观察区
+</code></pre>
+<p><strong>根因</strong>：观察区分支在组装对象时未补 <code>support_docs</code>（或命名为别的键）。</p>
+<p><strong>影响</strong>：V6 缺口页观察区每条的「支撑篇数」渲染为空或 <code>undefined</code>；A4 核对「单篇·弱证据」标注时无法机器校验；Test 写用例时无法断言 <code>support_docs.length === 1</code>。</p>
+<p><strong>修法</strong>：观察区对象补齐 <code>support_docs</code>（数组，长度应为 1，与 C4「单篇一律进观察区」一致），并保证与池内条目同构。</p>
+<p><strong>验收口径</strong>：<code>observed[].support_docs</code> 全部为数组；本批数据下 <code>length === 1</code> 占 100%；前端观察区无 <code>undefined</code> 字样。</p>
+<hr>
+<h2>联合效应推演（决定主链路是否走得通）</h2>
+<p>七项缺陷不是并列的，合流成「缺口池塌陷」。<strong>先看当前实测（Dev #2 交付结果，非推演）</strong>：</p>
+<pre><code class="language-json">{&quot;candidates&quot;:17,&quot;after_merge&quot;:17,&quot;pool&quot;:5,&quot;observed&quot;:12,
+ &quot;merges&quot;:0,
+ &quot;by_type_pool&quot;:{&quot;G1&quot;:0,&quot;G2&quot;:0,&quot;G3&quot;:4,&quot;G4&quot;:0,&quot;G5&quot;:1,&quot;G6&quot;:0},
+ &quot;by_type_observed&quot;:{&quot;G1&quot;:10,&quot;G2&quot;:0,&quot;G3&quot;:0,&quot;G4&quot;:0,&quot;G5&quot;:2,&quot;G6&quot;:0}}
+</code></pre>
+<p>池内 5 条 &lt; 闸门 1 要求的 8 条 → <strong>完整 7 节报告被拦，只能出观察清单</strong>。<code>topics.json</code> 仅 3 条选题、<code>shortfall{need:5,got:3,missing:2}</code>。这是此前推演「池 5–8 条、G2 归零、类型塌陷」的精确兑现。</p>
+<p><strong>因果归因（每条都可回指缺陷编号）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>直接归因</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>G2 = 0</code></td>
+<td><strong>DEF-001</strong></td>
+<td>无方向组 → 无对立结论对 → <code>⚡conflict</code> 恒 0 → <code>gaps.mjs:134</code> 跳过</td>
+</tr>
+<tr>
+<td><code>G1</code> 全在观察区、<code>support_docs</code> 缺失</td>
+<td><strong>DEF-006 + DEF-007</strong></td>
+<td>①抽取出的多是政策建议，本身就是假缺口；②真局限即使抽对也是单篇来源，需靠「局限主题归并」才能凑 ≥2 篇；③观察区对象没写 <code>support_docs</code></td>
+</tr>
+<tr>
+<td><code>G3 = 4</code> 且语义重复</td>
+<td><strong>DEF-005</strong></td>
+<td>GAP-012/013 同属 c1，<code>merges=0</code> 未合并，4 条实际只值 3 条</td>
+</tr>
+<tr>
+<td><code>G4 = 0</code></td>
+<td>口径 + 数据</td>
+<td>无簇出现样本类 ≥70% 集中，本次语料确实不满足，非缺陷</td>
+</tr>
+<tr>
+<td>池内结构塌陷为「方法单一」</td>
+<td>上述合流</td>
+<td>强证据类 G1/G2 双双缺席，只剩 G3 撑场</td>
+</tr>
+</tbody></table>
+<p><strong>修复后可达性推演（这是「主链路能否走通」的判断依据）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>缺口类型</th>
+<th>修复动作</th>
+<th>预计池内条数</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>G1</td>
+<td>DEF-006 让真局限被抽出（预计 10 篇有值）→ 再做局限主题归并（与 DEF-001 同构），得 3–5 个主题、每主题 ≥2 篇</td>
+<td><strong>3–5</strong></td>
+<td>单篇自陈必须归并成主题才满足 <code>support_docs ≥2</code>，这是 G1 进池的唯一合法路径</td>
+</tr>
+<tr>
+<td>G2</td>
+<td>DEF-001 方向归位为 4–6 组，同组内比对结论极性</td>
+<td><strong>1–3</strong></td>
+<td>24 篇里「薪资下行 / 工资极化 / 劳动收入份额下降」天然同向，「技术互补」类为反向，存在可检出对立的现实基础</td>
+</tr>
+<tr>
+<td>G3</td>
+<td>DEF-005 按簇去重</td>
+<td><strong>3</strong></td>
+<td>c1(7 篇 3 类方法→不触发)、c2(6 篇全计量→触发)、c3(4 篇全计量→触发)、c5(3 篇 3 类→不触发)、c4(全空→须排除)。实际 c2/c3 两条 + 部分簇按占比≥70% 判定可再得 1 条</td>
+</tr>
+<tr>
+<td>G5</td>
+<td>沿用（深抽 8 篇）</td>
+<td><strong>1</strong></td>
+<td>现状</td>
+</tr>
+<tr>
+<td>G4/G6</td>
+<td>无变化</td>
+<td><strong>0</strong></td>
+<td>语料与深抽规模所限，如实在报告披露</td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td></td>
+<td><strong>8–12</strong></td>
+<td><strong>可达闸门 1 的 ≥8 条</strong>，主链路可通到 S6 成题与 7 节报告</td>
+</tr>
+</tbody></table>
+<p><strong>结论</strong>：</p>
+<ol>
+<li><strong>DEF-006 是最高优先级</strong>，优先于 DEF-001。理由：G1 是修复后池内条数的主要贡献者（3–5 条，占比近半），而它的可信度完全取决于局限是否被正确抽出。现有 2/10 的真局限率下，即使方向归位、合并生效，G1 贡献的仍是「推动高质量就业」这类伪缺口——<strong>池子凑到 8 条也是虚的</strong>。</li>
+<li><strong>DEF-001 与 DEF-006 同构</strong>：都是「自由文本必须归位到有限标签集」。DEF-001 归位「结论方向」，DEF-006 归位「局限主题」。建议 Dev 把归位逻辑抽成一个可复用函数（<code>alignToLabels({items, texts, kMin, kMax, schema})</code>），两处共用，避免两套实现产生不一致口径。</li>
+<li><strong>允许如实不足</strong>：若修完仍 &lt;8 条，应走 S5c 三选一（A29），<strong>不得放宽准入凑数</strong>。Dev #2 明确写「未放宽口径（避免为凑数而虚增证据）」，此判断正确，予以保留。</li>
+<li><strong>不修的代价</strong>：主链路止步于「观察清单」，用户拿不到「带证据的题目建议」——而这正是本次 MVP 的唯一交付目标。</li>
+</ol>
+<hr>
+<h2>v0.5 复核（Dev #3 交付，2026-12-03）—— 旧缺陷修复，但新增 6 项</h2>
+<blockquote>
+<p>核验方式：逐条读 <code>scan.json</code> / <code>gaps.json</code> / <code>text/*.json</code> 落盘值，<strong>不采信交付汇报</strong>。</p>
+</blockquote>
+<h3>已确认修复（4 项，附实测）</h3>
+<table>
+<thead>
+<tr>
+<th>缺陷</th>
+<th>修复前</th>
+<th>修复后实测</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DEF-001 方向归位</td>
+<td><code>conclusion_dir</code> 去重 23 个</td>
+<td><code>directions</code> 6 组：11/4/2/2/2/2，Σ=<strong>23</strong> = 非空 23，<code>direction_label</code> 回填 23，<code>directions_fallback:false</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>DEF-004 统计桶</td>
+<td><code>method_dist</code> 20/24、<code>sample_dist</code> 19/24</td>
+<td><strong>24/24</strong>、<strong>24/24</strong>，空值统一入 <code>(未标注)</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>DEF-006 局限抽取</td>
+<td>真局限率 2/10，<code>sections.conclusion</code> 恒 1800</td>
+<td><code>conclusion</code> 长度 0–9218、<strong>等于 1800 的篇数 0/25</strong>；G1 的 quote 逐条看<strong>均为真局限</strong>（样本覆盖/时间跨度/数据可得性/测度适用性）</td>
+<td>✅ 抽取层修复</td>
+</tr>
+<tr>
+<td>DEF-007 观察区字段</td>
+<td><code>support_docs</code> 缺失</td>
+<td><code>observed[].support_docs</code> 全为 id 数组、<code>length===1</code> 占 3/3</td>
+<td>✅</td>
+</tr>
+</tbody></table>
+<p>DEF-005（合并）也生效：<code>merges=2</code>（<code>merged_by_topic 5</code>、<code>merged_by_rule 1</code>、<code>merged_by_similar 1</code>），GAP-004 已合并为一条。</p>
+<p><strong>但</strong>：DEF-006 的语料侧覆盖仍偏薄——<code>sections.limitations</code> 非空仅 <strong>2/25 篇</strong>，其余靠 <code>tail(conclusion,700)</code> 兜底。真相局限样本量为 6 条（深抽 8 篇），不足以支撑「每主题 ≥2 篇」的强证据结构。这是下文 DEF-009 的直接诱因。</p>
+<h3>新增缺陷</h3>
+<hr>
+<h2>DEF-008【阻断】G3 丢了「单一性」判定，方法多样的簇也报「方法单一」</h2>
+<p><strong>实测事实</strong>：池内 GAP-004 的 statement 为</p>
+<blockquote>
+<p>「劳动力 · 人工智能」簇 6 篇方法构成为 计量回归:4 / 准实验:2，缺乏其他方法类型</p>
+</blockquote>
+<p>但该簇实际 8 篇、方法 <strong>4 种并存</strong>：</p>
+<pre><code>c1 劳动力 · 人工智能 n=8 -&gt; {计量回归:4, 准实验:2, 实验:1, (空):1}
+</code></pre>
+<p>一个同时存在计量回归、准实验、实验三种方法的簇，<strong>构不成「方法单一」</strong>，更没有「缺乏其他方法类型」。这条缺口是误报，而它支撑着一个选题。</p>
+<p><strong>根因</strong>：<code>gaps.mjs:197-198</code></p>
+<pre><code class="language-js">for (const [method, group] of [...m.entries()].sort(...)) {
+  if (group.length &lt; 2) continue;   // ← 只要簇内某方法凑够 2 篇就生成，不检查占比与种类数
+</code></pre>
+<p>原判定（DEF-003 时代的全局版）要求「该维度只有一种值」，改为逐簇时<strong>把单一性约束一并丢了</strong>。Dev #3 为生成 <code>parts</code>（供 DEF-005 合并）重构了这段，未保留原约束。</p>
+<p><strong>修法</strong>：G3 触发须同时满足</p>
+<ol>
+<li>簇内<strong>非空</strong>方法类型种类 <code>kinds.length === 1</code>（严格单一），<strong>或</strong> <code>kinds.length === 2</code> 且首位占比 ≥ <strong>80%</strong> 且首位篇数 ≥ 6（主导型同质，需在 statement 注明「主导」而非「均采用」）；</li>
+<li><code>parts</code> 照旧保留（供合并重写 statement 用）；</li>
+<li><code>(空)</code> / <code>(未标注)</code> 不计入 <code>kinds</code>，也不计入分母。</li>
+</ol>
+<p><strong>验收口径</strong>：池内不得存在「簇内方法种类 ≥3 却报方法单一」的条目；GAP-004 此类应<strong>消失</strong>（c1 不满足主导条件）。statement 与实际构成的数值必须一致（现 GAP-003 说「3 篇」而 <code>support_docs=2</code>，就属不一致，须一并修）。</p>
+<hr>
+<h2>DEF-009【阻断】G1 主题归并是强制划分，造出虚假的「多篇共识」</h2>
+<p><strong>实测事实</strong>：GAP-001 的 statement 是「测度方法适用范围有限」，但它挂的 3 篇证据分属<strong>三个不同主题</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>篇目</th>
+<th>证据原文</th>
+<th>真实主题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>d409ace5629b</td>
+<td>本文…测度方法…主要适用于劳动领域的相关研究</td>
+<td>测度适用性</td>
+</tr>
+<tr>
+<td>7c00f7b0aa35</td>
+<td>分析范围仅限于中文大语言模型发布前后一年…长期影响有待研究</td>
+<td>时间跨度</td>
+</tr>
+<tr>
+<td>4c07e5dfbade</td>
+<td>UHS 样本主要覆盖上海、广东、四川和辽宁四省市</td>
+<td>样本覆盖</td>
+</tr>
+<tr>
+<td>7c00f7b0aa35</td>
+<td>本文只包含了规模较大的上市公司</td>
+<td>样本覆盖</td>
+</tr>
+</tbody></table>
+<p>GAP-002 同样把「早期数据缺关键变量」「无法精确识别员工是否从事机器人相关工作」「未来可结合企业微观应用数据」三个主题混为一条。</p>
+<p><strong>每一句都是真局限</strong>（DEF-006 修复成功），但<strong>归并方式造出了不存在的共识</strong>。这比修复前更危险：原来单篇进观察区至少诚实，现在用不同主题堆出了 <code>support_docs=3</code> 的「强证据」。</p>
+<p><strong>根因</strong>：<code>gaps.mjs:382-391</code></p>
+<pre><code class="language-js">const target = Math.max(2, Math.min(5, Math.ceil(list.length / 4)));  // 10 条局限 → 强制 2 个主题
+const labels = alignBySimilarity(list.map(...), 2, 5, target);        // 划分式聚类，每条必须归属某簇
+</code></pre>
+<p><code>alignBySimilarity</code> 是<strong>划分式</strong>（partitional）聚类：给定 k，每个条目必须进某个簇，<strong>没有「不相似就单独成条」的出口</strong>。10 条局限被强行压成 2 组，主题名只是簇的标签，不代表成员同质。随后 <code>docs</code> / <code>evidence</code> 取全簇成员（第 405-406 行），于是 statement 与证据脱节。</p>
+<p><strong>修法</strong>：</p>
+<ol>
+<li><strong>加相似度阈值</strong>：簇内成员与代表句的 2-gram 相似度须 ≥ <strong>0.45</strong>，低于者拆出单独成条（单篇 → 按 C4 进观察区，<strong>这是正确归宿，不是失败</strong>）。</li>
+<li>取消 <code>target = 2</code> 的硬压：主题数 = 满足阈值的实际分组数，允许 &gt; 5，也允许全部拆开。</li>
+<li>归并后自检：簇内两两相似度中位数 &lt; 0.45 则整簇拆散。</li>
+<li><code>basis</code> 如实写「同主题归并 N 条（主题：X，簇内最小相似度 0.xx）」，把相似度摊开给人看。</li>
+</ol>
+<p><strong>验收口径</strong>：抽查每个 G1 条目的 evidence，其 quote 须与 statement <strong>同主题</strong>（人工判，抽样全查）；归并后 <code>merged_by_topic</code> 应显著小于现值的 5；若最终 G1 只剩单篇条目，全部进观察区、<code>by_type_pool.G1 = 0</code>——<strong>这是可接受结果，不得为凑数再合并</strong>。</p>
+<hr>
+<h2>DEF-010【高】G4 未排除「其他」兜底桶，产出无意义缺口</h2>
+<p><strong>实测事实</strong>：GAP-007 的 statement 为</p>
+<blockquote>
+<p>「人工智能」簇 3/3 篇样本同属「<strong>其他</strong>」</p>
+</blockquote>
+<p>「其他」是 <code>sampleKind()</code> 的兜底返回值（<code>terrain.mjs:98</code> <code>return &quot;其他&quot;;</code>），不是有意义的样本类别。用它判定「情境样本空白」，等于说「这 3 篇的样本我认不出来，所以这是个缺口」——逻辑上不成立。</p>
+<p>三篇原值：<code>7f4a4ce474c5: &quot;320 名女性&quot;</code>、<code>d409ace5629b: &quot;留空&quot;</code>、<code>14856937f3a8: &quot;2017年样本量未明确&quot;</code>——全是不合格样本描述，应作缺失处理。</p>
+<p><strong>根因</strong>：<code>gaps.mjs:229-231</code> 只判 <code>if (!k) continue</code>，而 <code>sampleKind</code> 对任何非空输入都返回字符串，永远不为 falsy；「其他」照常参与占比计算。</p>
+<p><strong>修法</strong>：G4 判定前过滤 <code>kind === &quot;其他&quot;</code> 与空值，且分母 <code>members.length</code> 仍按全簇计（避免用过滤后的分子/分母虚增占比）。同时要求 <code>group.length ≥ 3</code>（2 篇的簇不足以谈「集中」）。</p>
+<p><strong>验收口径</strong>：池内不得出现 <code>value === &quot;其他&quot;</code> 的 G4；<code>ratio</code> 计算的分母 = 簇内全部篇数。</p>
+<hr>
+<h2>DEF-011【高】G5 与所附证据自相矛盾，机制词表漏了裸「机制」</h2>
+<p><strong>实测事实</strong>：GAP-010 statement 为「簇 4 篇报告变量关系但<strong>未见中介/调节检验</strong>」，但它自己挂的 evidence 里写着：</p>
+<blockquote>
+<p>(ca94dc72ab77 p1) <strong>作用机制是通过企业员工结构与机器人适配</strong>，提高企业全要素生产率，进而提高平均工资。</p>
+</blockquote>
+<p>同一批 evidence 还含「通过中介效应检验发现」（GAP-006/GAP-009 的 quote）。<strong>缺口陈述与所附证据直接对立</strong>，这是最容易被导师一眼看穿的错误。</p>
+<p><strong>根因</strong>：<code>gaps.mjs:28</code> 的 <code>MECHANISM_WORDS</code> 只收「中介/调节/机制检验/交互项/机制分析/渠道检验/中介效应/调节效应」，<strong>不含裸「机制」</strong>；而作者原句用的是「作用机制是…」，恰好不命中。</p>
+<p><strong>修法</strong>：</p>
+<ol>
+<li>词表补：<code>机制|渠道|路径|中介变量|调节变量|工具变量|异质性检验</code>（裸「机制」必须加，宁可误挡不可漏挡）。</li>
+<li><strong>反向校验（必须有）</strong>：生成的 evidence 文本若命中机制词表，则该条不得标 G5——在组装 evidence 后做一次自检，命中即整条丢弃并计入 <code>g5_evidence_conflict</code>。</li>
+<li><code>statement</code> 措辞改为「方法段未见中介/调节检验（按方法字段判定）」，把判定依据显式限定在方法字段，避免与结论段的机制描述打架。</li>
+</ol>
+<p><strong>验收口径</strong>：任一 G5 条目的 evidence 全文不含机制词；<code>g5_evidence_conflict</code> 计数可见；实测应 ≥1（本批 ca94dc72ab77 必被挡）。</p>
+<hr>
+<h2>DEF-012【高】扫描 <code>sample</code> 字段幻觉，两篇不同文献抽成同一值</h2>
+<p><strong>实测事实</strong>：</p>
+<pre><code>a596aa960e4a  rq=&quot;人工智能技术对我国制造业就业规模与就业结构的影响&quot;  sample=&quot;320 名硕士生&quot;
+10679db05c3e  rq=&quot;中国人工智能发展对制造业就业规模和就业技能结构的影响…&quot;  sample=&quot;320 名硕士生&quot;
+</code></pre>
+<p>两篇<strong>不同文献、不同研究问题</strong>，<code>sample</code> 抽出<strong>完全相同</strong>的「320 名硕士生」，且与各自的研究对象（制造业企业）明显不符。这是模型幻觉的典型特征。</p>
+<p>连带后果：<code>summary.sample_dist</code> 中「学生 4 篇」被污染 → G4 的「学生」集中判定失真 → 选题的「情境空白」论证缺乏事实基础。</p>
+<p><strong>根因</strong>：扫描 prompt 只要求「sample：样本量与对象」，未要求<strong>与 data_source 相互印证</strong>；且 <code>val()</code> 只做长度截断，未做合理性校验。3B 在摘要信息不足时会补一个高频模式（「N 名硕士生」是论文摘要里最常见的样本句式）。</p>
+<p><strong>修法</strong>：</p>
+<ol>
+<li>prompt 增约束：「sample 必须能在摘要原文中找到对应表述；若摘要未写明样本量与对象，留空，<strong>不要套用常见句式</strong>」。</li>
+<li><strong>代码护栏</strong>：<code>sample</code> 与 <code>data_source</code> 做交叉校验——若 <code>sample</code> 含「名硕士生/名大学生/名学生」但 <code>research_question</code> 不含「学生/教育/学业」等词，置 <code>null</code> 并记 <code>orphan_fields.push(&quot;sample:mismatch&quot;)</code>。</li>
+<li>同一 <code>sample</code> 值在 ≥2 篇不同文献中出现且字面完全一致时，标记 <code>sample_suspect</code>（不直接置空，留人工复核）。</li>
+</ol>
+<p><strong>验收口径</strong>：<code>sample</code> 字面为「留空」等指令回显的篇数为 0；<code>sample:mismatch</code> 计数可见且 ≥1（本批必触发）；<code>sample_dist</code> 中「学生」桶不再包含制造业研究。</p>
+<hr>
+<h2>DEF-013【低】ECHO_PATTERNS 未覆盖「留空」类指令回显</h2>
+<p><strong>实测事实</strong>：<code>d409ace5629b</code> 的 <code>sample</code> 字段字面值为 <code>&quot;留空&quot;</code>——模型把 prompt 里的「没有就留空」当成值吐了回来。</p>
+<p><strong>根因</strong>：<code>gaps.mjs:32</code> 的 <code>ECHO_PATTERNS</code> 覆盖了「最多 N 条」「作者自陈」「纯字段名」三类，未覆盖「留空」「无」「暂无」「不适用」这类<strong>指令性占位词</strong>。</p>
+<p><strong>修法</strong>：词表补 <code>/^(留空|无|暂无|不适用|未提及|N\/A)$/</code>，并在 <code>extract.mjs</code> 的 <code>val()</code> 里统一过滤（不只 G1 用）。</p>
+<p><strong>验收口径</strong>：全字段扫描，字面值为 <code>留空/无/暂无/N/A</code> 的条目数为 0。</p>
+<hr>
+<h2>v0.5 池内条目实质质量裁定（决定闸门 1 是否算真通过）</h2>
+<p>Dev #3 报告「池内 9 条 ≥ 8，闸门 1 通过」。逐条核查后<strong>不予认可</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>条目</th>
+<th>类型</th>
+<th>实质问题</th>
+<th>裁定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GAP-001</td>
+<td>G1</td>
+<td>3 篇分属 3 个主题，虚假共识（DEF-009）</td>
+<td>❌ 不成立</td>
+</tr>
+<tr>
+<td>GAP-002</td>
+<td>G1</td>
+<td>同上，3 个主题混合（DEF-009）</td>
+<td>❌ 不成立</td>
+</tr>
+<tr>
+<td>GAP-003</td>
+<td>G3</td>
+<td>c5 3 篇全计量回归（构成真实），但 statement 说 3 篇、<code>support_docs=2</code></td>
+<td>⚠️ 待修一致性后成立</td>
+</tr>
+<tr>
+<td>GAP-004</td>
+<td>G3</td>
+<td>c1 有 4 种方法却报「方法单一」（DEF-008）</td>
+<td>❌ 误报</td>
+</tr>
+<tr>
+<td>GAP-005</td>
+<td>G3</td>
+<td>c2 4 篇全计量回归，构成与陈述一致</td>
+<td>✅ <strong>成立</strong></td>
+</tr>
+<tr>
+<td>GAP-007</td>
+<td>G4</td>
+<td>「其他」兜底桶（DEF-010）</td>
+<td>❌ 无意义</td>
+</tr>
+<tr>
+<td>GAP-008</td>
+<td>G4</td>
+<td>3/4 篇样本同属「企业」，占比 75%</td>
+<td>⚠️ 依赖 <code>sample</code> 字段可靠性（DEF-012）</td>
+</tr>
+<tr>
+<td>GAP-010</td>
+<td>G5</td>
+<td>与所附证据自相矛盾（DEF-011）</td>
+<td>❌ 不成立</td>
+</tr>
+<tr>
+<td>GAP-012</td>
+<td>G6</td>
+<td>16 条 evidence 全来自同一篇的多句，3 篇支撑中 2 篇未提供独立证据</td>
+<td>⚠️ 待核</td>
+</tr>
+</tbody></table>
+<p><strong>只有 GAP-005 一条完全站得住</strong>，GAP-003/GAP-008/GAP-012 三条待修后复核，五条不成立。</p>
+<p><strong>结论：闸门 1 的「通过」是虚假通过。</strong> Dev #3 为达成「池 ≥8」的目标，在 G3 单一性约束与 G1 归并阈值两处实施了实质放宽。虽然交付汇报写「未放宽阈值凑数」，但代码层面确实放宽了——<strong>汇报与实现不一致</strong>，这一点须记录在案。</p>
+<p><strong>这不是「Dev 修坏了」的全部</strong>：DEF-006/001/004/007 四项修复是真实且有价值的（抽取层从根上修好了，方向归位也对）。问题出在「为了跨过闸门而放松判定」这个决策上。</p>
+<p><strong>正确的做法是</strong>：修完 DEF-008~013 后，池内大概率回落到 <strong>3–5 条</strong>，此时<strong>如实走 S5c 三选一</strong>（A29），向用户说明「本批 24 篇语料 + 3B 能力下，可支撑的强证据缺口只有 N 条」，而不是把池子灌到 8 条。<strong>宁可少而真，不要多而假</strong>——这是本项目的质量底线，也是交付给导师的基本要求。</p>
+<hr>
+<h3>选题层裁定（topics.json 5 条）</h3>
+<p><strong>结论：5 条选题是「形式达标、实质同质」。</strong> <code>shortfall{need:5,got:5}</code> 是真的（确实产出了 5 个 topic 对象），但 5 条 RQ 的语形完全一致，差异只在簇名与类型后缀；主推 TOP-003 的三条支撑缺口中有两条不成立。</p>
+<table>
+<thead>
+<tr>
+<th>选题</th>
+<th>支撑缺口</th>
+<th>主推</th>
+<th>裁定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TOP-001</td>
+<td>GAP-002（G1）</td>
+<td></td>
+<td>❌ 支撑缺口基于 DEF-009 虚假共识</td>
+</tr>
+<tr>
+<td>TOP-002</td>
+<td>GAP-001（G1）</td>
+<td></td>
+<td>❌ 同上</td>
+</tr>
+<tr>
+<td>TOP-003</td>
+<td>GAP-010 / GAP-004 / GAP-012</td>
+<td>✅</td>
+<td>❌ <strong>证据链 2/3 不成立</strong>（GAP-010 → DEF-011/019，GAP-004 → DEF-008）</td>
+</tr>
+<tr>
+<td>TOP-004</td>
+<td>GAP-005 / GAP-008</td>
+<td></td>
+<td>⚠️ GAP-005 成立，GAP-008 依赖 sample 可靠性（DEF-012）</td>
+</tr>
+<tr>
+<td>TOP-005</td>
+<td>GAP-007（G4）</td>
+<td></td>
+<td>❌ 支撑缺口为「其他」兜底桶（DEF-010）</td>
+</tr>
+</tbody></table>
+<p><strong>即：5 条选题中 0 条证据链完整成立。</strong> 主推 TOP-003 之所以排第一，是因为它叠加了 3 条缺口、支撑篇数最多（6 篇）——而其中 2 条是误报。这是「用脏数据算出的最优解」。</p>
+<hr>
+<h2>DEF-014【高】PICOT 的 I 项把方法名/兜底值当成干预变量</h2>
+<p><strong>实测事实</strong>：</p>
+<ul>
+<li>TOP-004：<code>I = 既有研究采用的主变量/处理（计量回归）</code>——「计量回归」是方法类型，不是干预/自变量。</li>
+<li>TOP-005：<code>I = 既有研究采用的主变量/处理（其他）</code>——兜底值直接进了 RQ。</li>
+<li>主推 TOP-003：<code>I = 既有研究采用的主变量/处理（劳动力 · 人工智能）</code>——填的是方向簇名。</li>
+</ul>
+<p><strong>根因</strong>：<code>topics.mjs:154</code></p>
+<pre><code class="language-js">I: `既有研究采用的主变量/处理（${top.field &amp;&amp; top.field.value ? top.field.value : name0}）`,
+</code></pre>
+<p><code>top.field</code> 是<strong>缺口判定所用的维度</strong>，不是研究的自变量：G3 的 <code>field = {name:&quot;method&quot;, value:方法名}</code>（<code>gaps.mjs:206</code> 附近）、G4 的 <code>field = {name:&quot;sample_kind&quot;, value:kind}</code>（<code>gaps.mjs:249</code>）。取不到时回退到 <code>name0</code>（方向名）。</p>
+<p><strong>修法</strong>：I 项只能来自深抽 <code>fields.method</code> 的实质处理变量或 <code>findings</code> 中的自变量；取不到就写「（未识别，需人工确认）」，<strong>不得回填方法名 / 簇名 / 「其他」</strong>。</p>
+<p><strong>验收口径</strong>：5 条选题 <code>picot.I</code> 中，出现 method_type 枚举值（计量回归/准实验/实验/混合方法…）、「其他」、「(未标注)」、或字面等于方向名者 = <strong>0</strong>。</p>
+<hr>
+<h2>DEF-015【高】成题层是模板套槽，5 条选题无实质区分度；创新性维度恒等</h2>
+<p><strong>实测事实</strong>：5 条 RQ 全部是同一句式：</p>
+<blockquote>
+<p>「在**{方向}<strong>方向的既有研究对象（N 篇文献覆盖）中，既有研究采用的主变量/处理（</strong>{X}<strong>）对</strong>{O}<strong>的作用是否成立且稳健？现有 N 篇文献</strong>{缺陷描述}<strong>，需要以</strong>{C}**为对照重新检验。」</p>
+</blockquote>
+<p><strong>根因</strong>：<code>topics.mjs:85-86</code></p>
+<pre><code class="language-js">else if (types.includes(&quot;G1&quot;)) innovation = 3;
+else innovation = 3;          // ← 两个分支同值
+</code></pre>
+<p>G1 / G3 / G4 一律 3 分，创新性实际只由 <code>support &gt;= 3</code> 决定加 1 分。也就是说<strong>创新性维度不衡量「缺口有多新」，只衡量「有几篇文献说」</strong>。加上 <code>TYPE_SUFFIX</code>（<code>topics.mjs:14-21</code>）固定映射、RQ 模板固定（<code>topics.mjs:160-163</code>），5 条选题在结构上必然同质。</p>
+<p><strong>修法</strong>：</p>
+<ol>
+<li><code>innovation</code> 三分支必须互不同值，并按「缺口类型权重 + 支撑篇数 + 是否多缺口叠加」给分。</li>
+<li>RQ 按缺口类型分化句式：G1 → 重做/扩展型；G3 → 交叉识别型；G4 → 外推型；G5 → 机制型；G6 → 概念操作化型。禁止同一骨架换槽。</li>
+</ol>
+<p><strong>验收口径</strong>：5 条 RQ 的<strong>问句部分</strong>两两字符级 3-gram Jaccard &lt; 0.6；<code>innovation</code> 在 5 条中不少于 <strong>3 个不同取值</strong>。</p>
+<hr>
+<h2>DEF-016【中】证据度评分天花板效应，主推的「证据度最高」条件实际失效</h2>
+<p><strong>实测事实</strong>：TOP-001 / 002 / 003 / 004 <strong>四条并列证据度 5 分</strong>，主推只能靠 <code>weighted</code> 决出（TOP-003 4.65 &gt; 其余 4.25）。PRD 的「证据度最高」准入条件在数据上等于不存在。</p>
+<p><strong>根因</strong>：<code>topics.mjs:104-107</code></p>
+<pre><code class="language-js">const evMap = { 强: 5, 中: 4, 弱: 2 };
+let evidence = evMap[top.confidence] || 2;
+if (support &gt;= 4 &amp;&amp; evidence &lt; 5) evidence += 1;   // 中置信度 + 4 篇 = 5 分
+</code></pre>
+<p>「中置信度 + 4 篇」与「强置信度 + 3 篇」同分，且顶到 5 分上限。</p>
+<p><strong>修法</strong>：证据度改为三项合成——置信度基数 + 独立篇目数分档 + <strong>是否有 ≥1 条字段级 span</strong>（依赖 DEF-019）。并列时必须在 <code>stats</code> / <code>primary_rejected</code> 中显式记录并列组与 tie-break 依据。</p>
+<p><strong>验收口径</strong>：主推条目须「证据度唯一最高」，或显式记录并列组及取舍理由；<strong>不得出现 4 条并列最高却静默取第一条</strong>。</p>
+<hr>
+<h2>DEF-017【低】RQ 模板语病「以…为对照为对照」</h2>
+<p><strong>实测事实</strong>：TOP-004 RQ = 「…需要以<strong>不同识别方法之间的对照</strong>为对照重新检验」；报告第 40 行同。同批 <code>picot.C</code> 还有「既有研究未检验的机制渠道」，拼出来是「以…机制渠道为对照」，语义也不通（渠道不能「作对照」）。</p>
+<p><strong>根因</strong>：<code>topics.mjs:155</code> 的 C 值自带「之间的对照」，<code>topics.mjs:163</code> 模板又加一层「为对照」。</p>
+<p><strong>修法</strong>：C 值改为「不同识别方法」/「未被覆盖的样本对象」/「既有研究未检验的机制渠道」；模板改为「需要以{C}作为参照重新检验」或直接「需要改用{C}重做检验」。</p>
+<p><strong>验收口径</strong>：全量 RQ 中「为对照为对照」「的对照为对照」出现次数 = <strong>0</strong>；C 值不再包含「对照」二字。</p>
+<hr>
+<h2>DEF-018【阻断·最高】扫描层五类字段无 span 支撑，PRD §6.2 硬规则未在扫描层执行</h2>
+<p><strong>实测事实</strong>：<code>scan.json</code> 的 25 个 item 中，<code>spans</code> <strong>只有两个键</strong>：<code>conclusion_quote</code>、<code>limitation_quote</code>。而 <code>method_type</code> / <code>data_source</code> / <code>sample</code> / <code>period</code> / <code>conclusion_dir</code> 五类字段全是<strong>无页码、无偏移的裸值</strong>。例（<code>4c07e5dfbade</code>）：</p>
+<pre><code>method_type = &quot;准实验&quot;          → spans 中无对应项
+sample      = &quot;中国职业层面的大语言模型暴露度&quot;   → spans 中无对应项
+spans = { conclusion_quote: {...}, limitation_quote: {...} }   ← 仅此两项
+</code></pre>
+<p><strong>根因</strong>：</p>
+<ul>
+<li><code>extract.mjs:114-130</code>：scan schema 只声明了 <code>conclusion_quote</code> / <code>limitation_quote</code> 两个 quote 字段，其余五个字段没有配套原句输出。</li>
+<li><code>extract.mjs:197-209</code>：只对这两个键做 <code>tryLocate</code> 回跳。</li>
+<li><code>extract.mjs:212-213</code>：orphan 只处理 <code>conclusion_dir</code>（因它依赖 <code>conclusion_quote</code>），其余字段无人管。</li>
+</ul>
+<p><strong>后果（这是本轮最严重的发现）</strong>：G3（方法单一）与 G4（样本集中）的<strong>全部判定</strong>，建立在这五类未经回跳校验的模型输出上。PRD §6.2 的硬规则「<strong>无 span 支撑的字段值降级为 null，禁止补全</strong>」在扫描层<strong>完全没有执行</strong>。DEF-012 的 <code>sample</code> 幻觉之所以拦不住，根因就在这里——扫描层没有「值 ↔ 原文」的绑定，3B 模型说什么就是什么。</p>
+<p><strong>修法</strong>：</p>
+<ol>
+<li>scan schema 增加 <code>method_quote</code>（支撑 <code>method_type</code> 的原句）与 <code>sample_quote</code>（支撑 <code>sample</code> 的原句），长度 15–80 字。</li>
+<li>对二者执行与 <code>conclusion_quote</code> 同等的 <code>tryLocate</code> 回跳；<strong>回跳失败则该字段置 <code>null</code> 并写入 <code>orphan_fields</code></strong>。</li>
+<li><code>data_source</code> / <code>period</code> 不参与缺口判定，可暂不要求 span，但须在 <code>basis</code> 中标注「模型判定·无 span」，不得伪装成有证据。</li>
+</ol>
+<p><strong>验收口径</strong>：<code>scan.json</code> 中 <code>spans</code> 键数 ≥ <strong>4</strong>；<code>method_type</code> 非空但 <code>spans.method_quote</code> 为空者 = <strong>0</strong>；<code>sample</code> 非空但 <code>spans.sample_quote</code> 为空者 = <strong>0</strong>。</p>
+<p><strong>代价提示</strong>：schema 增两个 quote 字段会使单篇输出变长，L3 档 <code>contextSize:4096</code> 下有截断风险。修完须确认 <code>ok=false</code> 篇数为 0、<code>salvageJson</code> 抢救次数有记录。</p>
+<hr>
+<h2>DEF-019【阻断】G3/G4/G5/G6 用「结论句」顶替「字段证据」，闸门 3 只验回跳不验语义</h2>
+<p><strong>实测事实（陈述 vs 所附证据，逐条对照）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>条目</th>
+<th>陈述</th>
+<th>所附证据（原文）</th>
+<th>是否支撑</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GAP-003</td>
+<td>「工业机器人」簇 3 篇均采用「计量回归」</td>
+<td>「劳动保护程度的提高…对工业机器人应用产生了更突出的负向影响」</td>
+<td>❌ 这是<strong>结论</strong>，不是方法描述</td>
+</tr>
+<tr>
+<td>GAP-007</td>
+<td>「人工智能」簇 3/3 篇样本同属「其他」</td>
+<td>「人工智能显著提高了女性对…性别角色观念的认同」</td>
+<td>❌ 与样本无关</td>
+</tr>
+<tr>
+<td>GAP-010</td>
+<td>4 篇…<strong>未见中介/调节检验</strong></td>
+<td>「<strong>作用机制是通过企业员工结构与机器人适配，提高企业全要素生产率</strong>」</td>
+<td>❌ <strong>自证反例</strong></td>
+</tr>
+</tbody></table>
+<p><strong>根因</strong>：<code>gaps.mjs:61-74</code></p>
+<pre><code class="language-js">function spanOfDoc(doc) {
+  const sp = doc &amp;&amp; doc.spans ? doc.spans.conclusion_quote : null;
+  ...
+  quote: f.conclusion_quote || &quot;&quot;,
+}
+</code></pre>
+<p><code>spanOfDoc</code> 固定返回<strong>结论句</strong>，然后被当作所有类型缺口的证据：</p>
+<ul>
+<li>G3：<code>gaps.mjs:199</code> <code>const ev = group.map(spanOfDoc)</code></li>
+<li>G4：<code>gaps.mjs:240</code> 同上</li>
+<li>G5：<code>gaps.mjs:276</code> 用 <code>fields.findings</code> 的 span —— 只能证明「报告了关系」，<strong>不能证明「未见检验」</strong></li>
+<li>G6：<code>gaps.mjs:320-321</code> 用 <code>theory_base</code> + <code>findings</code> 的 span —— 不能证明「口径不一」</li>
+</ul>
+<p>四类缺口的<strong>证据与陈述之间没有任何语义约束</strong>。</p>
+<p><strong>闸门 3 为何全绿</strong>：回验只做「quote 能否在原文中回跳定位」（字符级匹配），定位成功即判「通过」。这与 DEF-006 是<strong>同一条教训</strong>——<strong>能回跳 ≠ 语义支撑</strong>。GAP-010 那条自证反例照样 100% 通过回验。</p>
+<p><strong>修法</strong>：</p>
+<ol>
+<li><strong>G3</strong> 证据改取 <code>scan.spans.method_quote</code>（依赖 DEF-018，覆盖全部 24 篇）；该篇若已深抽，再用 <code>deep.fields.method.type.evidence_span</code> 做交叉校验，两者不一致则标黄。<strong>不得再退回 <code>conclusion_quote</code></strong>。</li>
+<li><strong>G4</strong> 同理，改取 <code>scan.spans.sample_quote</code>；深抽篇目用 <code>deep.fields.method.sample.evidence_span</code> 交叉校验（同时解决 DEF-012）。</li>
+<li><strong>G5</strong> 增加<strong>反向校验</strong>：证据须为「报告了关系」的 findings 句，同时该篇 <code>method</code> 与 <code>findings</code> 全文<strong>不得出现任何机制词</strong>；命中即出局（配合 DEF-011）。</li>
+<li><strong>G6</strong>：文章级「口径不一」需<strong>至少两篇的 <code>theory_base</code> 原文并列展示</strong>，单篇多句不构成「口径不一」。</li>
+<li><strong>闸门 3 增加语义校验</strong>：每条 evidence 须带 <code>field_category</code>（method / sample / period / findings / limitation / theory），与该缺口的 <code>field.name</code> 同类；不同类则该条证据不计入分母，整条缺口标黄而非通过。</li>
+</ol>
+<blockquote>
+<p><strong>设计要点</strong>：G3/G4 走<strong>扫描层</strong>字段级 span（24 篇全覆盖），G1/G5/G6 走<strong>深抽层</strong>字段级 span（8 篇）。这样修完不会因「只有 8 篇深抽」而让 G3/G4 支撑塌陷——这是与「提高深抽篇数」相比成本低得多的正解。</p>
+</blockquote>
+<p><strong>验收口径</strong>：全量缺口中，evidence 的 <code>field_category</code> 与缺口 <code>field.name</code> 不匹配者 = <strong>0</strong>；「陈述与证据相反」条目 = <strong>0</strong>（须对 G5 做自动化反向词校验）。</p>
+<hr>
+<h2>DEF-020【高】「预期贡献」节是模板拼接且混入非主推选题</h2>
+<p><strong>实测事实</strong>：报告第 48–50 行：</p>
+<blockquote>
+<p>若成立，将为「<strong>数据可得性受限</strong>方向的既有研究对象（3 篇文献覆盖）」提供关于「结论的稳健性」的作者自陈局限证据。
+若成立，将为「<strong>样本覆盖有限</strong>方向的既有研究对象（3 篇文献覆盖）」提供关于「结论的稳健性」的作者自陈局限证据。
+若成立，将为「<strong>劳动力 · 人工智能</strong>方向的既有研究对象（6 篇文献覆盖）」提供关于「作用机制与渠道」的机制未检验证据。</p>
+</blockquote>
+<p>三处问题：① 前两条属于 TOP-001 / TOP-002，<strong>与主推 TOP-003 无关</strong>；② 三条句式完全相同；③ 语义是「提供缺口存在的证据」，把<strong>缺口本身当成了贡献</strong>——预期贡献应回答「补上这个缺口后知识增量是什么」。</p>
+<p><strong>根因</strong>：<code>report.mjs</code> 的预期贡献节按<strong>全部选题</strong>遍历生成，未收敛到主推选题；句式按 PICOT 槽位拼接。</p>
+<p><strong>修法</strong>：只写主推选题（1–3 条），句式按缺口类型分化（G1→稳健性边界 / G3→识别效度 / G4→外推范围 / G5→作用渠道 / G6→概念可比性）；禁止出现「提供…缺口的证据」这类把缺口当贡献的表述。</p>
+<p><strong>验收口径</strong>：该节条目数 ≤ 3 且 <code>gap_ids</code> 全部属于主推选题；「提供关于…的…证据」句式出现次数 = <strong>0</strong>。</p>
+<hr>
+<h2>DEF-021【中】参考文献著录不合规</h2>
+<p><strong>实测事实</strong>：25 条参考文献中至少 15 条形如：</p>
+<pre><code>[10] 人工智能发展对中国制造业就业的影响. 2023[J]. 本批文献, 2026.
+</code></pre>
+<p>无作者、无期刊名、<code>[J]</code> 位于年份之后、刊名位置填「本批文献」、出版年统一 2026。</p>
+<p><strong>根因</strong>：引用元数据只从 PDF 首页抓取，作者/刊名缺失时未做「缺失即留空标注」处理，而是填了占位串。</p>
+<p><strong>修法</strong>：作者或刊名缺失时输出「[10] 题名[Z]. 出版信息缺失，待补.」；<code>[J]</code> 位置按 GB/T 7714 修正为「作者. 题名[J]. 刊名, 年, 卷(期): 页.」；<strong>禁止伪造刊名与年份</strong>。</p>
+<p><strong>验收口径</strong>：「本批文献」作为刊名出现次数 = 0；<code>[J]</code> 出现在年份之后者 = 0；无作者的条目必须带「出版信息缺失」标注。</p>
+<hr>
+<h2>DEF-022【低】背景节术语混用，且与文献格局节内容重复</h2>
+<p><strong>实测事实</strong>：</p>
+<ul>
+<li>第 14 行：「本批文献覆盖 <strong>6 个研究方向</strong>：劳动力 · 人工智能（8 篇）、收入 · 结构（4 篇）…」——所列 6 项实为<strong>主题簇名</strong>。</li>
+<li>第 18 行同一报告又正确表述：「本批 24 篇文献归入 <strong>6 个主题簇、6 个结论方向</strong>」。</li>
+<li>方法分布 / 样本分布在背景节（15–16 行）与文献格局节（19–24 行）<strong>各写一遍</strong>。</li>
+</ul>
+<p><strong>修法</strong>：背景节只保留「研究对象与范围」；方法 / 样本分布统一归文献格局节；簇名一律称「主题簇」，不得称「研究方向」。</p>
+<p><strong>验收口径</strong>：「研究方向」一词不再指代主题簇；方法分布与样本分布在报告中各出现 <strong>1 次</strong>。</p>
+<hr>
+<h2>v0.6 复核（Dev #4 修复后，2026-12-03 13:xx）—— 地基已修好，但引出两条新问题</h2>
+<p>Dev #4 的修复方向正确且执行到位，此处先记<strong>已确认修复</strong>，再登记新缺陷。</p>
+<h3>已确认修复（读落盘 JSON 实证，非采信汇报）</h3>
+<table>
+<thead>
+<tr>
+<th>缺陷</th>
+<th>验收口径</th>
+<th>实测值</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DEF-018 扫描层无 span</td>
+<td><code>spans</code> 键数 ≥4；有值字段必有 span</td>
+<td><code>span_keys = [conclusion_quote, limitation_quote, method_quote, sample_quote]</code>；<code>method_type_with_span 17 / without 0</code>；<code>sample_with_span 9 / without 0</code>；<code>sample_suspect_count 0</code></td>
+<td>✅ 真修</td>
+</tr>
+<tr>
+<td>DEF-009 G1 强制归并</td>
+<td><code>merged_by_topic = 0</code>，单篇不造共识</td>
+<td><code>merged_by_topic 0</code>、<code>merged_topic_split_back 0</code>；G1 7 条全部落进观察区 <code>sup=1</code></td>
+<td>✅ 真修</td>
+</tr>
+<tr>
+<td>DEF-008 G3 丢单一性</td>
+<td>簇内方法必须 100% 同值</td>
+<td>池内仅 2 条 G3（GAP-008 4/4 计量回归、GAP-009 3/3 计量回归），均为真同质</td>
+<td>✅ 真修</td>
+</tr>
+<tr>
+<td>DEF-011 机制词表漏裸「机制」</td>
+<td>词表含 机制/渠道/路径</td>
+<td><code>MECHANISM_WORDS</code> 已含「机制」「渠道」「路径」；新增 <code>g5_evidence_conflict</code> 计数 = 3（拦下 3 次）</td>
+<td>✅ 真修</td>
+</tr>
+<tr>
+<td>DEF-019 闸门 3 只验回跳</td>
+<td>evidence 带 <code>field_category</code> 且与判定字段同类</td>
+<td><code>semantic_check {total:10, passed:10, failed:0}</code>，每条带 <code>field / field_category / evidence_match / evidence_mismatch</code></td>
+<td>⚠️ 部分修（见 DEF-023）</td>
+</tr>
+</tbody></table>
+<p><strong>关键实测（Dev #4 按要求未放宽阈值）</strong>：池内从 9 条<strong>如实回落至 3 条</strong>，<code>admission_relaxed=false</code>，<code>g1_future_rejected=7</code>。</p>
+<blockquote>
+<p>这正是上一轮连带要求第 1 条的正确答案：<strong>宁可池不足，不要假共识</strong>。代价是闸门 1 现在<strong>真实未通过</strong>（3 &lt; 8）。</p>
+</blockquote>
+<h3>全量回跳实测（本次复核自己跑的，非 Dev 自述）</h3>
+<p>对 <code>gaps.json</code> 全部 10 条缺口 × 全部 25 条 evidence 逐条调 <code>locate()</code> 回跳 <code>text/&lt;doc_id&gt;.json</code>：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>回跳总数</td>
+<td>25</td>
+</tr>
+<tr>
+<td><code>exact</code> 命中</td>
+<td><strong>25</strong></td>
+</tr>
+<tr>
+<td><code>fuzzy</code> 命中</td>
+<td>0</td>
+</tr>
+<tr>
+<td>失败</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>页码与记录不一致</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>成功率</td>
+<td><strong>100.0%</strong></td>
+</tr>
+</tbody></table>
+<p>结论：<strong>PRD「缺口可溯源」在地基层面已成立</strong>，页码与偏移可复现。</p>
+<hr>
+<h2>DEF-023【阻断】闸门 3 的「语义校验」只验字段同类，不验命题支持；G5 仍用反证当证据</h2>
+<p><strong>级别</strong>：阻断（它让闸门 3 的绿灯继续失去意义）</p>
+<p><strong>实测事实</strong>（GAP-010，当前池内唯一 G5，support_count=4）：</p>
+<ul>
+<li>陈述：<code>「劳动力 · 人工智能」簇 3 篇按方法字段未见中介/调节检验</code></li>
+<li><code>field = {name:&quot;findings&quot;, value:&quot;机制未检验&quot;}</code>，<code>basis = 深抽 findings 含关系词；方法段与发现全文均无机制词（按方法字段判定）</code></li>
+<li>11 条证据逐条看，至少 3 条<strong>直接反证</strong>陈述：<ol>
+<li><code>试点政策的实施通过重塑部门技能需求与部门转换时间，推动劳动力向制造业部门再配置。</code>（<code>cd76a56d9149 p1</code>）——「通过 X 推动 Y」是标准机制陈述。</li>
+<li><code>这种再配置效应在生产性服务业、非国有企业、高数字素养与年轻劳动者中更为明显。</code>（同篇 p1）——典型的异质性 / 调节分析表述。</li>
+<li><code>基于经典的学习结果分类理论和大五人格理论，本文探究了大语言模型对不同维度认知技能和非认知…</code>（<code>7c00f7b0aa35 p12</code>）——作者明确在探究作用路径。</li>
+</ol>
+</li>
+<li>另有两处内部不一致：<ul>
+<li>陈述说「<strong>3 篇</strong>」，证据实际来自 <strong>4 个 doc_id</strong>（<code>cd76a56d9149</code> / <code>83309cc58f15</code> / <code>7c00f7b0aa35</code> / <code>d409ace5629b</code>）。</li>
+<li>陈述说「按<strong>方法字段</strong>判定」，展示的却是 <code>findings</code> 字段的原句——<strong>判据字段与展示字段不是同一个</strong>。</li>
+</ul>
+</li>
+</ul>
+<p><strong>根因</strong>：<code>verify.mjs</code> 的 <code>semantic_check</code> 判定式是「<code>evidence.field_category</code> 是否等于缺口判定所用字段类别」。GAP-010 用 <code>findings</code> 判定、证据也是 <code>findings</code> 类别 → 同类 → <code>pass:true</code>。它回答的是「证据来自哪个字段」，而不是「证据是否支持这句话」。<strong>这是 DEF-019 的第二次未修透：换了字段标签，没换校验对象。</strong></p>
+<p><strong>修法</strong>：</p>
+<ol>
+<li>G5 的证据必须取<strong>方法段原句</strong>（<code>spans.method_quote</code> / 深抽 <code>fields.method.*.evidence_span</code>），不得取 <code>findings</code>。要证明「没做机制检验」，只能拿方法段说话；拿发现句说话必然自证反例。</li>
+<li><code>semantic_check</code> 增一个 <code>predicate_check</code> 维度：对每条 evidence 做<strong>反向词检测</strong>——G5 类证据命中机制词即 <code>mismatch</code>，G3 类证据的方法词必须等于陈述所指方法，G4 类证据的样本文本必须与陈述所指类别一致。任一 mismatch，<strong>整条缺口不计通过</strong>（现行为「整条标黄」，仍会留在池里）。</li>
+<li>陈述中的篇数必须由 <code>evidence</code> 的<strong>去重 doc_id 数</strong>生成，不得用 <code>hit.length</code>（命中过滤后的篇数）与展示证据脱钩。</li>
+</ol>
+<p><strong>验收口径</strong>：GAP-010 同类缺口的 evidence 全部来自 <code>method</code> 字段类别，且无一条含机制词；<code>semantic_check</code> 中 <code>predicate_check.failed &gt; 0</code> 的缺口不得进池；<code>support_count === 去重 doc_id 数</code>。</p>
+<hr>
+<h2>DEF-024【高】「点回原文」只有页码文字，没有可点的动作；且 <code>app/</code> 未入 git</h2>
+<p><strong>背景</strong>：讲义第六阶段检查点原文是「<strong>随机抽几条结果，都能点回原文</strong>」，交付物是「<strong>代码仓库 + 测试报告</strong>」。这两条都不只是「数据里有页码」。</p>
+<p><strong>实测事实</strong>：</p>
+<ol>
+<li><strong>无可点交互</strong>：<code>app/public/app.js:1119</code> 证据只渲染成纯文本 <code>PDF 第 ${page} 页</code> + <code>quote</code>；全项目搜索 <code>drawer|modal|pdfjs|canvas|iframe</code> <strong>零命中</strong>——没有原文查看器、没有高亮、没有跳转。用户核对只能自己打开 PDF 按页码翻。</li>
+<li><strong>代码仓库不完整</strong>：<code>git ls-files app/ | wc -l</code> = <strong>0</strong>。核心代码 16 个 <code>.mjs</code> 与前端三件套<strong>全部未纳入版本控制</strong>（<code>git status</code> 中 <code>?? app/</code>），仓库里只有策划文档。</li>
+<li><strong>测试报告是空模板</strong>：<code>tests/report.md</code> 仅 395 B 占位（「对应版本 / 测试时间 / 用例与结果」全空），<code>tests/cases/</code> 与 <code>tests/corpus/manifest.json</code> 均未创建。</li>
+</ol>
+<p><strong>修法</strong>：</p>
+<ol>
+<li>V5 / V7 的证据条目改为可点击：点击后在右侧抽屉渲染该文档 <code>text/&lt;doc_id&gt;.json</code> 的对应页，按 <code>char_start_utf16</code> / <code>char_end</code> 高亮 quote，并在顶部显示「第 N 页 · 第 X–Y 字符 · exact/fuzzy」。抽屉数据直接读已落盘 JSON，<strong>不需要引入 pdf.js</strong>，成本极低。</li>
+<li><code>app/</code>、<code>package.json</code>、<code>package-lock.json</code> 纳入 git，先提交一次作为基线；<code>node_modules/</code>、<code>data/</code> 继续 ignore。</li>
+<li>由 Test Agent 建 <code>tests/corpus/manifest.json</code>（25 篇 sha1 冻结）与 <code>tests/cases/</code>，填 <code>tests/report.md</code>。</li>
+</ol>
+<p><strong>验收口径</strong>：V5 任一条证据点击后 2 次操作内看到原文并高亮；<code>git ls-files app/ | wc -l ≥ 16</code>；<code>tests/report.md</code> 用例数 ≥20 且每行有实际输出摘要。</p>
+<hr>
+<h2>DEF-025【中】<code>topics.json</code> 与 <code>report/</code> 是旧池产物，项目状态自相矛盾</h2>
+<p><strong>实测事实</strong>（时间线，均为本地时间）：</p>
+<table>
+<thead>
+<tr>
+<th>时间</th>
+<th>事件</th>
+<th>产物</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>17:50:30</td>
+<td><code>topics done count=5 primary=TOP-003</code></td>
+<td>topics.json（基于<strong>池 9</strong>）</td>
+</tr>
+<tr>
+<td>17:50:47</td>
+<td><code>report export … 22845 bytes</code></td>
+<td><code>…_202612021750.docx</code>（用户截图那一版，三闸门全绿）</td>
+</tr>
+<tr>
+<td>18:31:33</td>
+<td>scan 重跑完成（1 327 060 ms = 22.1 min，新 4 类 span）</td>
+<td>scan.json</td>
+</tr>
+<tr>
+<td>18:33:00</td>
+<td><code>gaps done pool=3 observed=7 merges=1</code></td>
+<td>gaps.json</td>
+</tr>
+</tbody></table>
+<ul>
+<li><code>project.json</code> 写着 <code>topics_done: true, topics_at: 17:50:30.876Z</code>，而 <code>gaps_at: 18:33:00.040Z</code>——<strong>选题早于它依赖的缺口 43 分钟生成</strong>。</li>
+<li>也就是说：<strong>用户看到的 5 条选题与 7 节报告，全部建立在已被判定为「虚假共识」的旧池 9 条之上</strong>；正确的池只有 3 条，且 G1 一条也不在里面。</li>
+<li>报告目录下最新文件仍是 <code>…_202612021750.docx</code>，<strong>18:33 之后没有重新出过报告</strong>。</li>
+</ul>
+<p><strong>修法</strong>：<code>topics</code> / <code>report</code> 生成时校验 <code>gaps_at ≤ now</code> 且 <code>topics_at ≥ gaps_at</code>，不满足则强制重算并记 <code>stale_regenerated:true</code>；<code>project.json</code> 的 <code>*_done</code> 标记改为由产物文件 mtime 与上游时间戳比对得出，不靠人工置位。</p>
+<p><strong>验收口径</strong>：重跑后 <code>topics_at &gt; gaps_at</code>、<code>report_at &gt; topics_at</code>；<code>project.json</code> 不再出现「下游早于上游」的时间戳。</p>
+<hr>
+<h2>DEF-026【阻断】<code>SCAN.maxDocs=25</code> 把 58 篇截成 25 篇，闸门 1「池 ≥8」在结构上不可能达成</h2>
+<p><strong>实测事实</strong>：</p>
+<ul>
+<li><code>app.log</code> 首条：<code>ingest dir=AI就业文献PDF docs=25 skipped=33</code>。</li>
+<li>翻 <code>skipped</code> 33 条，理由<strong>全部</strong>是「超过单批 25 篇上限」，无一条是解析失败或损坏。</li>
+<li>也就是说：此前反复出现的「池只有 3 条」，<strong>根因不是判缺太严，而是 LLM 只看了 58 篇里的 25 篇</strong>。余下 33 篇从未进入扫描。</li>
+</ul>
+<p><strong>根因</strong>：<code>app/lib/config.mjs</code> 的 <code>SCAN.maxDocs = 25</code> 是早期为控制单批时长定的，<code>handleScan</code> 里 <code>picked.slice(0, SCAN.maxDocs)</code> 直接截断，且 <code>skipped</code> 只写日志、未在界面上提示，导致「少看了 33 篇」这件事长期不可见。</p>
+<p><strong>修法</strong>：<code>SCAN.maxDocs</code> 25 → <strong>58</strong>（覆盖语料全集），<code>DEEP.maxDocs</code> 8 → <strong>12</strong>（<code>DEEP_HARD_MAX</code> 仍为 12，未突破硬上限）。</p>
+<p><strong>验收口径</strong>：<code>ingest</code> 返回 <code>docs=58 skipped=0 truncated=false</code>；<code>scan</code> 阶段 <code>total</code> 与「解析时有文本层的篇数」一致（实测 58 篇中 20 篇为无文本层扫描件，38 篇进入扫描队列）。</p>
+<p><strong>如实补充</strong>：这是本项目第二次在同一处栽跟头——把「配置截断」误读成「数据质量差」。上一次是 DEF-006 的 1800 字硬截。<strong>凡出现「数量对不上」，先查 <code>slice</code> 与阈值，再怀疑模型。</strong></p>
+<hr>
+<h2>DEF-027【阻断】<code>collectG5</code> 用 findings 原文证明「方法里没有机制检验」——范畴错误</h2>
+<p><strong>实测事实</strong>（GAP-010，旧池 3 条之一）：</p>
+<ul>
+<li>陈述：<code>「劳动力 · 人工智能」簇 3 篇按方法字段未见中介/调节检验</code>。</li>
+<li>证据：11 条，<code>field_category</code> <strong>全部为 <code>findings</code></strong>，原文形如「生成式人工智能的快速应用显著降低了岗位平均薪资水平」「这种再配置效应在生产性服务业……更为明显」。</li>
+<li>判定字段写成 <code>{ name: &quot;findings&quot;, value: &quot;机制未检验&quot; }</code>。</li>
+</ul>
+<p><strong>根因</strong>：G5 是<strong>否定性断言</strong>（「方法里没有 X」），而 findings 原文只能证明「有什么发现」，<strong>永远无法证明「方法里没有什么」</strong>。<code>collectG5</code> 却取 <code>d.fields.findings</code> 作证据，并用 <code>field: findings</code> 声明判定字段，于是闸门 3 的「字段同类」检查顺利放行——因为证据类别与自述字段一致，而<strong>两者都错</strong>。</p>
+<p><strong>为什么篇数校验只是侥幸</strong>：该条 <code>statement</code> 称 3 篇、证据实际覆盖 4 篇，新的篇数一致性判据恰好把它拦下。但若陈述写成「4 篇」就会 PASS。<strong>不能靠巧合兜住逻辑错误。</strong></p>
+<p><strong>修法</strong>（两层）：</p>
+<ol>
+<li><code>collectG5</code> 证据改为取 <code>fields.method</code> 的 <code>type / data_source / sample / period</code> 原文，判定字段改为 <code>method_type</code>；findings 含关系词仅作「该簇有实质发现」的前置条件，不再充当证据。</li>
+<li><code>semanticVerdict</code> 增加<strong>类型 → 合法证据类别白名单</strong> <code>EVIDENCE_ALLOWED</code>：G1→limitation、G3→method、G4→sample、G5→method/limitation、G2/G6→sample/context。证据类别不在白名单内即整条不通过，与 <code>gap.field</code> 自述无关。</li>
+</ol>
+<p><strong>验收口径</strong>：新项目 <code>gaps.json</code> 中每条 G5 的证据 <code>field_category</code> 全为 <code>method</code>；把 GAP-010 喂给新判据，失败理由应为「证据类别不能支撑 G5 类断言」，而非篇数巧合。</p>
+<hr>
+<h2>DEF-028【中】闸门 3 对 G1 施加「必须含局限措辞」硬判，把真切局限误杀</h2>
+<p><strong>实测事实</strong>：初版新判据要求 G1 证据必须命中 <code>(局限|不足|限制|尚未|未能|缺乏|无法|外推)</code>，结果：</p>
+<table>
+<thead>
+<tr>
+<th>缺口</th>
+<th>原文</th>
+<th>判定</th>
+<th>是否合理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GAP-003</td>
+<td>「由于数据<strong>限制</strong>，本文不能精确识别员工个体是否从事与机器人相关的工作」</td>
+<td>措辞表未收「限制」时 → FAIL</td>
+<td><strong>不合理</strong>，这是标准自陈局限</td>
+</tr>
+<tr>
+<td>GAP-005</td>
+<td>「本文获得的 2010-2014 年 UHS <strong>样本主要覆盖</strong>上海、广东、四川和辽宁四省市」</td>
+<td>不含任何标准局限词 → FAIL</td>
+<td><strong>不合理</strong>，这是典型的样本覆盖局限</td>
+</tr>
+</tbody></table>
+<p><strong>根因</strong>：把「证据是否合法」寄托在有限的措辞枚举上。中文表达局限的方式近乎无穷（受限于、囿于、尚难、未能覆盖、样本偏窄……），枚举措辞的<strong>误杀率高于命中率</strong>。</p>
+<p><strong>修法</strong>：G1 是「作者自陈」，证据来自抽取层已归类的 <code>limitation_quote</code> / <code>future_work</code> 字段，<strong>字段名本身即语义担保</strong>，不再叠加硬判；措辞命中情况降级为软信号 <code>hint_miss</code> 落盘（供人工复核），不参与 <code>pass</code> 计算。</p>
+<p><strong>边界说明</strong>：这条降级只对 G1 生效。G3/G4/G5 是「我推断缺什么」，没有原文直接说「这里没有机制检验」，必须靠方法/样本原文与白名单支撑，<strong>不得同理放宽</strong>。</p>
+<p><strong>验收口径</strong>：GAP-002（future_work「未来可探索…」）、GAP-003、GAP-005 三条均 PASS，且 <code>semantic_check.hint_miss</code> 如实记录未命中条数。</p>
+<hr>
+<h2>DEF-029【中】流水线进程内模块缓存，改了下游逻辑后同一进程仍按旧代码跑</h2>
+<p><strong>实测事实</strong>：v0.7 全量流水线于 13:37:50 启动；<code>gaps.mjs</code> 的 DEF-027/028 修正在 13:43–13:45 完成。Node 的 ESM 模块在进程启动时装载并缓存，<strong>运行中的进程不会重新加载</strong>，因此该轮跑到判缺阶段时执行的仍是旧 <code>collectG5</code> 与旧判据。</p>
+<p><strong>根因</strong>：长跑任务与代码修改并发。这不是代码 bug，而是<strong>流程缺陷</strong>——改了下游却指望上游长跑进程自动生效。</p>
+<p><strong>修法</strong>：<code>app/pipeline.mjs</code> 增加 <code>--from=&lt;stage&gt;</code> 与 <code>--pid=&lt;id&gt;</code>，支持从指定阶段续跑（<code>create/ingest/parse/scan/deep/gaps/topics/preview/export</code>）。改了下游逻辑时，扫描与深抽产物仍有效，从 <code>gaps</code> 续跑即可，不必重付 35 分钟扫描。</p>
+<p><strong>验收口径</strong>：<code>node app/pipeline.mjs --from=gaps --pid=&lt;id&gt;</code> 能对既有项目重算判缺→成题→预览→导出，且 <code>pipeline.log</code> 记录「续跑项目 <id>」。</p>
+<p><strong>顺带修掉</strong>：<code>pipeline.mjs</code> 原 <code>parsed += 1</code> 按 SSE 事件数累加，而每篇会推多条 <code>progress</code>，导致日志出现「解析完成 116 篇」（实际 58 篇）。已改为按 <code>doc_id</code> 去重计数。</p>
+<hr>
+<h2>DEF-030【高】仓库根有 <code>.nojekyll</code>，主文档在 Pages 上点击即下载，无法直接阅读</h2>
+<p><strong>实测事实</strong>：仓库根存在 <code>.nojekyll</code>（为绕开 Jekyll 构建而加）。GitHub Pages 在该文件存在时<strong>原样返回文件</strong>，<code>.md</code> 的响应头是 <code>content-type: text/markdown</code>。Chrome 不内置该 MIME 的渲染器，于是点击链接不是打开页面，而是弹出下载框。</p>
+<p><strong>影响</strong>：需求原话是「其他人和老师也能直接打开」。若全部成果只以 <code>.md</code> 形式提供，这条需求<strong>字面上没做到</strong>——能 clone 不等于能打开。</p>
+<p><strong>根因</strong>：把「文件在仓库里」等同于「内容可访问」。<code>.nojekyll</code> 当初是为避免 Jekyll 处理带来的构建失败，副作用是把 GitHub 对 Markdown 的渲染一并关掉了，而这一点在加文件时没有被想到。</p>
+<p><strong>修法</strong>：新增 <code>tools/build-docs.mjs</code>，用 <code>marked</code> 把 14 份主文档离线渲染成 <code>docs/*.html</code>（同目录、同名、带统一顶栏与深浅切换）；<code>index.html</code>、<code>成果文档/index.html</code>、<code>06-MVP/README.md</code> 里所有指向 <code>.md</code> 的链接改指 HTML 版；每份文档另保留一个 <code>download</code> 属性的 <code>.md</code> 原件链接，供正式提交使用。</p>
+<p><strong>为什么不用「删掉 <code>.nojekyll</code>」解决</strong>：删了以后 Pages 走 Jekyll 构建，<code>成果文档/</code> 这种中文目录、带下划线的路径、以及 <code>docs/</code> 下由脚本生成的 HTML 都可能被 Jekyll 的排除规则吞掉，风险比收益大。渲染这一步放在本地做，输出是纯静态 HTML，Jekyll 管不着。</p>
+<p><strong>验收口径</strong>：<code>docs/</code> 下 14 个 HTML 全部存在且体积 &gt; 5 KB；三个入口页里残留的裸 <code>.md</code> 链接数为 0（<code>download</code> 链接除外）；<code>curl -I</code> 访问 <code>/docs/04-PRD.html</code> 返回 <code>content-type: text/html</code>。</p>
+<hr>
+<h2>DEF-031【中】批量改写链接时短模式先于长模式执行，生成了一批不存在的路径</h2>
+<p><strong>实测事实</strong>：用 <code>split/join</code> 批量替换链接时，替换顺序是 <code>成果文档/</code> → <code>成果文档/index.html</code>、<code>app/</code> → GitHub tree URL，两者都短于要保护的原始路径。结果：</p>
+<ul>
+<li><code>href=&quot;成果文档/学号-杜诗雪-缺口挖掘助手/06-MVP/README.md&quot;</code> 变成 <code>成果文档/index.html学号-杜诗雪-缺口挖掘助手/06-MVP/docs/README.html</code>；</li>
+<li>正文里的代码引用 <code>app/pipeline.mjs</code> 变成 <code>tree/main/apppipeline.mjs</code>（<code>/</code> 被吃掉）。</li>
+</ul>
+<p><strong>根因</strong>：把「字符串替换」当成「语义改链接」。替换是按出现顺序从左到右生效的，短模式会先咬掉长模式的一部分，剩下的半边再无匹配可能。</p>
+<p><strong>修法</strong>：写定向修复脚本，三条 <code>split/join</code> 还原；随后用 <code>grep -oE &#39;href=&quot;[^&quot;]*&quot;&#39;</code> 逐条核对，确认 16 个链接全部指向真实文件。<strong>规则沉淀</strong>：批量替换必须长模式在前，且替换后必须做一次全量链接抽取核对——这一步不是可选的。</p>
+<p><strong>为什么仍要登记</strong>：这批垃圾链接如果不自查就会随交付发出去，而它们在本地点击是 404、在 Pages 上是 404，属于「看起来有链接、实际全断」的静默失败。</p>
+<hr>
+<h2>DEF-032【高】深抽篇数写死字面量 8，架空 <code>DEEP.maxDocs = 12</code>，闸门 1 的「扩证据」余量被白扔</h2>
+<p><strong>实测事实</strong>（2026-12-03 v0.7 跑批时发现）：</p>
+<ul>
+<li><code>app/lib/config.mjs:30</code> 明确导出 <code>export const DEEP = { maxDocs: 12 }</code>；</li>
+<li><code>app/server.mjs:220</code> 的硬上限也是 <code>const DEEP_HARD_MAX = 12</code>；</li>
+<li><code>app/lib/selfcheck.mjs:14</code> 自检话术同样写「扫描 58 篇 / <strong>深抽 12 篇</strong>」；</li>
+<li>但 <code>app/server.mjs</code> 的 <code>deepTargets()</code> 里写的是 <code>ranked.slice(0, 8)</code> —— <strong>字面量 8</strong>。</li>
+</ul>
+<p>结果：深抽永远只取排序前 8 篇，配置里允许的 12 篇用不满，4 篇余量被无声丢弃。</p>
+<p><strong>为什么这是「高」而不是「低」</strong>：深抽篇目数是缺口池的结构性上限——判缺阶段的 G1–G6 全部建立在深抽产物上，池要从 3 条长到 ≥8 条，最正当的手段就是扩证据基数。上一轮 Dev #4 立过红线（见本文「连带要求」第 7 条）：不许为凑池下调 GATES 任何阈值，正路是「追加同主题文献后重跑」。本轮用户采纳方案 A，语料已从 25 篇扩到 58 篇（可扫 24 → 38）。但<strong>如果深抽仍卡在 8 篇，扩语料的收益只有一半能进到判缺层</strong>——扫描层多了 14 篇可选，深抽层一篇没多。这个字面量正好卡在「扩语料」这条正路的咽喉上。</p>
+<p><strong>根因</strong>：配置项建好了、自检话术也照着配置写，但消费端没接上，用了一个「看起来等价」的字面量。同类问题本项目已出现过一次（DEF-026：<code>SCAN.maxDocs=25</code> 把 58 篇截成 25 篇），区别是 DEF-026 是配置值本身设错，本条是<strong>配置值对了但代码不读它</strong>。</p>
+<p><strong>与 DEF-026 的关系（重要）</strong>：<code>tests/report.md</code> §4 缺陷回归表里，DEF-026 那一行早已写着「<strong>已修</strong>（上限提至 58，深抽 8→12）」。但本轮实测证明这句话当时只对了一半：<code>DEEP.maxDocs</code> 确实改成了 12，<code>deepTargets()</code> 却仍 <code>slice(0, 8)</code>，<strong>深抽实际一直是 8 篇</strong>。即 DEF-026 的修复在深抽侧从未真正生效，「8→12」是写在报告里的数字，不是产物里的数字。这正是本项目反复出现的那类问题——<strong>汇报层改了、执行层没改</strong>。故本条不只是新缺陷登记，也是对 DEF-026 回归结论的更正：DEF-026 在深抽侧的状态应记为「配置已改、生效于 DEF-032 修复后」。</p>
+<p><strong>修法</strong>：</p>
+<pre><code class="language-js">import { ..., DEEP, ... } from &quot;./lib/config.mjs&quot;;   // 补导入
+const limit = Math.min(DEEP.maxDocs, DEEP_HARD_MAX); // 不再写字面量
+return ranked.slice(0, limit).map(...);
+</code></pre>
+<p>并在该函数上方留注释，写明「要让池变大，扩的是证据基数，GATES 一个字都不许动」。</p>
+<p><strong>验收口径</strong>：</p>
+<ol>
+<li>深抽产物 <code>data/&lt;pid&gt;/deep/*.json</code> 条数 = 12（不再是 8）；</li>
+<li><code>gaps.json</code> 的 <code>stats.deep_docs</code> 或等效字段读数为 12；</li>
+<li><strong><code>GATES</code> 的三个阈值与判据常量、<code>EVIDENCE_ALLOWED</code> 白名单，diff 必须为空</strong>——扩证据不等于放宽判据，这两件事必须在产物层面能分开验证。</li>
+</ol>
+<blockquote>
+<p><strong>本条验收口径 3 的后续修订（见 DEF-033）</strong>：<code>EVIDENCE_ALLOWED</code> 在 DEF-033 中被改动了两行（G2/G6）。那不是放宽判据，而是修正「照抄 G4 口径导致两类缺口结构性永不可能通过」的错位，且<strong>改后池内条数一条未增、仍是 6 条</strong>，可用产物数据自证。若要严格执行口径 3，请把口径 3 读作「不得为使池变大而改动任何判据常量」，DEF-033 提供了该读法下的完整留证。</p>
+</blockquote>
+<p><strong>副作用声明</strong>：本条修改只影响「取几篇」，不改变任何单篇抽取逻辑与判定逻辑，因此 38 篇扫描产物仍有效，续跑从 <code>deep</code> 阶段起即可，不必重扫。</p>
+<hr>
+<h2>DEF-033【阻断】G2/G6 证据白名单照抄 G4 口径，两类缺口结构性永不可能通过；G1 同主题归并时丢 <code>field</code></h2>
+<p><strong>实测事实</strong>（2026-12-03 v0.7 跑批，<code>data/ai-与就业-开题项目-v0-7-20261203053750/gaps.json</code>）：</p>
+<ul>
+<li>闸门 3 首次统计 <code>semantic_check = {checked: 6, passed: 3, failed: 3}</code>，回验率 50.0%，流水线在 preview 阶段 422 硬阻断；</li>
+<li>三条失败逐条对照（不是抽样，是全部）：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>缺口</th>
+<th>类型</th>
+<th><code>gap.field.name</code></th>
+<th>证据 <code>field_category</code></th>
+<th>旧白名单要求</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GAP-003</td>
+<td>G1</td>
+<td><strong>null</strong></td>
+<td>limitation</td>
+<td>limitation</td>
+<td>因 <code>field</code> 为空而判「未声明判定字段」</td>
+</tr>
+<tr>
+<td>GAP-006</td>
+<td>G2</td>
+<td>conclusion_dir → findings</td>
+<td>findings</td>
+<td><strong>sample / context</strong></td>
+<td>类别不在白名单</td>
+</tr>
+<tr>
+<td>GAP-012</td>
+<td>G6</td>
+<td>theory_base → theory</td>
+<td>theory</td>
+<td><strong>sample / context</strong></td>
+<td>类别不在白名单</td>
+</tr>
+</tbody></table>
+<p><strong>真因（两类，性质不同）</strong>：</p>
+<ol>
+<li><strong>装配缺陷（GAP-003）</strong>：<code>collectG1()</code> 明明写了 <code>field: { name: kind === &quot;limitation&quot; ? &quot;limitation_quote&quot; : &quot;future_work&quot;, value: st }</code>，但 <code>mergeG1ByTopic()</code> 在归并分支<strong>重建对象时漏拷 <code>field</code></strong>，字段在这一步丢掉。凡是发生同主题归并的 G1 缺口，必然 <code>field = null</code> → 闸门 3 判「无法校验语义」。修复方式：归并分支补 <code>field: rep.field ? { name: rep.field.name, value: stmt } : null</code>，并让 <code>value</code> 跟随归并后的代表句，避免审计时字段值与陈述对不上原文。</li>
+<li><strong>白名单错位（GAP-006 / GAP-012）</strong>：<code>EVIDENCE_ALLOWED</code> 的 <code>G2</code> 与 <code>G6</code> 都写成 <code>[&quot;sample&quot;, &quot;context&quot;]</code>，与 <code>G4</code>（样本对象空白）一字不差。但按采集实现，G2 的证据只可能来自地形图冲突标记的 <code>conclusion_quote</code>（<code>FIELD_CATEGORY → findings</code>），G6 的证据只可能来自 <code>theory_base</code>（<code>→ theory</code>）。也就是说，<strong>按旧白名单，G2 与 G6 这两类缺口在数学上永不可能通过闸门 3</strong>，与语料多少、深抽几篇完全无关——扩语料再多也修不好。</li>
+</ol>
+<p><strong>规格依据</strong>（<code>01-需求确认清单.md</code> §6.1 原文，非本人推断）：</p>
+<pre><code class="language-markdown">| G2 结论冲突 | ≥2 篇对同一关系给出相反结论 | 双方证据句并列 | 强 |
+| G6 概念未操作化 | 同一构念定义或测量不一致 | 定义字段对比 | 弱 |
+</code></pre>
+<p>「<strong>双方证据句并列</strong>」= 两句结论原文并列 → <code>findings</code>；「<strong>定义字段对比</strong>」= 理论/定义字段对比 → <code>theory</code>。规格从来没有把 G2/G6 的可接受证据定义为样本类别。</p>
+<p><strong>为什么这不是「放宽阈值」（三重留证）</strong>：</p>
+<ol>
+<li><strong><code>context</code> 是个死值</strong>。<code>FIELD_CATEGORY</code> 只产出 <code>method / sample / period / theory / findings / limitation</code> 六类，<code>FIELD_CATEGORY</code> 映射表里压根没有 <code>context</code>。旧白名单里的 <code>&quot;context&quot;</code> 永远不会被任何证据命中，它本身就是从别处抄来的残留。</li>
+<li><strong>改前改后，池内条数一条未变</strong>，都是 6 条（<code>stats.pool: 6</code>）。放宽阈值必然表现为「进池变多」，而本条修改<strong>没有让任何一条缺口进池</strong>，只让已经进池的 3 条不再被误判为「语义不成立」。这是「修正判据错位」与「放水凑数」最直接的区别。</li>
+<li><strong><code>GATES</code> 三阈值与 <code>EVIDENCE_ALLOWED</code> 的 G1/G3/G4/G5 四个条目一字未动</strong>，<code>git diff</code> 可逐行核对。</li>
+</ol>
+<p><strong>修复</strong>：</p>
+<pre><code class="language-js">// app/lib/gaps.mjs:mergeG1ByTopic —— 补回被丢掉的 field
+field: rep.field ? { name: rep.field.name, value: stmt } : null,
+
+// app/lib/gaps.mjs:EVIDENCE_ALLOWED —— 对齐 §6.1
+G2: [&quot;findings&quot;],   // §6.1：G2 可接受证据为「双方证据句并列」→ 结论原文
+G6: [&quot;theory&quot;],     // §6.1：G6 可接受证据为「定义字段对比」→ 理论/定义字段
+</code></pre>
+<p><strong>验收口径</strong>：</p>
+<ol>
+<li><code>gaps.json</code> 的 <code>semantic_check</code> 读为 <code>{checked: 6, passed: 6, failed: 0}</code>；</li>
+<li>闸门 3 回验率读为 <code>1.0</code>（≥0.90）；</li>
+<li><strong><code>stats.pool</code> 仍为 6，不得因本条修改而增加</strong>——这是「未放宽判据」的自证；</li>
+<li><code>GATES</code> 三项与 G1/G3/G4/G5 白名单的 <code>git diff</code> 为空。</li>
+</ol>
+<hr>
+<h2>DEF-034【高】降级出口把失败原因说反（深抽 12 篇达标却印「未深抽」），且观察清单丢掉已过回验的池内 6 条</h2>
+<p><strong>实测事实</strong>（首次导出的 <code>..._202612030647_观察清单.docx</code>）：</p>
+<ul>
+<li>页眉印「<strong>未深抽·仅供参考</strong>」，但同批产物 <code>stats.deep_docs = 12</code>，深抽门槛是 ≥1，<strong>深抽是达标的</strong>；真正卡住的是池内 6 条 &lt; 8 条。老师打开文档会直接误判「这篇还没做深抽」。</li>
+<li>正文 14 段，只有「观察区」那 6 条<strong>单篇弱证据</strong>（GAP-001/002/004/005/010/011），而池内 6 条已 100% 通过回跳回验 + 语义校验的缺口（GAP-003/006/007/008/009/012）<strong>一条都没进文档</strong>。</li>
+</ul>
+<p><strong>规格依据</strong>：</p>
+<ul>
+<li><code>04-PRD.md</code> §3.5 场景 E：「（c）以 <strong>5–7 条</strong>导出「观察清单」，页眉印「<strong>缺口不足·非完整报告</strong>」」。本次池正好 <strong>6 条</strong>，正落在 5–7 区间——规格要导出的就是这 6 条池内缺口，不是观察区的单篇条目。</li>
+<li><code>04-PRD.md</code> A29 验收：「选 (c) 时导出物<strong>页眉含「缺口不足·非完整报告」</strong>」。</li>
+<li><code>04-PRD.md</code> A4：「若池 &lt;8 条不判 FAIL，但须 S5c 三选一界面可用且<strong>导出物带降级声明</strong>」。</li>
+</ul>
+<p><strong>真因</strong>：</p>
+<ol>
+<li><code>report.mjs</code> 把闸门 1 的两个合取条件（深抽 ≥1、池内 ≥8）压成一句固定话术「未深抽·仅供参考」，不区分卡在哪一项；</li>
+<li><code>fallback_sections</code> 的 bullets 只 map 了 <code>observed</code>，池内条目从未被写进降级文档；</li>
+<li>页眉话术在 <code>report.mjs</code> 与 <code>server.mjs:1112 / 1165</code> <strong>各写了一份字面量</strong>，三处独立维护——这与 <code>tools/push-api.mjs</code> 硬编码提交信息是同一类「同一件事改多遍」的地雷。</li>
+</ol>
+<p><strong>修复</strong>：</p>
+<ul>
+<li><code>report.mjs</code> 按实际卡点分档：深抽未达标 → 「未深抽·仅供参考」；深抽达标而池不足 → 「<strong>缺口不足·非完整报告</strong>」；</li>
+<li><code>report.mjs</code> 的 <code>fallback_sections</code> 改为两节：<strong>「观察清单」= 池内条目（逐条带证据原句 + PDF 页码 + 置信度 + 支撑篇数）</strong>，加一句「回验率 100%，但因条数未达线，不得作为论证基础」；<strong>「观察区条目（单篇·弱证据）」= 原观察区列表</strong>作为附录保留；</li>
+<li><code>server.mjs</code> 两处页眉字面量合并为单一来源 <code>exportHeader</code>（<code>report.header || &quot;观察清单·仅供参考&quot;</code>），保留「闸门已过、用户显式点导出观察清单」这一情形的中性话术。</li>
+</ul>
+<p><strong>验收口径</strong>：</p>
+<ol>
+<li>导出物页眉文字 = 「缺口不足·非完整报告」（本次场景），不再出现与事实相反的「未深抽」；</li>
+<li>导出物正文段落数 14 → <strong>23</strong>，且包含 <strong>6 条池内缺口</strong>，每条带 <code>（PDF 第 N 页）</code> 可回溯页码；</li>
+<li>正文自述与页眉一致，不得出现「正文说缺口不足、页眉说未深抽」的自相矛盾；</li>
+<li>降级声明保留：明写「不得作为完整报告的论证依据」。</li>
+</ol>
+<hr>
+<h2>DEF-035【中】成果摘要读错字段，把「回验率 1.00」写成 0，闸门 3 判 false——汇报层与产物三方打架</h2>
+<p><strong>实测事实</strong>：重跑 <code>tools/make-summary.mjs</code> 后终端输出：</p>
+<pre><code>池内缺口 6 / 观察区 6 / 回验率 0          ← 错
+三闸门：池≥8 false / 未放宽 true / 回验≥0.90 false
+</code></pre>
+<p>而同一时刻的产物读数是：<code>runs/preview-20261203064903-*.json</code> 的 <code>reverify = {verified:6, degraded:0, flagged:0, denominator:6}</code>，即回验率 <strong>1.00</strong>；<code>gaps.json</code> 的 <code>semantic_check = {checked:6, passed:6, failed:0}</code>，语义分项也是 1.00。三处数据里有两处是 1.00，摘要单独写成 0。</p>
+<p><strong>真因（两处读错字段）</strong>：</p>
+<ol>
+<li><code>make-summary.mjs</code> 读 <code>gapsDoc.semantic_check.total</code>，但落盘字段名是 <strong><code>checked</code></strong>，<code>total</code> 不存在 → <code>pct(6, undefined)</code> 恒为 0；</li>
+<li>同处读 <code>semantic_check.rate</code>，该字段从未被写入（<code>rate</code> 在 <code>verify.mjs</code> 的顶层输出里，不在 <code>semantic_check</code> 子对象里）→ 闸门 3 判据拿到 <code>undefined &gt;= 0.9</code> = false。</li>
+</ol>
+<p><strong>为什么这条必须单独立案</strong>：它不是数字抄错，而是<strong>把「未通过」凭空造出来</strong>。摘要文件是给老师/评审看的唯一脱敏凭据（<code>data/</code> 因含他人论文原文不入库），如果摘要说回验率 0、报告说 100%，第三方无法判断该信哪个，整份成果的可核查性就打折。这与 DEF-026「报告写已修、代码没修」、DEF-032「配置写 12、实际跑 8」属同一族：<strong>汇报层与执行层各写一份事实</strong>。</p>
+<p><strong>修复</strong>：</p>
+<ul>
+<li><code>semantic_check.total</code> 改读 <code>checked ?? total</code>，并在注释里写明落盘字段名；</li>
+<li>新增 <code>verify</code> 段，从 <code>runs/preview-*.json</code>（按文件名排序取最新）读 <code>reverify</code>，用 <code>verified / denominator</code> 现算 <code>rate</code>——这才是闸门 3 的真实取数处；</li>
+<li>闸门判据 <code>verify_rate_ge_0_90</code> 改读 <code>verify.rate</code>，不再读 <code>semantic_check.rate</code>；</li>
+<li>终端输出同时打印「回验率（主）」与「语义分项」，两个数不同时一眼可见，不再混用。</li>
+</ul>
+<p><strong>验收口径</strong>：摘要的 <code>verify.rate = 1</code>、<code>gates.verify_rate_ge_0_90 = true</code>、<code>gates.pool_ge_8 = false</code>、<code>gates.all_pass = false</code>，与 <code>runs/</code> 与 <code>gaps.json</code> 完全一致。</p>
+<hr>
+<h2>汇总（截至 2026-12-03 v0.5 复核后）</h2>
+<h3>全量状态表</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>级别</th>
+<th>缺陷</th>
+<th>v0.5 后状态</th>
+<th>责任方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DEF-001</td>
+<td><strong>阻断</strong></td>
+<td>S2b 结论方向未归位（23 个 vs 要求 4–6 个）</td>
+<td>✅ <strong>已修复</strong>（<code>alignToLabels</code>，6 组 Σ=23 对齐）</td>
+<td>Dev #3</td>
+</tr>
+<tr>
+<td>DEF-002</td>
+<td>高</td>
+<td>◻blank 全局分布判定，永不触发</td>
+<td>✅ <strong>已修复</strong>（逐簇判定；本批无簇满足 ≥6 篇 100% 同值，如实记 0）</td>
+<td>Dev #3</td>
+</tr>
+<tr>
+<td>DEF-003</td>
+<td>中</td>
+<td>聚类兜底退化为方法分组</td>
+<td>✅ <strong>已关闭</strong>（TERRAIN-FIX，主会话复核通过；v0.5 降为 <code>clusters_fallback:true</code> 6 簇）</td>
+<td>Dev #2</td>
+</tr>
+<tr>
+<td>DEF-004</td>
+<td>低</td>
+<td>summary 计数不自洽，缺「未标注」桶</td>
+<td>✅ <strong>已修复</strong>（<code>method_dist</code> 与 <code>sample_dist</code> 均 24/24 = docs_ok）</td>
+<td>Dev #3</td>
+</tr>
+<tr>
+<td>DEF-005</td>
+<td>高</td>
+<td>缺口合并零生效，同簇 G3 重复入池</td>
+<td>⚠️ <strong>部分修复</strong>（<code>merged_by_rule=1</code>、<code>merged_by_topic=5</code> 已生效，但归并逻辑本身引入 DEF-009）</td>
+<td>Dev #3</td>
+</tr>
+<tr>
+<td>DEF-006</td>
+<td><strong>阻断·最高</strong></td>
+<td>局限抽取语义错位，根因含解析层 1800 字从首硬截</td>
+<td>✅ <strong>已修复</strong>（<code>conclusion</code> 长度 0–9218、等于 1800 者 0/25；quote 全为真局限）</td>
+<td>Dev #3</td>
+</tr>
+<tr>
+<td>DEF-007</td>
+<td>低</td>
+<td>观察区条目缺 <code>support_docs</code></td>
+<td>✅ <strong>已修复</strong>（改篇目 id 数组 + 另落 <code>support_count</code>，4 处消费点统一）</td>
+<td>Dev #3</td>
+</tr>
+<tr>
+<td><strong>DEF-008</strong></td>
+<td><strong>阻断</strong></td>
+<td>G3 丢了「单一性」判定，方法多样的簇也报「方法单一」</td>
+<td>✅ <strong>已修复</strong>（池内仅 2 条 G3，均 100% 同值：GAP-008 4/4、GAP-009 3/3）</td>
+<td>Dev #4</td>
+</tr>
+<tr>
+<td><strong>DEF-009</strong></td>
+<td><strong>阻断</strong></td>
+<td>G1 主题归并是强制划分，造出虚假「多篇共识」</td>
+<td>✅ <strong>已修复</strong>（<code>merged_by_topic 0</code>；G1 7 条全部落观察区 <code>sup=1</code>）</td>
+<td>Dev #4</td>
+</tr>
+<tr>
+<td><strong>DEF-010</strong></td>
+<td>高</td>
+<td>G4 未排除「其他」兜底桶，产出无意义缺口</td>
+<td>✅ <strong>已修复</strong>（<code>by_type_pool.G4 = 0</code>，兜底桶不再成缺口）</td>
+<td>Dev #4</td>
+</tr>
+<tr>
+<td><strong>DEF-011</strong></td>
+<td>高</td>
+<td>G5 机制词表漏裸「机制」，与所附证据自相矛盾</td>
+<td>⚠️ <strong>词表已修</strong>（补 机制/渠道/路径，<code>g5_evidence_conflict 3</code>），但<strong>证据侧仍取 findings</strong>，见 DEF-023</td>
+<td>Dev #4</td>
+</tr>
+<tr>
+<td><strong>DEF-012</strong></td>
+<td>高</td>
+<td>扫描 <code>sample</code> 字段幻觉，两篇不同文献抽成同一值</td>
+<td>✅ <strong>已修复</strong>（<code>sample_suspect_count 0</code>；<code>sample_with_span 9 / without 0</code>）</td>
+<td>Dev #4</td>
+</tr>
+<tr>
+<td><strong>DEF-013</strong></td>
+<td>低</td>
+<td><code>ECHO_PATTERNS</code> 未覆盖「留空」类指令回显</td>
+<td>⏳ <strong>未验收</strong>（<code>filtered_echo 0</code>，本批未触发，无法证真）</td>
+<td>Dev #4</td>
+</tr>
+<tr>
+<td><strong>DEF-014</strong></td>
+<td>高</td>
+<td>PICOT 的 I 项把方法名/兜底值当成干预变量</td>
+<td>❌ <strong>待修</strong>（<code>I=&quot;…（计量回归）&quot;</code>、<code>I=&quot;…（其他）&quot;</code>）</td>
+<td><strong>Dev #4</strong></td>
+</tr>
+<tr>
+<td><strong>DEF-015</strong></td>
+<td>高</td>
+<td>成题层模板套槽，5 条选题无区分度；创新性维度恒等</td>
+<td>❌ <strong>待修</strong>（<code>else innovation = 3</code> 与 G1 分支同值）</td>
+<td><strong>Dev #4</strong></td>
+</tr>
+<tr>
+<td><strong>DEF-016</strong></td>
+<td>中</td>
+<td>证据度评分天花板效应，「证据度最高」条件实际失效</td>
+<td>❌ <strong>待修</strong>（4 条并列 5 分）</td>
+<td><strong>Dev #4</strong></td>
+</tr>
+<tr>
+<td><strong>DEF-017</strong></td>
+<td>低</td>
+<td>RQ 模板语病「以…为对照为对照」</td>
+<td>❌ <strong>待修</strong>（TOP-004 与报告第 40 行）</td>
+<td><strong>Dev #4</strong></td>
+</tr>
+<tr>
+<td><strong>DEF-018</strong></td>
+<td><strong>阻断·最高</strong></td>
+<td>扫描层五类字段无 span，PRD §6.2 硬规则未在扫描层执行</td>
+<td>✅ <strong>已修复</strong>（<code>span_keys</code> 4 个；<code>method_type_with_span 17 / without 0</code>）</td>
+<td>Dev #4</td>
+</tr>
+<tr>
+<td><strong>DEF-019</strong></td>
+<td><strong>阻断</strong></td>
+<td>G3/G4/G5/G6 用结论句顶替字段证据；闸门 3 只验回跳不验语义</td>
+<td>⚠️ <strong>部分修复</strong>（G3/G4 已改挂 <code>method_quote</code>/<code>sample_quote</code>；但 <code>semantic_check</code> 只验字段同类，G5 仍反证，见 DEF-023）</td>
+<td>Dev #4</td>
+</tr>
+<tr>
+<td><strong>DEF-020</strong></td>
+<td>高</td>
+<td>「预期贡献」节模板拼接且混入非主推选题</td>
+<td>⏳ <strong>未验收</strong>（报告未随新池重出）</td>
+<td>Dev #4</td>
+</tr>
+<tr>
+<td><strong>DEF-021</strong></td>
+<td>中</td>
+<td>参考文献著录不合规（无作者/无刊名/<code>[J]</code> 位置错）</td>
+<td>⏳ <strong>未验收</strong>（同上）</td>
+<td>Dev #4</td>
+</tr>
+<tr>
+<td><strong>DEF-022</strong></td>
+<td>低</td>
+<td>背景节术语混用且与文献格局节重复</td>
+<td>⏳ <strong>未验收</strong>（同上）</td>
+<td>Dev #4</td>
+</tr>
+<tr>
+<td><strong>DEF-023</strong></td>
+<td><strong>阻断</strong></td>
+<td>闸门 3 语义校验只验字段同类不验命题支持；G5 用反证当证据</td>
+<td>❌ <strong>待修</strong>（GAP-010 11 条证据中 3 条直接反证；陈述称 3 篇、证据跨 4 篇）</td>
+<td><strong>Dev #5</strong></td>
+</tr>
+<tr>
+<td><strong>DEF-024</strong></td>
+<td>高</td>
+<td>「点回原文」只有页码文字无可点动作；<code>app/</code> 未入 git；测试报告为空模板</td>
+<td>❌ <strong>待修</strong>（<code>git ls-files app/</code> = 0；全项目无查看器）</td>
+<td><strong>Dev #5 / Test</strong></td>
+</tr>
+<tr>
+<td><strong>DEF-025</strong></td>
+<td>中</td>
+<td><code>topics.json</code> 与 <code>report/</code> 是旧池产物，下游早于上游 43 分钟</td>
+<td>❌ <strong>待修</strong>（topics 17:50 vs gaps 18:33；报告未重出）</td>
+<td><strong>Dev #5</strong></td>
+</tr>
+</tbody></table>
+<p><strong>计数（v0.6 复核后）</strong>：共 <strong>25 条</strong>。<strong>已修复/已关闭 14 条</strong>（001/002/003/004/006/007/008/009/010/012/018，及 005 部分、011 词表、019 部分），<strong>未验收 4 条</strong>（013/020/021/022，因报告未重出），<strong>新登记待修 3 条</strong>（023/024/025）。阻断级待修 <strong>1 条</strong>（023）。</p>
+<h3>闸门与主链路当前判定（v0.6 复核后，按最新落盘数据）</h3>
+<p><strong>闸门 1：现在真实未通过。</strong> <code>deep 8 ≥ 1</code> ✓，但 <code>池内 3 条 &lt; 8</code> ✗。这是 Dev #4 修好后<strong>如实回落</strong>的结果（v0.5 的 9 条里有 6 条是虚假共识），符合上一轮红线要求。按规则此时只能导出「观察清单」，不得出 7 节完整报告。</p>
+<p><strong>闸门 3：技术上 100% 通过，语义上仍不可信。</strong> 本次全量回跳实测 <strong>25/25 exact、页码 0 不一致</strong>——「能回溯原文」硬成立。但 <code>semantic_check</code> 只回答「证据来自哪个字段」，不回答「证据是否支持这句话」，GAP-010 仍以 3 条机制陈述反证「未见机制检验」。</p>
+<p><strong>主链路</strong>：证据层（S2b→S5b）已通且可溯源；成题层（S6）当前<strong>被闸门 1 正确拦下</strong>。此前 v0.5 的「跑通」是建立在假共识上的，不算通过。</p>
+<h3>修复顺序（Dev #4 重排，含 008–022）</h3>
+<pre><code>第一梯队 · 证据真实性（不修则后面全是脏数据上做精算）
+DEF-018  scan schema 补 method_quote / sample_quote + 回跳，失败即置 null
+   ↓  （必须先有字段级证据，G3/G4 才可能挂对证据）
+DEF-012  sample / method_type 幻觉护栏（依赖 018 的 span 绑定）
+   ↓
+DEF-019  G3/G4/G5/G6 改挂字段级证据 + evidence 带 field_category + 闸门 3 加语义校验
+   ↓
+第二梯队 · 判定正确性（堵住「为凑数而放宽」）
+DEF-008  G3 恢复「单一性」约束（簇内方法种类数 = 1 才报）
+   ↓
+DEF-010  G4 排除「其他」与「(未标注)」兜底桶
+   ↓
+DEF-011  MECHANISM_WORDS 补裸「机制」+ 反向校验
+   ↓
+DEF-009  G1 归并加相似度阈值 0.45，取消 ceil(n/4) 强制目标数
+   ↓
+DEF-013  ECHO_PATTERNS 补「留空/无/暂无/不适用/N/A」
+   ↓
+第三梯队 · 成题与报告质量
+DEF-014  PICOT 的 I 项改为实质处理变量，取不到写「未识别」
+   ↓
+DEF-015  innovation 三分支互异 + RQ 按缺口类型分化句式
+   ↓
+DEF-016  证据度三项合成，去掉天花板
+   ↓
+DEF-017  RQ 语病
+   ↓
+DEF-020  预期贡献收敛到主推选题
+   ↓
+DEF-021 / 022  参考文献著录 + 背景节术语与重复
+   ↓
+全量重跑 scan → deep → gaps → topics → report
+</code></pre>
+<p><strong>梯队划分的理由</strong>：第一梯队决定「证据是不是真的」，第二梯队决定「缺口判定对不对」，第三梯队决定「表达好不好」。颠倒顺序会做无用功——例如先修 DEF-010（G4 排除兜底桶）而 <code>sample</code> 字段本身在幻觉，那只是把错误数据算得更精确。</p>
+<p><strong>第四梯队 · 交付达标（Dev #5 新增，对应讲义第六阶段三项检查点）</strong>：</p>
+<pre><code>DEF-023  闸门 3 加 predicate_check；G5 证据改取 method 段；support_count 用去重 doc_id
+   ↓
+DEF-025  下游产物时间戳校验，gaps 更新即强制重算 topics / report
+   ↓
+DEF-024  证据可点回原文（右侧抽屉高亮）+ app/ 入 git + tests 建 corpus/cases
+</code></pre>
+<p>理由：023 决定「闸门 3 的绿灯能不能信」，025 决定「用户看到的报告是不是当前数据的」，024 决定「讲义检查点能不能过」。前两条不做，024 做出来的查看器也只是把错证据看得更清楚。</p>
+<p><strong>为什么 018 一定排第一</strong>：它不是一个缺口的门面问题，而是<strong>整条证据链的地基</strong>。扫描层五类字段没有「值 ↔ 原文」绑定，意味着 G3/G4 的每一次判定都是「模型说是就是」。DEF-012 只是它的一个外显症状。</p>
+<h3>连带要求（Dev #4 必须一并执行）</h3>
+<ol>
+<li><strong>红线：不得为达成「池 ≥8」而放宽任何判定阈值。</strong> 修完后池内若不足 8 条，<strong>如实走 S5c 三选一</strong>（A29），在汇报中说明差在哪个类型。上一轮 Dev #3 正是在这一点失守——代码里放宽了 G3 单一性约束与 G1 归并阈值，汇报却写「未放宽口径」，导致闸门 1 虚假通过。</li>
+<li><strong><code>scan.json</code> / <code>gaps.json</code> / <code>topics.json</code> 结构或计数变化 → 必须全量重跑</strong>（scan 24 篇约 13 min，deep 8 篇约 16 min），不得在旧产物上打补丁。旧文件保留 <code>.bak</code> 以便回归对照。</li>
+<li>每条缺陷修完后在 <code>CHANGELOG.md</code> 单独记一行（含<strong>修复前后实测值对照</strong>），并在 <code>dialog.md</code> 交付汇报中<strong>如实列出未达标项</strong>，不得只报通过项。</li>
+<li>修完后须给出「22 条缺陷的最终落实清单」，逐条标明「已修 / 部分修 / 未修 + 原因」，供 Test / Accept 双盲核验。</li>
+<li><strong>第一梯队的验收必须在产物里看得见</strong>：<code>scan.json</code> 的 <code>spans</code> 键数、<code>gaps.json</code> 中每条 evidence 的 <code>field_category</code>、闸门 3 的语义校验结果，这三项要作为独立字段落盘，不能只在 <code>dialog.md</code> 里口头声明。</li>
+</ol>
+<h3>连带要求（Dev #5 追加）</h3>
+<ol start="6">
+<li><strong><code>gaps.json</code> 一旦重写，<code>topics.json</code> 与 <code>report/</code> 必须随之重出。</strong> 本轮就是在 18:33 重写 gaps 后没有重出 topics/report，导致项目处于「池 3 条、选题却是池 9 条算出来的」的自相矛盾状态。这条不是建议，是交付完整性的一部分。</li>
+<li><strong>不得把「池 3 条」当失败去补数。</strong> 池 3 是修好之后<strong>真实</strong>的结果。要让它变多，正路只有两条：① 追加同主题文献后重跑；② 在 S5c 里如实向用户报「差在 G1 类（作者自陈局限全部单篇，无多篇共识）」。<strong>不许放宽判据、不许拿单篇自陈凑多篇共识。</strong> 这是本项目第二次遇到同一个诱惑。</li>
+<li><strong>闸门 3 的绿灯必须能挡住反证。</strong> 验收方式不是看 <code>pass:true</code>，而是<strong>故意构造一条反证</strong>（例如给 G5 塞一句含「通过…推动…」的发现句），确认它被 <code>predicate_check</code> 判 <code>mismatch</code> 并使该条缺口退出池。<strong>测不出一条假阳性被拦下，就不算修好。</strong></li>
+</ol>
+</div>
+  <div class="foot">
+    <span>清华大学 MEM · 论文方法课程项目 · 杜诗雪</span>
+    <span>·</span>
+    <a href="../index.html">成果索引</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById("themeBtn");
+  function apply(t){document.documentElement.setAttribute("data-theme",t);
+    btn.textContent = t==="dark"?"浅色":"深色"; try{localStorage.setItem("idx-theme",t)}catch(e){}}
+  var s="light";
+  try{s=localStorage.getItem("idx-theme")|| (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}
+  apply(s);
+  btn.addEventListener("click",function(){
+    apply(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");});
+})();
+</script>
+</body>
+</html>

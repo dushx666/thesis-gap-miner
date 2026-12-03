@@ -569,16 +569,21 @@ function mergeG1ByTopic(list) {
     }
     merged += members.length - 1;
     const topicName = clip(rep.statement, 14);
+    const stmt = clip(rep.statement, 60);
     topics.push(topicName);
     out.push({
       type: "G1",
       kind: rep.kind,
-      statement: clip(rep.statement, 60),
+      statement: stmt,
       docs: [...new Set(members.flatMap((m) => m.docs))],
       evidence: members.flatMap((m) => m.evidence),
       cluster_id: null,
       basis: `${MODEL_NOTE}；同主题局限归并 ${members.length} 条（主题：${topicName}，簇内最小相似度 ${minSim.toFixed(2)}）`,
       topic: topicName,
+      // DEF-033：归并分支重建对象时漏拷 field，导致合并后的 G1 缺口 field=null，
+      // 闸门 3 判「未声明判定字段，无法校验语义」——collectG1 明明赋过值，是在这里丢的。
+      // value 跟着 statement 走，避免归并后代表句与字段值不一致（审计时对不上原文）。
+      field: rep.field ? { name: rep.field.name, value: stmt } : null,
       rule_members: members,
     });
   }
@@ -799,13 +804,25 @@ const QTY_HINT = /\d/;
 // 缺口类型本身决定「什么证据才可能支撑这类断言」，与 gap.field 的自述无关：
 //   G5 是「方法里没有机制检验」这种否定性断言，而 findings 原文只能证明「有什么发现」，
 //   永远无法证明「方法里没有什么检验」——用 findings 判 G5 是范畴错误（GAP-010 即此症）。
+//
+// DEF-033：G2 / G6 原为 ["sample", "context"]，是从 G4「样本空白」口径整行抄下来的，
+// 与既定规格不符，且属结构性死锁——G2 证据由 collectG2 从地形图冲突标记取
+// conclusion_quote（FIELD_CATEGORY → findings）、G6 证据取 theory_base（→ theory），
+// 按旧白名单这两类缺口**永远不可能通过**，闸门 3 无论如何扩语料都上不去。
+// 依据 01-需求确认清单.md §6.1：
+//   | G2 结论冲突 | ≥2 篇对同一关系给出相反结论 | 双方证据句并列 | 强 |
+//   | G6 概念未操作化 | 同一构念定义或测量不一致 | 定义字段对比 | 弱 |
+// 「双方证据句并列」= 两句结论原文 → findings；「定义字段对比」= 理论/定义字段 → theory。
+// 另注：FIELD_CATEGORY 只产出 method/sample/period/theory/findings/limitation 六类，
+// 压根没有 "context" 这个值，旧白名单里的 "context" 是死的，也印证它是误抄。
+// 这是「代码对齐既定规格」，不是「为凑池放宽阈值」：GATES 与 G1/G3/G4/G5 一字未动。
 const EVIDENCE_ALLOWED = {
   G1: ["limitation"],
-  G2: ["sample", "context"],
+  G2: ["findings"],
   G3: ["method"],
   G4: ["sample"],
   G5: ["method", "limitation"],
-  G6: ["sample", "context"],
+  G6: ["theory"],
 };
 
 export function semanticVerdict(gap) {

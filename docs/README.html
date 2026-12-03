@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>仓库导航 README · 文献缺口挖掘工具</title>
+<style>
+:root{
+  --purple:#660874; --purple-2:#8a1a9b; --purple-soft:rgba(102,8,116,.08);
+  --bg:#ffffff; --bg-2:#f7f6f8; --panel:#ffffff;
+  --ink:#161216; --ink-2:#5d5663; --ink-3:#8b8493;
+  --line:#d9d4dd; --line-2:#ece9ef;
+}
+html[data-theme="dark"]{
+  --purple:#b06ac0; --purple-2:#cf9bdc; --purple-soft:rgba(176,106,192,.14);
+  --bg:#0e0c10; --bg-2:#15121a; --panel:#141117;
+  --ink:#f3f0f5; --ink-2:#aca5b6; --ink-3:#7d7688;
+  --line:#342d3c; --line-2:#241f2a;
+}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--bg-2);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:14px;line-height:1.72;-webkit-font-smoothing:antialiased}
+a{color:var(--purple);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:10}
+.brand-mark{width:26px;height:26px;background:var(--purple);color:#fff;display:grid;place-items:center;
+  font-size:12px;font-weight:700;flex:none}
+.brand-name{font-weight:700;font-size:13px}
+.grp{font-size:11px;color:var(--ink-2);border-left:1px solid var(--line);padding-left:12px}
+.spacer{flex:1}
+.tbtn{border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:12px;
+  padding:5px 10px;cursor:pointer;font-family:inherit}
+.tbtn:hover{border-color:var(--purple);color:var(--purple)}
+.wrap{max-width:900px;margin:0 auto;padding:30px 22px 70px}
+.doc{border:1px solid var(--line);background:var(--panel);padding:34px 40px}
+.doc > *:first-child{margin-top:0}
+h1,h2,h3,h4{line-height:1.35;letter-spacing:-.01em}
+h1{font-size:23px;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+h2{font-size:17px;margin:32px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line-2)}
+h3{font-size:14.5px;margin:24px 0 8px;color:var(--purple)}
+h4{font-size:13.5px;margin:18px 0 6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 13px;padding-left:22px}
+li{margin-bottom:4px}
+li > ul,li > ol{margin-top:4px;margin-bottom:4px}
+strong{font-weight:700}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+blockquote{margin:14px 0;padding:11px 16px;border-left:3px solid var(--purple);
+  background:var(--bg-2);color:var(--ink-2);font-size:13px}
+blockquote p:last-child{margin-bottom:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+  background:var(--bg-2);border:1px solid var(--line-2);padding:1px 4px;color:var(--ink)}
+pre{margin:12px 0;padding:12px 14px;background:var(--bg-2);border:1px solid var(--line-2);
+  overflow-x:auto;line-height:1.62}
+pre code{background:none;border:0;padding:0;font-size:12px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:12.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg-2);font-weight:700;white-space:nowrap}
+tbody tr:nth-child(even){background:rgba(0,0,0,.015)}
+html[data-theme="dark"] tbody tr:nth-child(even){background:rgba(255,255,255,.022)}
+img{max-width:100%;border:1px solid var(--line);margin:8px 0}
+.foot{border-top:1px solid var(--line);margin-top:22px;padding-top:13px;font-size:11.5px;
+  color:var(--ink-3);display:flex;flex-wrap:wrap;gap:14px}
+@media (max-width:720px){ .doc{padding:24px 18px} h1{font-size:20px} .grp{display:none} }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand-mark">缺</div>
+  <div class="brand-name">仓库导航 README</div>
+  <div class="grp">留痕</div>
+  <div class="spacer"></div>
+  <a class="tbtn" href="../index.html">← 成果索引</a>
+  <button class="tbtn" id="themeBtn">深色</button>
+</div>
+<div class="wrap">
+  <div class="doc"><h1>文献缺口挖掘与研究选题生成工具</h1>
+<blockquote>
+<p>一个跑在本机的网页工具：先把一批 PDF 扫成一张「文献地形图」，再圈定可疑区域做全文深挖，最后产出一份「主推选题深论证 + 备选速评」的报告，每条结论都能点回原文那一句。</p>
+</blockquote>
+<p><strong>当前状态</strong>：策划四份文档 + 交互原型 v0.2 + <strong>MVP v0.7 主链路闭环</strong>（58 篇全量：导入 → 解析 → 扫描 → 深抽 → 判缺 → 成题 → 报告导出）。推理走本地量化模型，不调用云端 API，原文不出本机。清华大学 MEM（工程管理硕士）课程项目。</p>
+<hr>
+<h2>一、先看哪里</h2>
+<p><strong>① 在线直接看（推荐，零准备）</strong></p>
+<p>👉 <strong><a href="https://dushx666.github.io/thesis-gap-miner/">https://dushx666.github.io/thesis-gap-miner/</a></strong></p>
+<p>成果索引页，一页列全交付物：交互原型、策划文档、MVP 说明、测试报告、缺陷台账、提交包。文档链接都指向 HTML 渲染版，浏览器直接可读。</p>
+<p><strong>② 提交包</strong> → <a href="%E6%88%90%E6%9E%9C%E6%96%87%E6%A1%A3/"><code>成果文档/</code></a>（在线版：<a href="%E6%88%90%E6%9E%9C%E6%96%87%E6%A1%A3/index.html">成果文档/index.html</a>）</p>
+<p>按课程要求组织：<code>学号-姓名-缺口挖掘助手/</code> 下含 01–08 文档、05-原型、06-MVP、过程证据。</p>
+<p><strong>③ 想跑起来</strong> → <a href="06-MVP-README.html"><code>成果文档/杜诗雪-2026210522-1129杨述老师/06-MVP/README.md</code></a></p>
+<pre><code class="language-bash">npm i
+node app/pipeline.mjs &quot;AI 与就业 · 开题项目 v0.7&quot; &quot;AI就业文献PDF&quot;
+</code></pre>
+<p>两个参数依次是项目名与 PDF 目录，都可省略（省略即用上面这对默认值）。改了下游逻辑要续跑时，加 <code>--from=&lt;阶段&gt; --pid=&lt;项目id&gt;</code>，不必重跑扫描。</p>
+<p><strong>④ 想先看看长什么样</strong> → 下面第四节的截图，或 <a href="screenshots"><code>screenshots/</code></a></p>
+<hr>
+<h2>二、这是什么（产品定义）</h2>
+<p>本产品最容易被误解的一点：<strong>动手的人和看产物的人不是同一个人</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>关系</th>
+<th>对他的优化目标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>赶时间的研究生</td>
+<td>唯一操作者</td>
+<td>首个可见成果要快，中途放弃成本要低</td>
+</tr>
+<tr>
+<td>较真的导师</td>
+<td>只读产物，不碰产品</td>
+<td>每条结论可审计，表述不许越界</td>
+</tr>
+<tr>
+<td>第一次用的人</td>
+<td>你本人第一次用就是新手</td>
+<td>第 0 步不能失败，失败要看得懂</td>
+</tr>
+</tbody></table>
+<p>选定的产品形态是 <strong>C 两段探针</strong>（Survey-then-Deepdive）：先用 15 分钟扫出地形图（第一段探针），再由用户圈选区域做深抽（第二段探针），而不是一次跑完全部 25 篇——目的是把「首个可见成果时间」从约 75 分钟压到 15 分钟。</p>
+<p>三条贯穿全项目的硬约束：</p>
+<ul>
+<li><strong>原文不出本机</strong>：全程本地模型，只有白名单字段可出网（缺口描述 ≤120 字、作者、期刊、年份）；原文、引文、样本、结论不出网。</li>
+<li><strong>表述不许越界</strong>：只说「在本批 N 篇范围内未见」，不说「学界空白」；有闸门做关键词阻断。</li>
+<li><strong>每条结论可审计</strong>：缺口条目必须带 evidence span，能点回原文那一句。</li>
+</ul>
+<hr>
+<h2>三、文件导航</h2>
+<h3>交付成果（按阶段顺序）</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>阶段</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="01-%E9%9C%80%E6%B1%82%E7%A1%AE%E8%AE%A4%E6%B8%85%E5%8D%95.md"><code>01-需求确认清单.md</code></a></td>
+<td>需求</td>
+<td>3 轮 12 题访谈收敛，单用户 / 限定 MEM / 仅 PDF / 本地模型等边界</td>
+</tr>
+<tr>
+<td><a href="02-%E4%BA%A7%E5%93%81%E5%BD%A2%E6%80%81%E8%AF%B4%E6%98%8E%E4%B9%A6.md"><code>02-产品形态说明书.md</code></a></td>
+<td>形态</td>
+<td>四种形态对比与选型，七步主线 S0–S7、七条硬要求 G1–G7、十一条不做项</td>
+</tr>
+<tr>
+<td><a href="03-%E7%AB%9E%E5%93%81%E5%88%86%E6%9E%90%E6%8A%A5%E5%91%8A.md"><code>03-竞品分析报告.md</code></a></td>
+<td>竞品</td>
+<td>30 个竞品逐项分析（含开源项目），定位图与 8 条机会清单</td>
+</tr>
+<tr>
+<td><a href="04-PRD.html"><code>04-PRD.md</code></a></td>
+<td>需求文档</td>
+<td>十三节全文：用户故事 / Backlog / DoD / 验收标准 / 风险 / 34 条验收 / 39 条异常 / C1–C9 决策 / 追溯矩阵</td>
+</tr>
+<tr>
+<td><a href="2026-%E6%9D%9C%E8%AF%97%E9%9B%AA-%E6%96%87%E7%8C%AE%E7%BC%BA%E5%8F%A3%E6%8C%96%E6%8E%98%E4%B8%8E%E7%A0%94%E7%A9%B6%E9%80%89%E9%A2%98.html"><code>2026-杜诗雪-文献缺口挖掘与研究选题.html</code></a></td>
+<td>原型</td>
+<td><strong>单文件可运行原型</strong>，V0–V7 全流程，无死链；新版文件名按提交命名</td>
+</tr>
+<tr>
+<td><a href="06-%E8%AF%95%E7%94%A8%E8%84%9A%E6%9C%AC.md"><code>06-试用脚本.md</code></a></td>
+<td>试用</td>
+<td>10 张任务卡（T1–T10）、8 个观察维度、量表与问题记录表</td>
+</tr>
+<tr>
+<td><a href="07-%E5%BC%80%E5%8F%91%E8%AE%A1%E5%88%92.md"><code>07-开发计划.md</code></a></td>
+<td>开发</td>
+<td>按 PRD 拆出的里程碑、依赖顺序、每个 M 的验收口径与三权分立角色边界</td>
+</tr>
+<tr>
+<td><a href="08-%E7%BC%BA%E9%99%B7%E7%99%BB%E8%AE%B0.md"><code>08-缺陷登记.md</code></a></td>
+<td>开发</td>
+<td>34 条实测缺陷：现象 → 根因 → 修法 → 回归结论，含 8 条阻断级复盘</td>
+</tr>
+<tr>
+<td><a href="app"><code>app/</code></a></td>
+<td>MVP</td>
+<td>七阶段流水线 + 16 个核心模块，本地模型推理，原文不出本机</td>
+</tr>
+<tr>
+<td><a href="%E6%88%90%E6%9E%9C%E6%96%87%E6%A1%A3"><code>成果文档/</code></a></td>
+<td>交付</td>
+<td>按课程结构组织的提交包（01–08 + 原型 + MVP + 过程证据）</td>
+</tr>
+<tr>
+<td><a href="AI%E7%BC%BA%E5%8F%A3%E6%8C%96%E6%8E%98%E5%8A%A9%E6%89%8B%E5%BC%80%E5%8F%91%E8%AE%B2%E4%B9%89.pdf"><code>AI缺口挖掘助手开发讲义.pdf</code></a></td>
+<td>输入</td>
+<td>课程讲义，本项目的验收口径来源（第 8 页三检查点、第 11 页附录 A）</td>
+</tr>
+</tbody></table>
+<h3>留痕与追溯</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="dialog.html"><code>dialog.md</code></a></td>
+<td><strong>多轮对话决策台账</strong>：只追加不覆盖，逐轮记录用户提示词全文、决策结论、依据、影响文件</td>
+</tr>
+<tr>
+<td><a href="CHANGELOG.html"><code>CHANGELOG.md</code></a></td>
+<td>版本对照表 + 每次变更的原因、自测证据、回滚方法</td>
+</tr>
+<tr>
+<td><a href="versions"><code>versions/</code></a></td>
+<td>关键版本的只读快照（PRD v0.1–v0.3、原型 v0.1–v0.2、试用脚本 v0.1–v0.2）</td>
+</tr>
+<tr>
+<td><a href="CLAUDE.md"><code>CLAUDE.md</code></a></td>
+<td>项目工作纪律四条：决策留痕、版本留痕、测试留痕、改动留痕</td>
+</tr>
+<tr>
+<td><a href="测试报告.html"><code>tests/report.md</code></a></td>
+<td>测试报告：17 个用例的命令与真实输出，含 PDF 端点 200/206/416/404 与语义校验 5 例</td>
+</tr>
+<tr>
+<td><a href="screenshots"><code>screenshots/</code></a></td>
+<td>18 张逐页截图（原型 8 屏 + MVP 6 屏 + 深色与窄屏）</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>四、原型截图</h2>
+<h3>V0 启动自检 · 三项前置不通过就不放你进去</h3>
+<p><img src="../screenshots/01_V0_%E5%90%AF%E5%8A%A8%E8%87%AA%E6%A3%80.png" alt="V0 启动自检"></p>
+<h3>V1 导入 · 队列 29 篇与四态校验</h3>
+<p>支持拖拽 / 选文件 / 选文件夹 / <strong>选压缩包</strong>四种入口。压缩包只读 ZIP 中央目录取文件名与未压缩大小，<strong>不解压、不读正文</strong>（见 <a href="04-PRD.html">PRD C9</a>）。</p>
+<p><img src="../screenshots/02_V1_%E5%AF%BC%E5%85%A5.png" alt="V1 导入"></p>
+<p>压缩包导入后的状态，状态列标「已登记 · 出自压缩包」：</p>
+<p><img src="../screenshots/12_V1_%E5%8E%8B%E7%BC%A9%E5%8C%85%E5%AF%BC%E5%85%A5.png" alt="V1 压缩包导入"></p>
+<h3>V3 地形图与圈选 · 核心页面</h3>
+<p>5 个方向 9 个簇，三类标记（⚡冲突 / ≡饱和 / ◻方法缺失），圈选受双闸门约束：≤3 格且 8–12 篇。</p>
+<p><img src="../screenshots/04_V3_%E5%9C%B0%E5%BD%A2%E5%9B%BE%E4%B8%8E%E5%9C%88%E9%80%89.png" alt="V3 地形图与圈选"></p>
+<h3>V5 缺口评审台 · 三态评审与单篇隔离</h3>
+<p>12 条正式候选 + 观察区。单篇支撑的缺口一律归观察区，不进正式清单（C4），防止「一篇文献编出一个缺口」。</p>
+<p><img src="../screenshots/06_V5_%E7%BC%BA%E5%8F%A3%E8%AF%84%E5%AE%A1%E5%8F%B0.png" alt="V5 缺口评审台"></p>
+<h3>V7 报告 · 导出前必须过三道闸门</h3>
+<p>封面 + 六节正文 + 范围框 + 审计附录。任一闸门不过，导出按钮不可用。</p>
+<p><img src="../screenshots/08_V7_%E6%8A%A5%E5%91%8A.png" alt="V7 报告"></p>
+<p>其余截图：V2 运行进度、V4 校对、V6 选题卡、深色主题、两档窄屏，见 <a href="screenshots"><code>screenshots/</code></a>。</p>
+<hr>
+<h2>五、几个关键设计决策</h2>
+<p>完整清单见 <a href="04-PRD.html"><code>04-PRD.md</code></a> §11.2 的 C1–C9，这里只列影响最大的四条：</p>
+<table>
+<thead>
+<tr>
+<th>决策</th>
+<th>结论</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>C4</strong> 单篇隔离</td>
+<td>只有 1 篇文献支撑的缺口，一律进「观察区」，不进正式清单；同文献多个 span 只升强度、不增文献数</td>
+<td>防止「一篇文献编出一个缺口」，这是本类工具最常见的失效模式</td>
+</tr>
+<tr>
+<td><strong>C5</strong> 不复制原件</td>
+<td>默认不复制用户 PDF，只在索引里存路径</td>
+<td>尊重用户原有文件组织，也避免产生无法追溯的副本</td>
+</tr>
+<tr>
+<td><strong>C9</strong> 压缩包不解压</td>
+<td>只读 ZIP 中央目录（文件名 + 未压缩大小）</td>
+<td>解压产物与 C5 直接冲突；真解压需引入解压库，破坏单文件零依赖形态</td>
+</tr>
+<tr>
+<td>三道闸门</td>
+<td>① 未深抽的资料不得导出 ② 出现「学界空白」等越界表述则阻断 ③ 回验率 ≥ 0.90</td>
+<td>产物要能直接发导师，表述失守比算错更致命</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>六、未入库的内容</h2>
+<p>为控制仓库体积与合规，以下内容留在本机、<strong>不在仓库中</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>排除项</th>
+<th>体积</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AI就业文献PDF.zip</code></td>
+<td>161 MB</td>
+<td>超过 GitHub 单文件 100 MB 硬限，服务端会直接拒绝 push</td>
+</tr>
+<tr>
+<td><code>AI就业文献PDF/</code>（58 篇）</td>
+<td>170 MB</td>
+<td>他人已发表论文，属研究素材而非交付成果，且涉及第三方版权</td>
+</tr>
+<tr>
+<td><code>data/</code>（运行数据）</td>
+<td>视跑批规模而定</td>
+<td>内含 <code>text/</code> 下 58 篇论文的<strong>全文抽取结果</strong>，与上面的 PDF 等价，同样构成二次分发</td>
+</tr>
+<tr>
+<td><code>__MACOSX/</code></td>
+<td>76 KB</td>
+<td>解压产生的系统垃圾</td>
+</tr>
+<tr>
+<td><code>.workbuddy/</code>、<code>.claude/</code></td>
+<td>12 KB</td>
+<td>本地工具配置与内部工作记忆，非交付物</td>
+</tr>
+</tbody></table>
+<p>原始会话记录（<code>.workbuddy/projects/**/*.jsonl</code>，约 7 MB）同样未入库：其中含工具内部指令细节，不适合作为项目资产。<strong>多轮对话的可读版本就是 <a href="dialog.html"><code>dialog.md</code></a></strong>，逐轮记录了用户提示词全文与决策结论。</p>
+<h3>排除全文之后，怎么核查结果</h3>
+<p>「不公开原文」与「结果可核查」是两件事，本项目用一份脱敏摘要把后者补回来：</p>
+<p><a href="%E6%88%90%E6%9E%9C%E6%96%87%E6%A1%A3/%E6%9D%9C%E8%AF%97%E9%9B%AA-2026210522-1129%E6%9D%A8%E8%BF%B0%E8%80%81%E5%B8%88/06-MVP/%E6%88%90%E6%9E%9C%E6%95%B0%E6%8D%AE%E6%91%98%E8%A6%81.json"><code>成果文档/杜诗雪-2026210522-1129杨述老师/06-MVP/成果数据摘要.json</code></a> 记录语料规模、解析成功率、字段填充率、缺口池数量、缺口类型分布、三闸门布尔判定与复跑命令，<strong>只含计数、比率、分布和 true/false，不含任何原文摘句、字段值或选题标题</strong>。</p>
+<p>这份摘要由 <a href="tools/make-summary.mjs"><code>tools/make-summary.mjs</code></a> 生成，脚本末尾会遍历语料文件名与全部抽取字段值逐条比对输出文件，一旦发现泄漏即以退出码 2 失败。也就是说，脱敏不是靠人工保证，而是每次生成时被脚本检查一次。</p>
+<p>若需要素材原件，从本机原目录获取即可，仓库不含引用它们的硬编码路径。</p>
+<hr>
+<h2>七、版本与留痕机制</h2>
+<p>本项目执行四条工作纪律（见 <a href="CLAUDE.md"><code>CLAUDE.md</code></a>），全部以可检查的产物为准，不接受口头声称「已完成」：</p>
+<ol>
+<li><strong>决策留痕</strong>：<code>dialog.md</code> 只追加、不覆盖、不事后补写，决策发生当轮立即写入；</li>
+<li><strong>版本留痕</strong>：每次升版同时留 <code>versions/</code> 快照 + <code>CHANGELOG.md</code> 记录 + 回滚方法；</li>
+<li><strong>测试留痕</strong>：结论必须附自测证据（如「V0–V7 死链 0」「闸门 3/3 通过」），写进 <code>tests/report.md</code>；</li>
+<li><strong>改动留痕</strong>：改动前说明动机与影响范围，不擅自扩大范围。</li>
+</ol>
+<p>当前版本：<code>04-PRD.md</code> v0.3 / 交互原型 v0.2 / <code>06-试用脚本.md</code> v0.2 / <strong>MVP v0.7</strong>。</p>
+<hr>
+<h2>八、现在的状态与下一步</h2>
+<p>MVP 主链路已闭环（v0.7）：导入 58 篇 → 解析 → 扫描 → 深抽 → 判缺 → 成题 → 报告导出，三道闸门由流水线自己判定并在报告里输出读数。<strong>未完成的部分在 <a href="测试报告.html"><code>tests/report.md</code></a> 第 5 节如实列出</strong>，不做「已完成」的笼统声明。</p>
+<p>接下来按优先级：</p>
+<ol>
+<li><strong>验收签署</strong>：<code>tests/report.md</code> 里的未完成项（2.4 节 T-13～T-17 待回填）跑完后，由独立验收方出 <code>tests/acceptance.md</code>，用户签署 <code>tests/accepted-failures.md</code>（已知缺陷的接受清单）；</li>
+<li><strong>组织试用</strong>：按 <a href="06-%E8%AF%95%E7%94%A8%E8%84%9A%E6%9C%AC.md"><code>06-试用脚本.md</code></a> 找 6 人（三类角色各 2 人）走 T1–T10，填问题记录表；</li>
+<li><strong>补三项前置数据</strong>：D1 本地模型抽取对齐率实测、D2 扫描件占比统计、D4 学院开题模板；</li>
+<li><strong>遗留缺陷</strong>：见 <a href="08-%E7%BC%BA%E9%99%B7%E7%99%BB%E8%AE%B0.md"><code>08-缺陷登记.md</code></a>，其中 DEF-019 只做了部分修，已拆出 DEF-023 继续跟。</li>
+</ol>
+</div>
+  <div class="foot">
+    <span>清华大学 MEM · 论文方法课程项目 · 杜诗雪</span>
+    <span>·</span>
+    <a href="../index.html">成果索引</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById("themeBtn");
+  function apply(t){document.documentElement.setAttribute("data-theme",t);
+    btn.textContent = t==="dark"?"浅色":"深色"; try{localStorage.setItem("idx-theme",t)}catch(e){}}
+  var s="light";
+  try{s=localStorage.getItem("idx-theme")|| (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}
+  apply(s);
+  btn.addEventListener("click",function(){
+    apply(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");});
+})();
+</script>
+</body>
+</html>

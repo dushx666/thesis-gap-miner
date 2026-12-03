@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 产品形态说明书 · 文献缺口挖掘工具</title>
+<style>
+:root{
+  --purple:#660874; --purple-2:#8a1a9b; --purple-soft:rgba(102,8,116,.08);
+  --bg:#ffffff; --bg-2:#f7f6f8; --panel:#ffffff;
+  --ink:#161216; --ink-2:#5d5663; --ink-3:#8b8493;
+  --line:#d9d4dd; --line-2:#ece9ef;
+}
+html[data-theme="dark"]{
+  --purple:#b06ac0; --purple-2:#cf9bdc; --purple-soft:rgba(176,106,192,.14);
+  --bg:#0e0c10; --bg-2:#15121a; --panel:#141117;
+  --ink:#f3f0f5; --ink-2:#aca5b6; --ink-3:#7d7688;
+  --line:#342d3c; --line-2:#241f2a;
+}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--bg-2);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:14px;line-height:1.72;-webkit-font-smoothing:antialiased}
+a{color:var(--purple);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:10}
+.brand-mark{width:26px;height:26px;background:var(--purple);color:#fff;display:grid;place-items:center;
+  font-size:12px;font-weight:700;flex:none}
+.brand-name{font-weight:700;font-size:13px}
+.grp{font-size:11px;color:var(--ink-2);border-left:1px solid var(--line);padding-left:12px}
+.spacer{flex:1}
+.tbtn{border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:12px;
+  padding:5px 10px;cursor:pointer;font-family:inherit}
+.tbtn:hover{border-color:var(--purple);color:var(--purple)}
+.wrap{max-width:900px;margin:0 auto;padding:30px 22px 70px}
+.doc{border:1px solid var(--line);background:var(--panel);padding:34px 40px}
+.doc > *:first-child{margin-top:0}
+h1,h2,h3,h4{line-height:1.35;letter-spacing:-.01em}
+h1{font-size:23px;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+h2{font-size:17px;margin:32px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line-2)}
+h3{font-size:14.5px;margin:24px 0 8px;color:var(--purple)}
+h4{font-size:13.5px;margin:18px 0 6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 13px;padding-left:22px}
+li{margin-bottom:4px}
+li > ul,li > ol{margin-top:4px;margin-bottom:4px}
+strong{font-weight:700}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+blockquote{margin:14px 0;padding:11px 16px;border-left:3px solid var(--purple);
+  background:var(--bg-2);color:var(--ink-2);font-size:13px}
+blockquote p:last-child{margin-bottom:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+  background:var(--bg-2);border:1px solid var(--line-2);padding:1px 4px;color:var(--ink)}
+pre{margin:12px 0;padding:12px 14px;background:var(--bg-2);border:1px solid var(--line-2);
+  overflow-x:auto;line-height:1.62}
+pre code{background:none;border:0;padding:0;font-size:12px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:12.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg-2);font-weight:700;white-space:nowrap}
+tbody tr:nth-child(even){background:rgba(0,0,0,.015)}
+html[data-theme="dark"] tbody tr:nth-child(even){background:rgba(255,255,255,.022)}
+img{max-width:100%;border:1px solid var(--line);margin:8px 0}
+.foot{border-top:1px solid var(--line);margin-top:22px;padding-top:13px;font-size:11.5px;
+  color:var(--ink-3);display:flex;flex-wrap:wrap;gap:14px}
+@media (max-width:720px){ .doc{padding:24px 18px} h1{font-size:20px} .grp{display:none} }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand-mark">缺</div>
+  <div class="brand-name">02 产品形态说明书</div>
+  <div class="grp">策划文档</div>
+  <div class="spacer"></div>
+  <a class="tbtn" href="../index.html">← 成果索引</a>
+  <button class="tbtn" id="themeBtn">深色</button>
+</div>
+<div class="wrap">
+  <div class="doc"><h1>产品形态说明书：文献缺口挖掘与研究选题生成工具</h1>
+<ul>
+<li>文档版本：v0.1</li>
+<li>编写日期：2026-11-29</li>
+<li>上游依据：<code>01-需求确认清单.md</code> v0.1（以下简称「01」）</li>
+<li>选定形态：<strong>C 两段探针</strong>（Survey-then-Deepdive）</li>
+<li>阶段：策划阶段（未启用三权分立）</li>
+</ul>
+<hr>
+<h2>1. 一句话与定位</h2>
+<p>一个跑在本机的网页工具：先把 25 篇 PDF 扫成一张「文献地形图」（15 分钟内可见），再由你圈定 2–3 个可疑区域做全文深挖，最后产出一份「1 个主推选题深论证 + 4 个备选速评」的 Word 报告，每条结论都能点回原文那一句。</p>
+<p>与 01 的对应：定位、产物、合规红线均沿用 01 §1、§5、§7，<strong>未改变任何已裁决项</strong>；本文只回答「用什么形态把它做出来」。</p>
+<hr>
+<h2>2. 面向谁</h2>
+<h3>2.1 操作者与读者要分开看</h3>
+<p>这是本产品最关键的一条用户认知：<strong>动手的人和使用产物的人不是同一个人</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>与本产品的关系</th>
+<th>实际行为</th>
+<th>对他的优化目标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>赶时间的研究生（你本人）</td>
+<td>唯一操作者</td>
+<td>开题前两周，晚上十点打开，希望当晚拿到能发给导师的东西</td>
+<td><strong>首个可见成果要快</strong>，中途放弃成本要低</td>
+</tr>
+<tr>
+<td>较真的导师</td>
+<td><strong>只读产物，不碰产品</strong></td>
+<td>收到 docx，翻到「缺口论证」一节，抽两条查证据页码</td>
+<td><strong>每条结论可审计</strong>，表述不许越界</td>
+</tr>
+<tr>
+<td>第一次用的新手</td>
+<td>不是本期目标用户，但<strong>你第一次用时就是新手</strong></td>
+<td>装环境、下模型、第一次点「开始」</td>
+<td><strong>第 0 步不能失败</strong>，失败要看得懂</td>
+</tr>
+</tbody></table>
+<h3>2.2 三条由此推出的产品约束</h3>
+<ol>
+<li>面向操作者做<strong>速度与抗中断</strong>（对应 §7 的 G1、G5）。</li>
+<li>面向读者做<strong>可审计与表述护栏</strong>（对应 §7 的 G2、G4）——产物质量不能靠操作者临场把关。</li>
+<li>面向新手做<strong>零配置首启与降级明示</strong>（对应 §7 的 G6），因为唯一操作者的第一次使用没有第二个人可求助。</li>
+</ol>
+<h3>2.3 明确的非用户</h3>
+<p>课题组同门、其他学科同学、公开注册用户。01 §1.2 已裁决为单用户，本文不为其做任何设计让步。</p>
+<hr>
+<h2>3. 做什么</h2>
+<h3>3.1 核心机制：两次不同深度的读法</h3>
+<p>不做「25 篇一次读完」，而是分两段，用不同的证据粒度换时间：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>第一段：扫（Survey）</th>
+<th>第二段：钻（Deepdive）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>读什么</td>
+<td>每篇 4 个区段：摘要、引言末段、结论与讨论、局限声明</td>
+<td>圈定簇涉及的 8–12 篇<strong>全文</strong></td>
+</tr>
+<tr>
+<td>抽什么</td>
+<td>轻量字段：方法类型、数据来源、样本对象与规模、主要结论、局限原句</td>
+<td>01 §5.2 全部 7 字段 + <code>evidence_span</code></td>
+</tr>
+<tr>
+<td>能判哪类缺口</td>
+<td>G2 结论冲突、G3 方法单一、G4 情境/样本空白</td>
+<td>G1 作者自陈局限、G5 机制未检验、G6 概念未操作化</td>
+</tr>
+<tr>
+<td>机器耗时（25 篇基准）</td>
+<td><strong>13–17 分钟</strong></td>
+<td><strong>24–36 分钟</strong>（8–12 篇 × 3 分钟）</td>
+</tr>
+<tr>
+<td>产出</td>
+<td>文献地形图 + 可疑点列表</td>
+<td>缺口候选池 + 选题</td>
+</tr>
+</tbody></table>
+<p>耗时依据：01 A9 规定「单批 5 篇 ≤15 分钟」即全文深抽约 3 分钟/篇；第一段只喂 4 个区段，约全文 25–30% 的 token，但每篇有固定开销，按 30–40 秒/篇估。两者合计机器时间约 40–50 分钟，<strong>比全量深抽（约 75 分钟）少三分之一</strong>，且把「第一次有东西可看」的时间从 75 分钟压到 15 分钟。</p>
+<blockquote>
+<p>这不是偷工减料：G2/G3/G4 的判据本来就在摘要与方法段里，全文读完也不会更准；G1/G5/G6 必须看全文，所以放在第二段。<strong>分类是为了把算力花在真正需要全文的地方。</strong></p>
+</blockquote>
+<h3>3.2 地形图长什么样</h3>
+<p>不是力导向网络图，是一张<strong>分组矩阵</strong>：</p>
+<ul>
+<li>纵轴：结论方向（把 25 篇的主要结论归一成 4–6 个方向）。</li>
+<li>横轴：方法类型 × 样本对象。</li>
+<li>每个格子里的数字 = 落在此格的文献数，点开列文献。</li>
+<li>三类可疑点用固定标记挂在格子上：<ul>
+<li><code>⚡冲突</code>：同一格内出现相反结论（G2）</li>
+<li><code>≡雷同</code>：某格文献数 ≥3 且方法全同（G3）</li>
+<li><code>◻空白</code>：该格为空但相邻格密集（G4）</li>
+</ul>
+</li>
+</ul>
+<p>每个标记必须带一句人话理由，例如：「6 篇都用了问卷调查，没有访谈或实验」。理由可展开看原始字段与原文句（对应 §7 G2）。</p>
+<h3>3.3 产物（沿用 01 §5.3，不扩张）</h3>
+<p>缺口清单 8–20 条 → 候选选题 5 个 → 报告 .docx（一主四辅 + GB/T 7714 参考文献）。</p>
+<hr>
+<h2>4. 产品类型</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>结论</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>类型</td>
+<td><strong>本地运行的单机 Web 应用</strong>（Local-first Web App）：本机起一个服务，浏览器访问 <code>127.0.0.1</code></td>
+<td>01 §7.1 已定；满足「网页版」体验，同时满足「原文不出本机」</td>
+</tr>
+<tr>
+<td>不是</td>
+<td>不是 SaaS、不是浏览器插件、不是 Electron 桌面客户端、不是 CLI</td>
+<td>插件受页面权限限制无法批处理本地 PDF；桌面端打包成本高且与「浏览器访问」等价；CLI 违反 01 §1.2「不要求懂命令行」</td>
+</tr>
+<tr>
+<td>安装形态</td>
+<td>一个启动脚本 + 一个数据目录，不写注册表、不装系统服务</td>
+<td>可整目录备份、可一键删除（01 §7.2 数据归属）</td>
+</tr>
+<tr>
+<td>账号</td>
+<td>无</td>
+<td>01 §1.2</td>
+</tr>
+<tr>
+<td>联网</td>
+<td>默认全断，仅「单条核查」按需发起（P1 功能，非主路径）</td>
+<td>01 §7.2</td>
+</tr>
+<tr>
+<td>数据落盘</td>
+<td>项目目录内 JSON + PDF 原件副本索引，无数据库服务</td>
+<td>可读、可 diff、可手改，出问题能自己捞回来</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>5. 交互方式</h2>
+<h3>5.1 固定骨架：左轨道 / 中主区 / 右证据</h3>
+<p>六个步骤共用一套骨架，用户只需学一次布局：</p>
+<pre><code>┌──────────┬────────────────────────────┬──────────────┐
+│ 左·流程轨道 │      中·主工作区            │  右·证据面板   │
+│          │                            │              │
+│ ① 导入    │  当前步骤的主对象            │ 原文片段      │
+│ ② 扫      │  （文件队列 / 地形图 /       │ 页码 + 高亮    │
+│ ③ 圈选    │    缺口卡片 / 选题卡）        │ 字段明细      │
+│ ④ 钻      │                            │ 判定理由      │
+│ ⑤ 评审    │                            │              │
+│ ⑥ 报告    │                            │              │
+└──────────┴────────────────────────────┴──────────────┘
+</code></pre>
+<p>左轨道可回跳任意已完成步骤，但<strong>已完成的步骤带锁标记</strong>，改动需显式「重跑并覆盖」，防止手滑。</p>
+<h3>5.2 五种交互原语（全产品只用这五种）</h3>
+<table>
+<thead>
+<tr>
+<th>原语</th>
+<th>用在哪</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>拖入</td>
+<td>导入</td>
+<td>支持多选与文件夹拖拽；拖入即体检，不合格当场标状态</td>
+</tr>
+<tr>
+<td>点格子</td>
+<td>圈选</td>
+<td>点可疑标记 → 该格加粗 → 「加入深抽」；最多 3 格</td>
+</tr>
+<tr>
+<td>双栏对照</td>
+<td>校对、评审</td>
+<td>左原文句、右字段值，中间只有「是 / 否 / 不确定」三个按钮</td>
+</tr>
+<tr>
+<td>三态卡</td>
+<td>缺口评审</td>
+<td><code>留</code> / <code>弃</code> / <code>升</code>，<strong>弃必须选理由</strong>（证据不足 / 与本方向无关 / 已有人做 / 重复）</td>
+</tr>
+<tr>
+<td>闸门</td>
+<td>报告</td>
+<td>条件不满足时按钮禁用并写明缺什么，不做弹窗警告后放行</td>
+</tr>
+</tbody></table>
+<h3>5.3 明确不用的交互</h3>
+<p>不做自由聊天框、不做拖拽式节点编辑器、不做可配置仪表盘。理由见 §8。</p>
+<hr>
+<h2>6. 用户使用流程主线</h2>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>用户动作</th>
+<th>系统动作</th>
+<th>耗时</th>
+<th>产出</th>
+<th>卡口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>S0 启动</strong></td>
+<td>双击启动脚本，浏览器打开</td>
+<td>自检显存/模型/磁盘；不达标直接进降级模式并在顶部常驻黄条</td>
+<td>&lt;1 min</td>
+<td>——</td>
+<td>自检失败不静默，必须说明「哪项不达标、影响什么」</td>
+</tr>
+<tr>
+<td><strong>S1 导入</strong></td>
+<td>拖入 25 个 PDF</td>
+<td>逐篇校验文本层；分「可用 / 需 OCR / 加密」三类；给出预计耗时</td>
+<td>3 min</td>
+<td>文件队列 + 体检报告</td>
+<td>需 OCR 的直接跳过并计数，不阻塞（01 F1）</td>
+</tr>
+<tr>
+<td><strong>S2 扫</strong></td>
+<td>点「开始扫描」，可离开</td>
+<td>逐篇抽 4 段、出轻量字段；<strong>每完成一篇立即在地形图上落点</strong></td>
+<td>13–17 min</td>
+<td>逐步长出的地形图</td>
+<td>单篇失败标红继续跑（§7 G5）</td>
+</tr>
+<tr>
+<td><strong>S3 圈选</strong></td>
+<td>看可疑标记，点 2–3 个加入深抽</td>
+<td>显示该簇文献列表与理由；估算深抽耗时</td>
+<td>5–8 min</td>
+<td>深抽清单（8–12 篇）</td>
+<td>不选也能进下一步，但 S6 导出会被闸门拦住（§7 G3）</td>
+</tr>
+<tr>
+<td><strong>S4 钻</strong></td>
+<td>点「开始深抽」，可离开</td>
+<td>只对清单内文献跑全文 7 字段 + 证据定位</td>
+<td>24–36 min</td>
+<td>逐篇抽取 JSON</td>
+<td>断点续跑（01 A7）</td>
+</tr>
+<tr>
+<td><strong>S5 评审</strong></td>
+<td>逐张缺口卡做 <code>留/弃/升</code></td>
+<td>合并语义重复、标注置信度、统计支撑文献数</td>
+<td>10–15 min</td>
+<td>8–20 条正式缺口</td>
+<td>「单篇支撑」自动打标且不得进主推（01 §6.2）</td>
+</tr>
+<tr>
+<td><strong>S6 选题</strong></td>
+<td>看 5 张卡，标 1 个主推</td>
+<td>按 0.4/0.35/0.25 加权排序，生成 PICOT 化研究问题</td>
+<td>3 min</td>
+<td>5 选题 + 主推标记</td>
+<td>主推须三项 ≥3，否则系统拒绝并说明原因（01 §6.3）</td>
+</tr>
+<tr>
+<td><strong>S7 报告</strong></td>
+<td>填标题/作者/导师，点导出</td>
+<td>生成 docx；<strong>导出前跑表述体检</strong></td>
+<td>5 min</td>
+<td>报告 + 取舍记录附录</td>
+<td>存在绝对化表述未改 → 禁止导出（§7 G4）</td>
+</tr>
+</tbody></table>
+<p><strong>纯机器时间 40–50 分钟，人工介入 20–25 分钟，全程可中断、可第二天接着做。</strong></p>
+<hr>
+<h2>7. 一定要做好的地方</h2>
+<p>七条，每条都可判定，不达标即视为形态失败。</p>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>要求</th>
+<th>判定口径</th>
+<th>对应</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>G1</td>
+<td><strong>15 分钟内出第一个可见成果</strong></td>
+<td>25 篇基准下，S2 开始后 15 分钟内地形图上有 ≥20 个落点，且至少出现 1 个可疑标记</td>
+<td>新增 A10</td>
+</tr>
+<tr>
+<td>G2</td>
+<td><strong>地形图可解释</strong></td>
+<td>每个可疑标记必须挂 1 句人话理由，点开能看到支撑字段值与原文句；无理由的标记不显示</td>
+<td>新增 A11</td>
+</tr>
+<tr>
+<td>G3</td>
+<td><strong>不许只扫不钻就交付</strong></td>
+<td>未完成 S4（深抽 ≤0 篇）时，「导出报告」禁用，只能导出「观察清单（非报告）」，且文件页眉印「未深抽·仅供参考」</td>
+<td>新增 A12</td>
+</tr>
+<tr>
+<td>G4</td>
+<td><strong>表述护栏硬拦截</strong></td>
+<td>导出前扫「学界空白 / 首次提出 / 填补空白 / 国内外均无 / 尚属首次」，命中即阻断，逐条要求改成「在本批 25 篇范围内未见」</td>
+<td>01 §6.3 表述纪律</td>
+</tr>
+<tr>
+<td>G5</td>
+<td><strong>单篇失败不阻塞、不静默</strong></td>
+<td>任一篇失败只标红该篇并继续；S2/S4 结束后给出失败清单 + 「一键重试」，重试不重跑成功篇目</td>
+<td>01 A1、A7</td>
+</tr>
+<tr>
+<td>G6</td>
+<td><strong>第 0 步不能失败</strong></td>
+<td>自检覆盖模型文件、显存、磁盘余量三项；任一项不达标自动降级（8B + 仅 G1/G2）并常驻黄条写明「当前为降级质量」，不崩不白屏</td>
+<td>01 H4</td>
+</tr>
+<tr>
+<td>G7</td>
+<td><strong>人在环只校关键处</strong></td>
+<td>S5 只强制校 3–5 个低置信字段，每项只问「这句原文是否支持该字段」，不出现 G3/G6 等术语；用户全部跳过时须提示「未校对，报告可信度降级」并写进报告附录</td>
+<td>01 H5、A2</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>8. 这次不做的功能及原因</h2>
+<table>
+<thead>
+<tr>
+<th>不做</th>
+<th>原因</th>
+<th>将来要做的前置条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>25 篇全量一次性深抽</td>
+<td>机器时间约 75 分钟，黑箱期过长；8–12GB 显存连续跑 25 篇长文有 OOM 风险（01 H4/A9）</td>
+<td>显存 ≥24GB，或改用分片推理</td>
+</tr>
+<tr>
+<td>聚簇的可视化网络图 / 力导向图</td>
+<td>25 篇规模下矩阵更易读；节点图在 25 个点时既不好看也不好点，反而增加新手认知负担</td>
+<td>文献量上到 80+ 再考虑</td>
+</tr>
+<tr>
+<td>聚簇的手工拖拽编辑</td>
+<td>拖拽编辑器是独立工程量（约 +1 周），收益低于「合并/拆分」两个按钮</td>
+<td>你实际用满 3 次并反馈「簇不准」后再评估</td>
+</tr>
+<tr>
+<td>多轮对话追问</td>
+<td>7B–14B 本地模型多步编排可靠性不足，对话形态最容易诱发编造，直接与 01 §5.2 硬规则、A2 冲突</td>
+<td>本地模型可靠编排能力实测通过</td>
+</tr>
+<tr>
+<td>全学科通用判据</td>
+<td>01 §2.3 已排除</td>
+<td>——</td>
+</tr>
+<tr>
+<td>扫描件 OCR</td>
+<td>01 H2；识别错误会污染证据句，比不识别更危险</td>
+<td>先统计现有 PDF 中扫描件占比（01 D2）</td>
+</tr>
+<tr>
+<td>账号、云同步、多端、遥测</td>
+<td>01 §1.2、§7.2</td>
+<td>——</td>
+</tr>
+<tr>
+<td>替代 Zotero / 笔记 / 批注</td>
+<td>01 §2.3</td>
+<td>——</td>
+</tr>
+<tr>
+<td>自动写作正文</td>
+<td>01 §2.3；写正文是另一件事，且极易越界替你说话</td>
+<td>——</td>
+</tr>
+<tr>
+<td>英文报告</td>
+<td>01 §2.3；英文文献分析本身已降级（01 H3）</td>
+<td>——</td>
+</tr>
+<tr>
+<td>文献对比矩阵表导出</td>
+<td>01 §10.2 R1 未选</td>
+<td>——</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>9. 为什么是 C，不是 A / B / D</h2>
+<table>
+<thead>
+<tr>
+<th>形态</th>
+<th>一句话</th>
+<th>致命问题</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A 流水线直出</td>
+<td>25 篇一次跑完出报告</td>
+<td>75 分钟无产出，第 20 分钟最易放弃；抽取错在最后才暴露，返工要全量重跑</td>
+<td>时间与返工双输</td>
+</tr>
+<tr>
+<td>B 逐篇过堂</td>
+<td>每篇解析完人工确认</td>
+<td>25 次确认把人绑住 30–50 分钟，比自己读还慢；新手无判断标准会无脑点确认，人在环退化成形式</td>
+<td>违反「赶时间」这条第一诉求</td>
+</tr>
+<tr>
+<td>C 两段探针</td>
+<td>先扫后钻</td>
+<td>摘要层判据覆盖不到 G5/G6，必须靠第二段补——用 G3 闸门强制</td>
+<td><strong>选定</strong></td>
+</tr>
+<tr>
+<td>D 对话助理</td>
+<td>聊天指挥</td>
+<td>本地小模型多步编排不稳；对话形态最难守「不许编造」；新手不知道问什么；8–20 条结构化缺口无法保证覆盖</td>
+<td>与可审计、可交付冲突</td>
+</tr>
+</tbody></table>
+<p>C 的四条硬优势：</p>
+<ol>
+<li><strong>首个成果提前 60 分钟</strong>（15 分钟 vs 75 分钟），直接对着「赶时间」这条第一诉求。</li>
+<li><strong>算力花在刀刃上</strong>：深抽 8–12 篇而非 25 篇，显存压力下降，H4 的降级风险同步下降。</li>
+<li><strong>可审计性不降级</strong>：每个缺口仍带 <code>doc_id + 页码 + 原文句</code>（01 A3 不受影响），且新增评审台取舍留痕，反而比 A 多一层证据。</li>
+<li><strong>失败可恢复</strong>：任何一步中断都能从断点接上，符合「晚上做不完、第二天继续」的真实节奏。</li>
+</ol>
+<p><strong>代价（必须认）</strong>：多了一次「圈选」决策，用户要能读懂地形图。这是新增的认知负担，用 G2（每个标记给人话理由）来对冲。</p>
+<hr>
+<h2>10. 对 01 清单的修订建议（待需求方确认）</h2>
+<p>C 形态引入了 01 里没有的三个机制。按纪律 §4，这些属于范围外新增，先申请、后实施：</p>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>修订内容</th>
+<th>类型</th>
+<th>不做的后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>R1</td>
+<td>新增 F13「分节抽取与疑似点聚类」为 P0（读 4 段、落点、出三类标记）</td>
+<td>功能新增</td>
+<td>主路径起点缺失，C 形态不成立</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>F4 缺口识别拆为两阶段：摘要层判 G2/G3/G4，全文层判 G1/G5/G6</td>
+<td>功能调整</td>
+<td>判据与数据源不匹配，G1 会被误判</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>新增 A10 TTFI（15 分钟 ≥20 落点）、A11 标记可解释、A12 未深抽禁导出</td>
+<td>验收新增</td>
+<td>三条形态核心承诺无验收抓手</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>页面清单在 P2 与 P3 之间插入「地形图与圈选」页</td>
+<td>交互新增</td>
+<td>流程断层</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>新增假设 H8：摘要层判据覆盖不到 G5/G6，须深抽补足</td>
+<td>假设新增</td>
+<td>风险不可见</td>
+</tr>
+</tbody></table>
+<p>未修订的部分（单用户、本机、PDF-only、25 篇基准、合规白名单、报告一主四辅）全部保持不变。</p>
+<hr>
+<h2>11. 已知风险</h2>
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>影响</th>
+<th>缓解</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>摘要层把某篇的关键局限写在正文而非摘要，扫描阶段漏掉</td>
+<td>该缺口只能靠第二段发现，可能漏</td>
+<td>第一段固定抽「结论与讨论末段 + 局限声明」，覆盖 80% 以上的 limitation 表述；漏掉的可在 S4 追加单篇</td>
+</tr>
+<tr>
+<td>25 篇聚簇易碎（出现多个 2–3 篇的小簇）</td>
+<td>地形图可读性下降</td>
+<td>提供「合并相邻簇」按钮，不做拖拽；簇数硬上限 8</td>
+</tr>
+<tr>
+<td>用户跳过 S3 直接想导报告</td>
+<td>产出退化为「只有摘要层判断的清单」</td>
+<td>G3 闸门；导出物页眉印「未深抽·仅供参考」</td>
+</tr>
+<tr>
+<td>8–12GB 显存跑 12 篇全文仍可能 OOM</td>
+<td>深抽中断</td>
+<td>深抽按 4 篇一批，批间释放；失败续跑</td>
+</tr>
+<tr>
+<td>唯一操作者判断力波动（累了就全点「留」）</td>
+<td>缺口池质量下降</td>
+<td>三态里「弃」必须选理由，逼一次思考；全部跳过时降级标注</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>12. 与 01 的一致性自检</h2>
+<table>
+<thead>
+<tr>
+<th>01 条目</th>
+<th>本文是否改变</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>§1.2 单用户、无账号</td>
+<td>不改</td>
+<td>§4、§8</td>
+</tr>
+<tr>
+<td>§2.1 六步主路径</td>
+<td><strong>调整</strong></td>
+<td>中间插入「圈选」，共七步（S1–S7）</td>
+</tr>
+<tr>
+<td>§2.3 非目标</td>
+<td>不改，且新增 5 条不做项</td>
+<td>§8</td>
+</tr>
+<tr>
+<td>§5.2 抽取 schema</td>
+<td>不改</td>
+<td>第一段为轻量子集，第二段仍产出全字段</td>
+</tr>
+<tr>
+<td>§6.1 G1–G6</td>
+<td>不改判据，只改「在哪一段判」</td>
+<td>§3.1、R2</td>
+</tr>
+<tr>
+<td>§7 技术边界与合规</td>
+<td>不改</td>
+<td>§4</td>
+</tr>
+<tr>
+<td>§8 A1–A9</td>
+<td>不删不改，新增 A10–A12</td>
+<td>§7、R3</td>
+</tr>
+</tbody></table>
+<hr>
+<p><strong>待你确认</strong>：§10 的五条修订（R1–R5）。确认后它们进入 01 的下一版（v0.2），本文随之升 v0.2。</p>
+</div>
+  <div class="foot">
+    <span>清华大学 MEM · 论文方法课程项目 · 杜诗雪</span>
+    <span>·</span>
+    <a href="../index.html">成果索引</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById("themeBtn");
+  function apply(t){document.documentElement.setAttribute("data-theme",t);
+    btn.textContent = t==="dark"?"浅色":"深色"; try{localStorage.setItem("idx-theme",t)}catch(e){}}
+  var s="light";
+  try{s=localStorage.getItem("idx-theme")|| (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}
+  apply(s);
+  btn.addEventListener("click",function(){
+    apply(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");});
+})();
+</script>
+</body>
+</html>

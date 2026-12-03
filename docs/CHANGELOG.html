@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>变更日志 · 文献缺口挖掘工具</title>
+<style>
+:root{
+  --purple:#660874; --purple-2:#8a1a9b; --purple-soft:rgba(102,8,116,.08);
+  --bg:#ffffff; --bg-2:#f7f6f8; --panel:#ffffff;
+  --ink:#161216; --ink-2:#5d5663; --ink-3:#8b8493;
+  --line:#d9d4dd; --line-2:#ece9ef;
+}
+html[data-theme="dark"]{
+  --purple:#b06ac0; --purple-2:#cf9bdc; --purple-soft:rgba(176,106,192,.14);
+  --bg:#0e0c10; --bg-2:#15121a; --panel:#141117;
+  --ink:#f3f0f5; --ink-2:#aca5b6; --ink-3:#7d7688;
+  --line:#342d3c; --line-2:#241f2a;
+}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--bg-2);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:14px;line-height:1.72;-webkit-font-smoothing:antialiased}
+a{color:var(--purple);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:10}
+.brand-mark{width:26px;height:26px;background:var(--purple);color:#fff;display:grid;place-items:center;
+  font-size:12px;font-weight:700;flex:none}
+.brand-name{font-weight:700;font-size:13px}
+.grp{font-size:11px;color:var(--ink-2);border-left:1px solid var(--line);padding-left:12px}
+.spacer{flex:1}
+.tbtn{border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:12px;
+  padding:5px 10px;cursor:pointer;font-family:inherit}
+.tbtn:hover{border-color:var(--purple);color:var(--purple)}
+.wrap{max-width:900px;margin:0 auto;padding:30px 22px 70px}
+.doc{border:1px solid var(--line);background:var(--panel);padding:34px 40px}
+.doc > *:first-child{margin-top:0}
+h1,h2,h3,h4{line-height:1.35;letter-spacing:-.01em}
+h1{font-size:23px;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+h2{font-size:17px;margin:32px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line-2)}
+h3{font-size:14.5px;margin:24px 0 8px;color:var(--purple)}
+h4{font-size:13.5px;margin:18px 0 6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 13px;padding-left:22px}
+li{margin-bottom:4px}
+li > ul,li > ol{margin-top:4px;margin-bottom:4px}
+strong{font-weight:700}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+blockquote{margin:14px 0;padding:11px 16px;border-left:3px solid var(--purple);
+  background:var(--bg-2);color:var(--ink-2);font-size:13px}
+blockquote p:last-child{margin-bottom:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+  background:var(--bg-2);border:1px solid var(--line-2);padding:1px 4px;color:var(--ink)}
+pre{margin:12px 0;padding:12px 14px;background:var(--bg-2);border:1px solid var(--line-2);
+  overflow-x:auto;line-height:1.62}
+pre code{background:none;border:0;padding:0;font-size:12px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:12.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg-2);font-weight:700;white-space:nowrap}
+tbody tr:nth-child(even){background:rgba(0,0,0,.015)}
+html[data-theme="dark"] tbody tr:nth-child(even){background:rgba(255,255,255,.022)}
+img{max-width:100%;border:1px solid var(--line);margin:8px 0}
+.foot{border-top:1px solid var(--line);margin-top:22px;padding-top:13px;font-size:11.5px;
+  color:var(--ink-3);display:flex;flex-wrap:wrap;gap:14px}
+@media (max-width:720px){ .doc{padding:24px 18px} h1{font-size:20px} .grp{display:none} }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand-mark">缺</div>
+  <div class="brand-name">变更日志</div>
+  <div class="grp">留痕</div>
+  <div class="spacer"></div>
+  <a class="tbtn" href="../index.html">← 成果索引</a>
+  <button class="tbtn" id="themeBtn">深色</button>
+</div>
+<div class="wrap">
+  <div class="doc"><h1>版本变更记录</h1>
+<blockquote>
+<p>上半部分是「当前版本对照表」，每次版本变更同步更新；下半部分是变更记录，只追加、旧记录不删改。</p>
+</blockquote>
+<h2>当前版本对照表</h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>当前版本</th>
+<th>最后更新</th>
+<th>上一版快照</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>（示例）PRD.md</td>
+<td>v0.1</td>
+<td>2026-11-28</td>
+<td>—</td>
+</tr>
+<tr>
+<td>01-需求确认清单.md</td>
+<td>v0.1</td>
+<td>2026-11-29</td>
+<td>—（首次创建，无快照）</td>
+</tr>
+<tr>
+<td>02-产品形态说明书.md</td>
+<td>v0.1</td>
+<td>2026-11-29</td>
+<td>—（首次创建，无快照）</td>
+</tr>
+<tr>
+<td>03-竞品分析报告.md</td>
+<td>v0.1</td>
+<td>2026-11-29</td>
+<td>—（首次创建，无快照）</td>
+</tr>
+<tr>
+<td>04-PRD.md</td>
+<td>v0.3</td>
+<td>2026-11-29</td>
+<td>04-PRD_v0.2_1129（v0.2 定稿；v0.1 为评审前稿）</td>
+</tr>
+<tr>
+<td>05-交互原型.html</td>
+<td>v0.2</td>
+<td>2026-11-29</td>
+<td>05-交互原型_v0.1_1129</td>
+</tr>
+<tr>
+<td>06-试用脚本.md</td>
+<td>v0.2</td>
+<td>2026-11-29</td>
+<td>06-试用脚本_v0.1_1129</td>
+</tr>
+<tr>
+<td>07-开发计划.md</td>
+<td>v0.3</td>
+<td>2026-12-02</td>
+<td>07-开发计划_v0.2_1202</td>
+</tr>
+<tr>
+<td>app/（MVP 代码）</td>
+<td><strong>v0.7</strong></td>
+<td>2026-12-03</td>
+<td>回滚基线 = git（<code>app/</code> 已入库，<code>git log --oneline -- app/</code> 可回到任一提交）</td>
+</tr>
+<tr>
+<td>tools/（交付工具）</td>
+<td>v1.0.0</td>
+<td>2026-12-03</td>
+<td>—（首次创建：docs 渲染 / 脱敏摘要 / 链接自检 / PDF 自测 / API 推送）</td>
+</tr>
+</tbody></table>
+<h2>变更记录格式</h2>
+<h2>v&lt;号&gt; — YYYY-MM-DD HH:MM</h2>
+<ul>
+<li>变更文件：</li>
+<li>变更原因：</li>
+<li>对应 dialog.md 记录：</li>
+<li>回滚方法：从 versions/ 复制 &lt;文件名&gt;<em>v&lt;上一版本号&gt;</em><MMDD> 回项目根，去掉版本与日期后缀</li>
+</ul>
+<h2>记录区</h2>
+<p>（新记录追加在下方）</p>
+<h2>v0.1 — 2026-11-29 14:36</h2>
+<ul>
+<li>变更文件：01-需求确认清单.md（新建）</li>
+<li>变更原因：完成 3 轮 / 12 题需求访谈并收敛，形成含可测验收标准的确认清单</li>
+<li>对应 dialog.md 记录：2026-11-29 14:36 需求确认·访谈收敛</li>
+<li>回滚方法：首次创建，无上一版快照；如需撤回，删除 01-需求确认清单.md 并在 dialog.md 登记原因</li>
+</ul>
+<h2>v0.1 — 2026-11-29 15:02</h2>
+<ul>
+<li>变更文件：02-产品形态说明书.md（新建）</li>
+<li>变更原因：在 01 基础上完成四种产品形态对比、三视角体验诊断与改进设计，需求方选定「C 两段探针」后落笔形态说明书</li>
+<li>对应 dialog.md 记录：2026-11-29 15:02 形态选型·C 两段探针</li>
+<li>回滚方法：首次创建，无上一版快照；如需撤回，删除 02-产品形态说明书.md 并在 dialog.md 登记原因</li>
+</ul>
+<h2>v0.1 — 2026-11-29 17:20</h2>
+<ul>
+<li>变更文件：03-竞品分析报告.md（新建）</li>
+<li>变更原因：基于 02 的形态 C，全网检索 30 个同类竞品（商业 11 / 开源 8 / 筛选工作流 2 / 发现图谱 5 / 中文生态 4），按「功能·特色·优势·怎么用·技术路线·值得学的·能改进的·来源」八项逐条落笔并标注来源可靠性等级；再重读该报告产出二维定位图、行业通用能力清单（标配 9 / 普遍做不好 8 / 真空 6）与机会清单 8 条（含「做成什么功能 + 放哪个页面 P/S 编号」），另提 R6–R10 五条修订申请</li>
+<li>对应 dialog.md 记录：2026-11-29 17:20 竞品对标·30 项与定位空位</li>
+<li>回滚方法：首次创建，无上一版快照；如需撤回，删除 03-竞品分析报告.md 并在 dialog.md 登记原因</li>
+</ul>
+<h2>v0.1 — 2026-11-29 15:08</h2>
+<ul>
+<li>变更文件：04-PRD.md（新建）</li>
+<li>变更原因：依 01-需求确认清单、02-产品形态说明书、03-竞品分析报告编制产品需求文档，落齐八块必需内容（开发目标、覆盖主要场景的用户故事、按重要程度分组的待办事项列表、完工定义 DoD、质量验收标准、主要流程、所需数据、风险与依赖），每条注明来源文件，无依据者标待确认</li>
+<li>对应 dialog.md 记录：2026-11-29 15:08 PRD 编制·独立评审·v0.2 定稿</li>
+<li>回滚方法：创建时未留快照；如需撤回，删除 04-PRD.md 并在 dialog.md 登记原因。评审前定稿已作为 versions/04-PRD_v0.1_1129.md 保留，可用于对照</li>
+</ul>
+<h2>v0.2 — 2026-11-29 15:08</h2>
+<ul>
+<li>变更文件：04-PRD.md（v0.1 → v0.2，669 → 974 行）</li>
+<li>变更原因：独立评审 Agent 按九维度（内容完整、逻辑清晰、表述严谨、场景具体、需求明确、方案合理、功能可检查、出错情况、验收主体）挑出 P-01～P-25（阻断 6 / 重要 8 / 次要 11）并给出九问回答，逐条落改：待确认清零并全部换为「值 + 推导依据 + 落点」（Q1–Q10）、任务重算为 42 项（必做 36 / 应做 2 / 后置 4，六里程碑 7-12-7-7-4-5）、异常矩阵扩至 38 条并补原子写规则、验收扩至 A1–A34、新增 §2.5 非功能需求 N1–N7 与 §11.6 机会清单八条处置表、§12 追溯矩阵拆为三张表、§13 增加 P-01～P-25 逐条对照</li>
+<li>对应 dialog.md 记录：2026-11-29 15:08 PRD 编制·独立评审·v0.2 定稿</li>
+<li>回滚方法：从 versions/ 复制 04-PRD_v0.1_1129.md 回项目根并改名为 04-PRD.md</li>
+</ul>
+<h2>v0.1 — 2026-11-29 15:27</h2>
+<ul>
+<li>变更文件：05-交互原型.html（新建，单文件 2735 行 / 176 KB）、06-试用脚本.md（新建，558 行）、screenshots/（新建，11 张交付截图 1440×940 与窄屏 760×900）</li>
+<li>变更原因：阶段五「交互原型 + 找人试用」。以 04-PRD.md v0.2 为唯一依据，做出可点击的 HTML 原型，覆盖 V0–V7 全部页面与 S0–S7 状态机（含 S2b 归位 / S5a 校对 / S5b 评审 / S5c 三选一）、三道闸门（未深抽禁导出 / 表述越界阻断 / 回验率 ≥0.90）、三类标记与主推三维准入；支持选择自备 PDF 但只登记文件名与大小、不解析正文。配套写试用脚本（任务卡 T1–T9、观察维度 O-1～O-8、量表 Q1–Q6 与开放题、问题记录表含 S1–S4 分级与四选一处置、闭环流程与已知边界表）</li>
+<li>自测情况：node 语法校验通过（8 个 script 块）；按钮探针 V0–V7 共 8 页 DEAD=0；弹窗与抽屉开-关闭环 8 项全部 closed；回归断言套件 17 条全 PASS（闸门 1/2/3 各含通过与阻断两态、T4 主推拒绝、报告六节、禁用词 0、只查看可进、缺口不足 8 进 S5c、S5c-C 解锁 V7）；Chrome 无头截图 11 张逐页点检（含窄屏 760px 与深色），据点检修 10 处：V1 统计条改 6 列、V7 题目输入框占满整行、V3 簇禁用文案补全篇数、V5 按钮文案、V2 完成态隐藏暂停、进度两列改等宽、V2 阶段卡列宽、V7 报告第五节恒输出、窄屏顶栏新增步骤下拉、已完成步骤弹窗改三出口（取消/只查看/重跑并覆盖）</li>
+<li>对应 dialog.md 记录：2026-11-29 15:27 交互原型·V0–V7 与试用脚本</li>
+<li>回滚方法：从 versions/ 复制 05-交互原型_v0.1_1129.html 与 06-试用脚本_v0.1_1129.md 回项目根，去掉版本与日期后缀</li>
+</ul>
+<h2>v0.3 — 2026-11-29 15:40</h2>
+<ul>
+<li>变更文件：04-PRD.md（v0.2 → v0.3，974 → 978 行，9 处）</li>
+<li>变更原因：原型 V1 试用反馈——导师常把一批文献整包发来，逐篇点选是真实摩擦。需求方明确选定「原型真支持解压 zip」后，按事前声明的口径同步升 PRD，避免「原型有、PRD 无」的分裂。9 处：① 文件头版本行改 v0.3 并指向 §13；② §2.1 F1 增补 <code>.zip</code> 与 E-39 引用；③ §2.3 V1 页面行增补压缩包入口；④ §3.1 US-03 标题改为「一次拖入整个文件夹或压缩包的 25 篇 PDF」并补验收；⑤ §5.4 新增 <strong>E-39 压缩包导入异常</strong>（损坏 / 加密条目 / 嵌套包 / ZIP64 / 包内无 PDF 的逐类处置与提示形态）；⑥ §6.1 格式行改为「PDF + <code>.zip</code>，只读中央目录、不解压、不读正文」；⑦ §8 新增 <strong>A35 压缩包导入</strong>（5 个构造包的验收方法）；⑧ §12.1 F1 行验收追加 A35；⑨ §11.2 新增 <strong>C9 压缩包是否解压</strong>（结论：只读中央目录；理由：解压产物与 C5「不复制原件」冲突，且需引入解压库，破坏单文件零依赖形态；本阶段无收益，正文解析由 M0-4 按路径直读原件）</li>
+<li>自测情况：改后通读 v0.3 全文，确认 E-39 / A35 / C9 编号未与既有 38 条异常、34 条验收、8 条约束冲突；§12 追溯矩阵三张表均已指向新编号</li>
+<li>对应 dialog.md 记录：2026-11-29 15:32 压缩包导入·是否支持与边界</li>
+<li>回滚方法：从 versions/ 复制 04-PRD_v0.2_1129.md 回项目根并改名为 04-PRD.md</li>
+</ul>
+<h2>v0.2 — 2026-11-29 15:40</h2>
+<ul>
+<li>变更文件：05-交互原型.html（v0.1 → v0.2，2735 → 2814 行）、06-试用脚本.md（v0.1 → v0.2，558 → 608 行）、screenshots/02_V1_导入.png（重拍）、screenshots/12_V1_压缩包导入.png（新增）</li>
+<li>变更原因：落实 04-PRD.md v0.3 的 E-39 / A35 / C9。原型新增 <code>.zip</code> 整包导入：零依赖手写 ZIP 中央目录解析（不引入 JSZip / fflate，守住单文件双击即开），只读包内文件名与未压缩大小、<strong>不解压、不读正文</strong>；兼容 ZIP64 判定、UTF-8 标志位（bit 11）优先回落 GBK、Windows 反斜杠路径归一、加密条目跳过计数、嵌套包只计数不递归、损坏包与空包给独立提示；硬上限仍为 40 篇，去重键为「文件名 + 大小」。配套改动：V1 新增第三个入口「选择压缩包」与独立 <code>#zipInput</code>，拖拽区文案改「PDF、整个文件夹或 .zip」，清单状态列区分「已登记 · 出自压缩包」并可用悬停看到来源包名。试用脚本同步：§2.2 补压缩包素材与三个包（正常 / 空 / 混装）、§4 新增 <strong>T10 压缩包整包导入</strong>（两问：正常包与坏包，观察 T10-a～T10-e）、§5 支线组合把 T10 排给 U-A、§9 已知边界表补 5 行（不解压 / <code>.rar</code>·<code>.7z</code> 不支持 / 加密不提示密码 / ZIP64 整包拒收 / 嵌套不展开）并明确「T10-a 认知错位照常计 S2」的例外、§11 截图清单改 12 张并给出第 12 张的单独拍法</li>
+<li>顺带修掉 2 处自查发现的既有问题：① V1 六项统计在<strong>未载入演示数据</strong>时仍显示「可用 25 稿 / 需 OCR 1 稿」等演示口径（自备文件与压缩包导入都会走到这条路径，会出现「队列 3 篇、可用 25 篇」的自相矛盾），改为未载入演示时这五项显示「—」；② 拖拽区只在点空白处才触发选文件，点标题文字无反应（等效死链），改为除三个按钮外点击整块都触发</li>
+<li>自测情况：node 语法校验通过（8 个 script 块）；构造 11 个压缩包场景逐一验证——正常包 3 条并忽略非 PDF 1、GBK 无标志位包中文名无乱码、加密条目 0 条且只出 1 条汇总提示、嵌套包只算外层、空包给「包内为空」、ZIP64 整包拒收并给迁移建议、Windows 反斜杠路径归一为 <code>sub/文献D.pdf</code>、损坏字节流「无法读取」、纯 PDF 单文件正常、重复包计「重复 3」、40 篇上限触发「超 40 篇上限 5」；全页按钮探针 V0–V7 共 8 页 DEAD=0、无 JS 报错；闸门回归 3/3 通过（注入「学界空白」后闸门 2 阻断、模拟回验不一致后回验率 0.83 且导出被拦）；报告六节标题齐全、观察区 2 条 / 正式 12 条不变；V1 版式 1440 与 760 两档实测三按钮同一行、无横向滚动</li>
+<li>对应 dialog.md 记录：2026-11-29 15:32 压缩包导入·是否支持与边界</li>
+<li>回滚方法：从 versions/ 复制 05-交互原型_v0.1_1129.html 与 06-试用脚本_v0.1_1129.md 回项目根，去掉版本与日期后缀；截图按需重拍</li>
+</ul>
+<hr>
+<h2>发布记录</h2>
+<h3>2026-11-29 16:00 推送至 GitHub 私有仓库</h3>
+<ul>
+<li>仓库：<code>https://github.com/dushx666/thesis-gap-miner</code>（private，默认分支 main）</li>
+<li>首次提交：<code>04ea1f9</code>，37 个文件，仓库体积约 2.7 MB</li>
+<li>入库范围：01–06 六份交付成果、README、CHANGELOG、dialog.md、CLAUDE.md、工作纪律初始化提示词、AI缺口挖掘助手开发讲义.pdf、screenshots/（12 张）、versions/（7 个快照）、tests/</li>
+<li>主动排除（写入 .gitignore，未入库）：<code>AI就业文献PDF.zip</code>（161 MB，超 GitHub 单文件 100 MB 硬限，服务端会拒收）、<code>AI就业文献PDF/</code>（58 篇 / 170 MB，他人已发表论文，属素材非成果且涉第三方版权）、<code>__MACOSX/</code>、<code>.workbuddy/</code>、<code>.claude/</code></li>
+<li>未入库说明：原始会话记录 <code>.workbuddy/projects/**/*.jsonl</code>（约 7 MB）含工具内部指令细节，不作项目资产；多轮对话的可读版本以 <code>dialog.md</code> 为准</li>
+<li>本次未改任何代码与正文，仅新增 README.md 与 .gitignore，并向 CHANGELOG、dialog.md 补记发布留痕</li>
+</ul>
+<h3>2026-11-29 16:05 仓库转为公开 + 启用 GitHub Pages</h3>
+<ul>
+<li>变更原因：需求方要求「把仓库转公开，让老师和同学都方便看到」。私有仓库他人无法访问，且私有仓库的 Pages 需付费套餐，故一并启用 Pages 提供在线预览。</li>
+<li>仓库属性：<code>private: true → false</code>，<code>visibility: PRIVATE → PUBLIC</code>。已推送的 git 历史随之公开（当前 37 个文件，无敏感内容，见下「转公开前核验」）。</li>
+<li>新增 <code>index.html</code>：项目索引首页（首屏主张 + 三步上手 + 六份成果 / 留痕清单 / 三条使用需知），单文件内联样式，支持浅色/深色切换，无外部依赖。</li>
+<li>新增 <code>.nojekyll</code>：跳过 Jekyll 处理，避免中文文件名与特殊字符被误处理。</li>
+<li>在线地址：<code>https://dushx666.github.io/thesis-gap-miner/</code>（Pages 源 = main 分支根目录）</li>
+<li>订正 6 处过期版本标注（公开后对外可见，属信息错误）：<code>05-交互原型.html</code> 的 <code>&lt;title&gt;</code>、脚本头注释、<code>PROTO.version</code>/<code>built</code>/<code>prd</code>、左栏说明、报告页脚，由「原型 v0.1 / 对齐 PRD v0.2」改为「原型 v0.2 / 对齐 PRD v0.3」；脚本头注释中「A1–A34」补为「A1–A35（A35 为压缩包导入）」</li>
+<li>README 第一节重写：由「私有仓库需付费 Pages，请下载 raw 双击」改为「① 在线直接看（Pages 地址）② 下载本地双击」，并说明仓库页不开 Pages 时只显示源码是平台行为；同时澄清「在线原型不联网」与「正式产品原文不出本机」是两件事，不冲突</li>
+<li>转公开前核验：全仓扫描邮箱 / 手机号 / 身份证号 / <code>gh*_</code> 令牌 / <code>sk-</code> 密钥 / 私钥 / 口令字段，零命中；远程文件树 37 个 blob，确认 <code>.workbuddy/</code>、<code>AI就业文献PDF/</code>（58 篇 / 170MB）、<code>AI就业文献PDF.zip</code>（161MB）、<code>__MACOSX/</code> 均未入库</li>
+<li>回滚方法：<code>gh repo edit dushx666/thesis-gap-miner --visibility private</code>（注意：已被搜索引擎或第三方抓取的内容无法收回）</li>
+</ul>
+<h2>v0.1 — 2026-12-02 21:57</h2>
+<ul>
+<li>变更文件：07-开发计划.md（新建）</li>
+<li>变更原因：依 04-PRD.md v0.3 与交互原型 v0.2 编制 MVP 开发计划，落定 22 项进验收 / 8 项缓做 / L3 降级声明 / D1–D7 任务分解 / 21 条 A 项判定 + 14 条 N/A / 三权分立执行规则</li>
+<li>对应 dialog.md 记录：2026-12-02 21:57 开发计划·MVP 边界与推理通道裁决</li>
+<li>回滚方法：首次创建，无上一版快照；如需撤回，删除 07-开发计划.md 并在 dialog.md 登记原因</li>
+</ul>
+<h2>v0.2 — 2026-12-02 22:10</h2>
+<ul>
+<li>变更文件：07-开发计划.md（v0.1 → v0.2，370 → 416 行）</li>
+<li>变更原因：<strong>技术选型纠偏</strong>。v0.1 指定 Ollama 0.40.19，实测其 Windows 包从 GitHub 直连（exit 35）与代理通道（ghfast 403 / gh-proxy 200 但资产缺失 / ggml-org release 无 Windows 资产）均不可得；改选 node-llama-cpp 3.22.4 进程内加载，并新增 GBNF 语法约束解码作为输出约束手段。同时把「估算耗时」替换为实测：PDF 解析 2.1 s/篇、扫描抽取 18.1 s/篇、合计由 ≈45 min 修正为 ≈30 min</li>
+<li>对应 dialog.md 记录：2026-12-02 22:10 推理通道就位·语法约束解码实测通过</li>
+<li>回滚方法：从 versions/ 复制 07-开发计划_v0.1_1202.md 回项目根并去后缀</li>
+</ul>
+<h2>v0.1 — 2026-12-02 22:14</h2>
+<ul>
+<li>变更文件（全部新建，共 11 个 / 1929 行）：<code>app/lib/config.mjs</code>（36）、<code>app/lib/store.mjs</code>（118）、<code>app/lib/selfcheck.mjs</code>（150）、<code>app/server.mjs</code>（295）、<code>app/start.mjs</code>（80）、<code>app/lib/ingest.mjs</code>（116）、<code>app/lib/parse.mjs</code>（249）、<code>app/lib/llm.mjs</code>（159）、<code>app/public/index.html</code>（160）、<code>app/public/styles.css</code>（170）、<code>app/public/app.js</code>（396）</li>
+<li>变更原因：按 07-开发计划.md v0.2 §6 实现 D1 地基与 D2 解析层，并配套 V0（启动自检）与 V1（导入）两个页面，形成「自检 → 建项目 → 扫描去重 → 逐页解析 → 四区段切分」可跑通的一段。约束落实：全 ESM、无新增第三方依赖（仅用已锁定的 node-llama-cpp / pdfjs-dist）、只监听 127.0.0.1、路径一律 <code>node:path</code>、<code>store.writeJson</code> 为唯一写入口（tmp → bak → rename 原子写）、<code>llm.generate</code> 为唯一模型出口（语法约束解码 + 调用计数，供 A8 检查）。V2–V7 仅留占位卡，顶栏 8 步保留但后续 disabled</li>
+<li>对应 dialog.md 记录：2026-12-02 22:14 Dev·D1+D2 实现完成</li>
+<li>回滚方法：首次创建，无上一版快照；如需撤回，删除 <code>app/</code> 目录与 <code>data/</code> 下本轮自证项目，并在 dialog.md 登记原因。<code>package.json</code> 的 scripts 已含 <code>start</code> / <code>serve</code> 指向 app，回滚时一并移除这两条</li>
+</ul>
+<h2>v0.2 — 2026-12-02 22:28</h2>
+<ul>
+<li>变更文件：<code>app/server.mjs</code>（295 → 299 行）、<code>app/lib/parse.mjs</code>（249 → 252 行）、<code>app/public/app.js</code>（396 → 407 行）；三个改前快照存 <code>versions/app_server.mjs_v0.1_1202</code>、<code>versions/app_lib_parse.mjs_v0.1_1202</code>、<code>versions/app_public_app.js_v0.1_1202</code></li>
+<li>变更原因：修主会话核验出的 3 个功能缺陷 + 1 个可读性问题。① <strong>BUG-1</strong>（阻断）表格行内页数与字数恒为 0——<code>progress</code> 事件原本不带页数字数，前端读 <code>data.numPages</code> 恒得 undefined；改为服务端随事件下发 <code>pages</code> / <code>chars</code>，前端改读 <code>data.pages ?? 0</code>。② <strong>BUG-2</strong>（阻断）底部「待解析」不递减——<code>statTotal</code> 只在清点时赋值、解析中从不更新，导致「待解析 25」与「成功 25」并存；改为进度回调内实时刷 <code>total - ok - fail</code>，<code>done</code> 时归 0。③ <strong>BUG-3</strong>（数据保真）<code>docs.json</code> 逐篇落盘时 <code>has_text_layer</code> 硬编码 <code>true</code>，中途中断会给扫描件留下「有文本层」假数据；改为透出真实 <code>has_text_layer</code> / <code>garble_ratio</code>（<code>parseBatch</code> 进度回调补齐这两个字段），落盘即真值，整批汇总回填降为兜底。④ <strong>BUG-4</strong>（可读性）33 条跳过项挤成一段连续文字；改为 <code>&lt;details&gt;&lt;summary&gt;已跳过 33 项：本次只清点了前 25 篇（单批上限 25 篇，点击展开完整清单）&lt;/summary&gt;</code> + 内部每行一个文件名</li>
+<li>实测自证：三文件 <code>node --check</code> 全 OK；重启服务后 <code>POST /api/parse</code> 抓 SSE 原文，第一条 <code>progress</code> 为 <code>{&quot;index&quot;:0,...,&quot;status&quot;:&quot;parsing&quot;,&quot;pages&quot;:0,&quot;chars&quot;:0}</code>、首条 <code>status:&quot;ok&quot;</code> 为 <code>{&quot;...&quot;,&quot;pages&quot;:47,&quot;chars&quot;:42993}</code>；25 篇全量 <code>done</code> 为 <code>{&quot;ok&quot;:25,&quot;failed&quot;:0,&quot;elapsedMs&quot;:12758}</code>（13.1 s 墙钟）；无头 Chrome 走完「新建项目 → 侧栏第 2 步 → 清点目录 → 开始解析」后截图确认行内显示「成功 · 47 页 · 42993 字」、底部 <code>待解析 0 / 成功 25 / 失败 0</code>、跳过区折叠为一行且展开后 33 条逐行；落盘复核 25 篇 <code>garble_ratio</code> 均为数值、其中 1 篇 <code>has_text_layer:false</code>（N01 扫描件），假数据问题消除</li>
+<li>顺带清理：删除自证空壳项目 <code>data/自证-122-…</code>。<strong>执行事故</strong>：删除时用 <code>ls data/ | grep &#39;^UI自证-&#39;</code> 匹配目录名（实际为小写 <code>ui自证-…</code>）未命中，变量为空导致 <code>rm -rf data/</code> 连带删除了两个真实项目目录；已用源 PDF 全量重建 <code>data/ai-与就业-开题项目-20261202142747</code>（25 篇清点 + 25 篇解析成功，<code>has_text_layer:false</code> 1 篇、<code>garble_ratio</code> 25 篇数值），内容无损，但原两个项目目录的 id 与时间戳不可恢复</li>
+<li>对应 dialog.md 记录：2026-12-02 22:28 缺陷修复·D1+D2 四项</li>
+<li>回滚方法：从 versions/ 复制 <code>app_server.mjs_v0.1_1202</code> → <code>app/server.mjs</code>、<code>app_lib_parse.mjs_v0.1_1202</code> → <code>app/lib/parse.mjs</code>、<code>app_public_app.js_v0.1_1202</code> → <code>app/public/app.js</code>，重启 <code>node app/server.mjs</code></li>
+</ul>
+<h2>v0.3 — 2026-12-02 22:35</h2>
+<ul>
+<li>变更文件：07-开发计划.md（v0.2 → v0.3）</li>
+<li>变更原因：<strong>验收口径内部不一致纠正</strong>。§7.2 标题记「19 条」而表内实为 21 行；§7.3 记「14 条 N/A」却把 A21/A26/A27/A29/A32/A34 六项口径写为「判」——同一项既列 N/A 又称判定，Test 与 Accept 会按标题取数而漏判。重排为「27 条进判定 / 8 条 N/A」，并加「27 + 8 = 35 = A1–A35 全覆盖」自检行；判定式本身未改一字</li>
+<li>对应 dialog.md 记录：2026-12-02 22:35 验收口径纠偏·D1-D2 缺陷修复验收</li>
+<li>回滚方法：从 versions/ 复制 07-开发计划_v0.2_1202.md 回项目根并去后缀</li>
+</ul>
+<h2>v0.3 — 2026-12-02 23:12</h2>
+<ul>
+<li>变更文件（3 新建 + 4 修改）：<code>app/lib/span.mjs</code>（241）、<code>app/lib/extract.mjs</code>（444）、<code>app/lib/terrain.mjs</code>（330）三个新建；<code>app/server.mjs</code>（299 → 629）、<code>app/public/index.html</code>（160 → 301）、<code>app/public/app.js</code>（407 → 1112）、<code>app/public/styles.css</code>（170 → 233）四个修改；改前快照 <code>versions/app_server.mjs_v0.2_1203</code>、<code>versions/app_public_{index.html,app.js,styles.css}_v0.2_1203</code></li>
+<li>变更原因：按 07-开发计划.md v0.3 §6 实现 D3（扫描抽取）与 D4（span 回定位 + 地形图 + 深抽），并接上 V2 扫描 / V3 地形图与圈选 / V4 校对三个页面，形成「解析 → 八字段扫描 → 聚簇与三类标记 → 圈选 → 七字段深抽 → 人工校对」可跑通的一段。四个新接口：<code>POST /api/scan</code>（SSE：start/progress/markers/done，逐篇落 <code>scan.partial.json</code>）、<code>GET /api/scan</code>、<code>POST /api/deep</code>（SSE：start/progress/done，逐篇落 <code>deep/&lt;doc_id&gt;.json</code>）、<code>GET /api/deep</code>；另加 <code>POST /api/deep/edit</code> 承接 V4 的三选一人工校对写入 <code>user_edited</code>。约束落实：不改上游接口签名、所有落盘走 <code>writeJson()</code>、所有模型调用走 <code>llm.generate()</code>（语法约束解码）、不新增 npm 依赖、只监听 127.0.0.1</li>
+<li>自证情况：① 12 个 <code>.mjs</code> 与 <code>app.js</code> 全部 <code>node --check</code> 通过；② <code>span.mjs</code> 30 条真实引文定位 30/30（exact 29 / fuzzy 1）、跨页拆条 1 条、切片归一不一致 0；③ <code>POST /api/scan</code> 3 篇子集：<code>start {total:3}</code> → 3 条 <code>progress</code>（38 s / 36 s / 43 s，score 均 4、orphan 均空）→ <code>done {ok:3,failed:0,elapsedMs:135407}</code>；④ 24 篇全量：<code>start {total:24,skipped:1}</code>（跳过 1 篇无文本层扫描件）→ <code>done {ok:24,failed:0,skipped:1,markers:2,elapsedMs:791462}</code>（13 分 11 秒，单篇均 31.3 s），汇总 <code>docs_with_limitation 11 / 6 簇 / 2 条雷同标记</code>，<code>score</code> 分布 4 分 10 篇、3 分 1 篇、2 分 9 篇、0 分 4 篇；⑤ <code>POST /api/deep</code> 2 篇：<code>progress 1</code> 95 997 ms（dropped 4 / low 1）、<code>progress 2</code> 52 461 ms（dropped 1 / low 0）、<code>done {ok:2,failed:0,elapsedMs:148617}</code>；⑥ 无头 Chrome 截 V2/V3/V4 三页，<code>title</code> 为 <code>MVP v0.3</code>、<code>clusterCards 6</code>、<code>markerCards 2</code>、刷新后 <code>railActive</code> 正确，唯一 console 报错为浏览器自动请求 <code>favicon.ico</code> 的 404（静态白名单只放行 <code>/</code>、<code>/index.html</code>、<code>/app.js</code>、<code>/styles.css</code>）</li>
+<li>已知偏差（如实登记）：24 篇全量时模型聚类返回不合规（<code>cluster_error {code:&quot;E-CLUSTER&quot;}</code>），已按设计走确定性兜底，簇名为「方法：计量回归（1）/（2）」这类方法维分组而非语义主题；4 篇分数 0（八字段多数为空）、9 篇存在 <code>orphan_fields</code>，均为 L3 3B 模型能力上限所致，按硬规则置 <code>null</code> 不补全</li>
+<li>对应 dialog.md 记录：2026-12-02 23:12 Dev·D3+D4 实现完成（nullable schema 裁决）</li>
+<li>回滚方法：从 versions/ 复制 <code>app_server.mjs_v0.2_1203</code> → <code>app/server.mjs</code>、<code>app_public_index.html_v0.2_1203</code> → <code>app/public/index.html</code>、<code>app_public_app.js_v0.2_1203</code> → <code>app/public/app.js</code>、<code>app_public_styles.css_v0.2_1203</code> → <code>app/public/styles.css</code>，删除 <code>app/lib/{span,extract,terrain}.mjs</code> 与 <code>data/*/deep/</code>，重启 <code>node app/server.mjs</code></li>
+</ul>
+<h2>v0.4 — 2026-12-02 23:58</h2>
+<ul>
+<li>变更文件（6 新建 + 6 修改，另 3 张截图）：新建 <code>app/lib/gaps.mjs</code>（578 行）、<code>app/lib/topics.mjs</code>（232）、<code>app/lib/guard.mjs</code>（87）、<code>app/lib/verify.mjs</code>（101）、<code>app/lib/report.mjs</code>（253）、<code>app/lib/docx.mjs</code>（242）；修改 <code>app/server.mjs</code>（629 → 1227）、<code>app/public/index.html</code>（301 → 411）、<code>app/public/app.js</code>（1112 → 1730）、<code>app/public/styles.css</code>（233 → 309）、<code>app/lib/llm.mjs</code>（159 → 218）、<code>app/lib/extract.mjs</code>（444 → 629）；新增 <code>screenshots/16_V5_缺口评审台_MVP.png</code>、<code>17_V6_选题_MVP.png</code>、<code>18_V7_报告_MVP.png</code>。改前快照：<code>versions/app_server.mjs_v0.3_1203</code>、<code>versions/app_public_{index.html,app.js,styles.css}_v0.3_1203</code>、<code>versions/app_lib_{llm,report,docx,verify,extract,config}.mjs_v0.3_1203</code></li>
+<li>变更原因：D5 判缺 + D6 成题与导出落地，并把 V5/V6/V7 接进主链。<strong>七处缺陷修复</strong>：① 前端切视图即崩——<code>showView()</code> 仍引用已删的 <code>#view-pending</code> / <code>#pendingTitle</code>，改为 <code>VIEWS</code> 白名单 + 未知 id 回落 v0；② 闸门判定顺序错误——原代码先判闸门 1 兜底再判闸门 2/3，导致「闸门 1 未过」时绝对化词与回验不足永远判不到，改为 <code>hardBlocked</code>（wording/verify）优先、一律 422；③ <code>observe:true</code> 无处生效——前端两个「导出观察清单」入口打不通，改为 <code>fallback = !depth.pass || observe === true</code>，页眉按闸门 1 状态分「未深抽·仅供参考」/「观察清单·仅供参考」；④ 观察清单永远出不了 docx——<code>auditSections()</code> 对兜底件也要求 7 节齐，必然 E-22 退 md，改为 <code>requireAllSections: !fallback</code>（占位符检查仍保留）；⑤ 回验率 175%——<code>verify.mjs</code> 先用 <code>poolDetails</code> 重算 verified/degraded/flagged 再算 rate，分母取「弃用前的池内条数」；⑥ 深抽 3/8 失败（E-17）——<code>llm.mjs</code> 新增 <code>salvageJson()</code>，语法约束解码在 maxTokens 用尽时留下的是合法前缀，回溯切点补括号后再解析，不再整篇作废；⑦ G1 混入提示词回显——3B 把 schema 说明当字段值吐回（「作者自陈的未来研究方向，最多 3 条」），<code>gaps.mjs</code> 加 <code>ECHO_PATTERNS</code> 过滤并计入 <code>stats.filtered_echo</code></li>
+<li>自证情况（七项）：① <code>node --check</code> 覆盖 12 个 <code>.mjs</code> + <code>app.js</code>，全 OK；② 深抽 8 篇：首轮 8 篇 5 成 3 败（总 1 369 517 ms），<code>salvageJson</code> 上线后重跑 3 篇全部 ok（145 343 / 136 337 / 123 924 ms，合计 405 727 ms），现 <code>deep/</code> 8 篇全 ok；③ <code>POST /api/gaps</code>：候选 17 → 去重 17 → 池 5 / 观察区 12，<code>by_type_pool</code> G3 4 + G5 1，<code>merges 0</code>、<code>span_limited 0</code>、<code>filtered_echo 1</code>、<code>errors []</code>；④ <code>POST /api/topics</code>：3 条（<code>shortfall {need:5,got:3,missing:2}</code>），主推 TOP-001，综合 4.65 / 4.25 / 4.00；⑤ 闸门三连：注入「首次/尚无人/空白」→ 422 <code>gate:&quot;wording&quot;</code>，<code>hits</code> 精确指到 GAP-011/012/013；改坏 3 条原句 → 422 <code>gate:&quot;verify&quot;</code>，回验率 40.0%（通过 2 / 降级 3 / 分母 5）；闸门 1 未过 → 200 但只出 <code>*_观察清单.docx</code>，<code>header:&quot;未深抽·仅供参考&quot;</code>、<code>fallback_only:true</code>；还原后复检 rate 回到 1；⑥ docx：观察清单 8 951 字节 / 8 个部件 / <code>zipfile.testzip()</code> 返回 None；7 节件 19 377 字节 / 83 段 / 10 个标题 / 全部 stored（<code>compress_type 0</code>），Word COM 打开成功（83 段、13 页、2 372 字）；⑦ 无头 Chrome（CDP）截 V5/V6/V7：V5 统计条 5/12/1/0/0，S5c 三列实测 <code>grid-template-columns: 368.7 368.7 368.7</code>、②「放宽准入」因观察区无强/中条目而 disabled；V6 顶部黄条「已生成 3 条选题（不足 5 条）」+ 3 张卡（PICOT 五行、三维评分条、主推标记）；V7 闸门灯 1 红 2 绿 3 绿、封面 4 字段带回、7 节折叠、导出区两按钮与 3 个产物</li>
+<li>已知偏差（如实登记）：<strong>池内只有 5 条，未达闸门 1 的 8 条</strong>，完整报告导出被拦、只能出观察清单——G3 要求簇内方法 100% 同值（24 篇 6 簇仅 4 簇满足）、G4 无 ≥70% 样本集中、G1 十条全是单篇自陈，均落在观察区；S5c ②「放宽准入」因此禁用，正路是 ① 追加文献。选题 3 条（差 2 条）同源。首轮深抽失败的 3 篇是在修复前的进程上跑的，重跑口径见上</li>
+<li>对应 dialog.md 记录：2026-12-02 23:58 Dev·D5+D6 实现完成与七处缺陷修复</li>
+<li>回滚方法：从 <code>versions/</code> 复制 <code>app_server.mjs_v0.3_1203</code> → <code>app/server.mjs</code>、<code>app_public_{index.html,app.js,styles.css}_v0.3_1203</code> → <code>app/public/</code>、<code>app_lib_{llm,report,docx,extract,verify,config}.mjs_v0.3_1203</code> → <code>app/lib/</code>，删除 <code>app/lib/{gaps,topics,guard}.mjs</code> 与 <code>data/*/gaps.json|topics.json|report/</code>，重启 <code>node app/server.mjs</code></li>
+</ul>
+<h2>v0.5 — 2026-12-03 01:51</h2>
+<ul>
+<li>变更文件（1 新建 + 9 修改，约 5 900 行）：新建 <code>app/lib/align.mjs</code>（323 行，<code>alignToLabels</code> 供 DEF-001 与 DEF-005 共用）；修改 <code>app/lib/parse.mjs</code>（252 → 284）、<code>app/lib/extract.mjs</code>（629 → 756）、<code>app/lib/terrain.mjs</code>（330 → 363）、<code>app/lib/gaps.mjs</code>（578 → 685）、<code>app/lib/topics.mjs</code>（232 → 251）、<code>app/lib/report.mjs</code>（253 → 268）、<code>app/server.mjs</code>（1227 → 1281）、<code>app/public/app.js</code>（1730 → 1736）、<code>app/lib/config.mjs</code>（36 → 41）</li>
+<li>变更原因：修复 <code>08-缺陷登记.md</code> 中 DEF-001/002/004/005/006/007 六条（DEF-003 已关闭不动），把池内缺口从 5 条提升到 ≥8 条并走通闸门 1 → 7 节报告与 5 条选题。按登记的顺序逐层改：① <strong>解析层</strong>（DEF-006 a）：<code>splitSections</code> 增设 <code>limitations</code> 段（按句定位「局限性/不足/未来研究」段，中文期刊多不立标题），<code>conclusion</code> 去掉 1800 字硬截断（新 <code>maxCharsConclusion 12000</code>），<code>limitations</code> 上限 3000；② <strong>扫描预算</strong>（DEF-006 b/c）：<code>scanInput</code> 改三段预算（摘要 600 + 结论前段 800 + 局限段 700，局限段空则 <code>tail(conclusion, 700)</code>），<code>limitation_quote</code> 定义收紧为「本研究自陈的不足」，代码加 <code>SELF_REF × LIMIT_PRED</code>（谓语须在指代之后）双判据并排除「放宽/突破」与「揭示/证明」类成绩型谓语；③ <strong>方向归位</strong>（DEF-001）：扫描尾段用 <code>alignToLabels({items,kMin:4,kMax:6})</code> 把 <code>conclusion_dir</code> 归为 4–6 个方向，落 <code>scan.directions</code> 并回填 <code>items[].direction_label</code>；④ <strong>判缺合并</strong>（DEF-005）：G1 先按主题归并（2–5 主题、代表句取最长、主题名进 basis），再同簇同类型规则合并、同类型 2-gram Jaccard ≥0.70 语义兜底，<code>stat.merges</code> 记三层合计；⑤ <strong>blank 逐簇</strong>（DEF-002）：改为逐簇判定（members ≥6、entries.length === 1、排除 <code>(未标注)</code>/「其他」、同值篇数 === 簇篇数）；⑥ <strong>统计桶</strong>（DEF-004）：<code>distOf</code> 把空值计入 <code>(未标注)</code> 桶，<code>markersOf</code> 方向优先分组；⑦ <strong>观察区字段</strong>（DEF-007）：<code>support_docs</code> 由数值改为篇目 id 数组并另落 <code>support_count</code>，<code>topics/report/server/前端</code> 四处消费点统一读 <code>support_count</code>。<strong>schema 禁忌沿用</strong>：不用 <code>anyOf:[string,null]</code>（3B 会稳定输出全 null），用纯 string + 提示词「没有就留空」+ 代码把空串收敛为 null</li>
+<li>实测自证（全量重跑 24 篇扫描，旧 <code>scan.json</code> / <code>gaps.json</code> / <code>topics.json</code> 均留 <code>.bak-v0.5</code>；8 篇深抽为当前代码版本，<code>elapsedMs 951377</code>）：<strong>DEF-006</strong>：<code>PARSE.limitations_nonempty 2</code>（7c00f7b0aa35:161、d409ace5629b:413）、<code>conclusion_len_eq_1800 0/25</code>、长度区间 0–9218；扫描 <code>limitation_found 13 / limitation_rejected 11 / policy_rejected 5</code>（13+11=24）；深抽 6 条局限逐条 quote 均为真局限（样本覆盖有限 / 样本时间跨度 / 样本覆盖范围 / 早期数据缺关键变量 / 数据可得性受限 / 测度方法适用范围有限），真局限率 6/6，<code>limitations_fallback_docs 3</code>、<code>limitation_rejected_total 7</code>。<strong>DEF-001</strong>：<code>directions_fallback false</code>，6 个方向 d1 11 / d2 4 / d3 2 / d4 2 / d5 2 / d6 2，合计 23 = <code>conclusion_dir</code> 非空 23；⚡ 冲突 0，已在报告审计附录新增「结论方向分布」行写明「本批未见方向对立，故无 G2 缺口」，不静默为 0。<strong>DEF-004</strong>：<code>method_dist {计量回归14,(未标注)5,实验2,准实验2,混合方法1}</code> Σ=24、<code>sample_dist {其他7,企业6,(未标注)5,学生4,区域1,员工/管理者1}</code> Σ=24。<strong>DEF-002</strong>：<code>blank 0</code>，本批 6 簇为 c1 8 篇（方法 4/2/1/1）、c2 4、c3 4、c4 3、c5 3、c6 2，无簇同时满足「≥6 篇且 100% 同值」，故按规则不触发（该规则未被放宽）。<strong>DEF-005</strong>：<code>merges 2</code>（<code>merged_by_topic 5 / by_rule 1 / by_similar 1</code>），G3 同簇重复已 0，<code>dup_same_cluster_type []</code>。<strong>DEF-007</strong>：<code>observed[]</code> 3 条全为 id 数组、<code>length===1</code> 占 3/3、池内全数组、<code>support_count</code> 与数组长度一致。<strong>总链</strong>：<code>POST /api/gaps</code> → 候选 14 / 合并后 12 / 池 <strong>9</strong> / 观察 3，<code>by_type_pool {G1:2,G2:0,G3:3,G4:2,G5:1,G6:1}</code>，<code>errors []</code>；<code>POST /api/topics</code> → <strong>5 条选题，shortfall 0</strong>，主推 TOP-003「劳动力 · 人工智能」的机制检验（综合 4.65，三维 5/4/5）；<code>POST /api/report/preview</code> → 闸门 1/2/3 全绿（深抽 8、池 9；绝对化词 0；回验 9/9=100%），7 节齐（研究背景 / 文献格局 / 缺口论证 / 研究问题 / 方法路径 / 预期贡献 / 风险与对策）；<code>POST /api/report/export</code> → 完整报告 docx 22 845 B（<code>fallback_only false</code>，非观察清单兜底）</li>
+<li>顺带修正：G1 无簇归属导致 D6 选题名退化为「『未分簇』的局限突破研究」且两条同名——<code>gaps.mjs</code> 为 G1 补落 <code>topic</code> 字段，<code>topics.mjs</code> 按局限主题聚合与命名，现两条分别为「数据可得性受限」「样本覆盖有限」</li>
+<li>已知偏差（如实登记）：① 深抽仅 8 篇，语料只产出 6 条自陈局限，未达登记「抽样 10 条」的样本量，真局限率按 6/6 报；② 池内 2 条 G1 的 <code>cluster_ref</code> 均为 null（按主题归并，本就不属单一簇），「同簇同类型至多 1 条」只对 G3–G6 适用，自证脚本已按此口径统计；③ DEF-002 本批不触发，非「已修复到能产出 blank」，而是无簇满足触发条件</li>
+<li>对应 dialog.md 记录：2026-12-03 01:51 Dev·六条缺陷修复与全链重跑</li>
+<li>回滚方法：本轮未留代码快照（v0.4 后 <code>app/</code> 尚未纳入 git，无法取改前版本）；如需回滚，按上列七层逐项反改，并把 <code>data/ai-与就业-开题项目-20261202145513/</code> 下的 <code>scan.json.bak-v0.5</code>、<code>gaps.json.bak-v0.5</code>、<code>topics.json.bak-v0.5</code> 恢复为正式文件后重启服务。建议下一轮把 <code>app/</code> 与 <code>data/</code> 的产物结构纳入版本管理，避免再次出现「改了但无基线可回」</li>
+</ul>
+<h2>v0.6 — 2026-12-03 02:31（按产物时间戳推定，本条为事后补记）</h2>
+<blockquote>
+<p>补记说明：本轮改动当时未写入 CHANGELOG，是登记纪律的一次失守。此条依据 <code>08-缺陷登记.md</code> 的 v0.6 复核节与 <code>data/ai-与就业-开题项目-20261202145513/</code> 落盘 JSON 的实测值回填，<strong>没有改前快照可用于精确统计行数</strong>，故只写可复核的事实，不编造行数。</p>
+</blockquote>
+<ul>
+<li>变更文件：<code>app/lib/extract.mjs</code>（扫描 schema 增两个 quote 字段 + 回跳）、<code>app/lib/span.mjs</code>、<code>app/lib/gaps.mjs</code>（证据取字段级 span、机制词表、G1 归并策略）、<code>app/lib/verify.mjs</code>（evidence 带 <code>field_category</code>）、<code>app/server.mjs</code>、<code>app/public/app.js</code></li>
+<li>变更原因：修 DEF-018（扫描层五类字段无 span，PRD §6.2「无 span 即置 null」未执行）、DEF-008（G3 丢单一性）、DEF-009（G1 强制归并造假共识）、DEF-011（机制词表漏裸「机制」），部分修 DEF-019（闸门 3 只验回跳不验语义）</li>
+<li>自证情况（读落盘 JSON 实证，非采信汇报）：① <code>span_keys = [conclusion_quote, limitation_quote, method_quote, sample_quote]</code>，键数 4 达标；② <code>method_type_with_span 17 / without 0</code>、<code>sample_with_span 9 / without 0</code>、<code>sample_suspect_count 0</code>；③ <code>merged_by_topic 0</code>、<code>merged_topic_split_back 0</code>，G1 七条全部落观察区且 <code>sup=1</code>；④ <code>MECHANISM_WORDS</code> 已含「机制/渠道/路径」，新增 <code>g5_evidence_conflict</code> 计数 = 3（真正拦下 3 次）；⑤ <code>semantic_check {total:10, passed:10, failed:0}</code>；⑥ 复核方独立对 10 条缺口 × 25 条 evidence 逐条调 <code>locate()</code> 回跳，<code>exact</code> 25 / <code>fuzzy</code> 0 / 失败 0 / 页码不一致 0，成功率 100%</li>
+<li>关键结果（本条最重要）：池内从 9 条<strong>如实回落至 3 条</strong>，<code>admission_relaxed=false</code>、<code>g1_future_rejected=7</code>。这是「宁可池不足，不要假共识」的正确取舍，代价是闸门 1 真实未通过（3 &lt; 8），后续必须靠扩语料解决，不得靠放宽阈值解决</li>
+<li>已知偏差（如实登记）：DEF-019 只算部分修 —— <code>semantic_check</code> 验的是「evidence 来自哪个字段」，而不是「evidence 是否支持这句话」。GAP-010 用 <code>findings</code> 判定、证据也是 <code>findings</code> 类别，两边一起错就互相印证放行。该问题拆成 DEF-023 继续跟，未在本轮关闭</li>
+<li>对应 dialog.md 记录：2026-12-03 Defect·v0.6 复核（地基已修好，但引出 DEF-023）</li>
+<li>回滚方法：无代码基线可回。如需回到 v0.5 行为，须逐项反改上述五个文件，并把 <code>data/ai-与就业-开题项目-20261202145513/</code> 下 <code>.bak-v0.5</code> 系列恢复为正式文件后重跑。<strong>该「无基线可回」的状态在 v0.7 已终结</strong>（<code>app/</code> 已纳入 git）</li>
+</ul>
+<h2>v0.7 — 2026-12-03 14:49</h2>
+<ul>
+<li>变更文件：<code>app/server.mjs</code>（补 <code>DEEP</code> 导入 + <code>deepTargets()</code> 上限改为 <code>Math.min(DEEP.maxDocs, DEEP_HARD_MAX)</code>；导出端点两处页眉字面量合并为单一来源 <code>exportHeader</code>）、<code>app/lib/gaps.mjs</code>（<code>mergeG1ByTopic()</code> 归并分支补回 <code>field</code>；<code>EVIDENCE_ALLOWED</code> 的 G2/G6 对齐 §6.1 规格）、<code>app/lib/report.mjs</code>（页眉按实际卡点分档；<code>fallback_sections</code> 改为「池内条目 + 观察区附录」）、<code>tools/push-api.mjs</code>（提交信息改读本地 HEAD + 空改动守卫）、<code>tools/make-summary.mjs</code>（<code>--dir=</code> 改为位置参数；补 <code>excluded_no_text_layer</code>）</li>
+<li>变更原因：接「方案 A —— 追加同主题文献后重跑」这条正路，不动任何判定阈值。语料由 <strong>25 篇扩到 58 篇</strong>，同时修掉三处「配置改了、消费端没接上」的断点（DEF-032 深抽篇数、DEF-033 证据白名单与 <code>field</code> 丢失、DEF-034 降级出口话术与内容）</li>
+<li>语料口径（必须在报告里写清，否则会被问「给你 58 篇为什么只分析 38 篇」）：<code>docs.json</code> 58 条，其中 <strong>20 条 <code>parse.has_text_layer === false</code></strong>（纯图像扫描件，抽取不到文本层，非解析失败、非人工剔除），实际可扫 <strong>38 篇</strong>，深抽 <strong>12 篇</strong>。本机无 OCR 工具链（<code>tesseract</code> / <code>pytesseract</code> / <code>easyocr</code> 均不可用），该 20 篇本轮未纳入，登记为语料上限而非代码缺陷</li>
+<li>实测自证（新旧产物对照，均读落盘 JSON，非采信汇报）：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>v0.6（25 篇语料）</th>
+<th>v0.7（58 篇语料）</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>可扫篇数</td>
+<td>24</td>
+<td><strong>38</strong></td>
+<td>扩语料</td>
+</tr>
+<tr>
+<td>深抽篇数</td>
+<td>8</td>
+<td><strong>12</strong></td>
+<td>修 DEF-032 后取满 <code>DEEP.maxDocs</code></td>
+</tr>
+<tr>
+<td>池内缺口</td>
+<td>3</td>
+<td><strong>6</strong></td>
+<td>仍未达闸门 1 的 8 条</td>
+</tr>
+<tr>
+<td>缺口类型覆盖</td>
+<td>仅 G3/G5 两类</td>
+<td><strong>G1/G2/G3/G5/G6 五类</strong></td>
+<td><code>by_type_pool {G1:1,G2:1,G3:2,G4:0,G5:1,G6:1}</code></td>
+</tr>
+<tr>
+<td>闸门 3 语义校验</td>
+<td>3/6 pass（回验率 0.50）</td>
+<td><strong>6/6 pass（回验率 1.00）</strong></td>
+<td>修 DEF-033 后</td>
+</tr>
+<tr>
+<td>选题条数</td>
+<td>3</td>
+<td><strong>5</strong></td>
+<td>TOP-001～005</td>
+</tr>
+</tbody></table>
+<ul>
+<li>三闸门最终判定（读 <code>gaps.json</code> / <code>report</code> 产物）：<strong>闸门 1 未通过</strong>（池 6 条 &lt; 8 条，深抽 12 篇 ≥1 已达标）／<strong>闸门 2 通过</strong>（<code>admission_relaxed === false</code>，绝对化词 0 命中）／<strong>闸门 3 通过</strong>（回验率 1.00 ≥ 0.90）。按 04-PRD §3.5 S5c 选 <strong>(c)</strong>（池 6 条正落在规格的 5–7 区间）导出降级交付物：<code>report/生成式人工智能对劳动力薪资的影响机制研究_202612030649_观察清单.docx</code>（11 172 B，页眉「缺口不足·非完整报告」，正文 23 段，含 6 条池内缺口逐条证据原句与 PDF 页码）</li>
+<li>已知偏差（如实登记）：① <strong>池 6 条未达 8 条</strong>，G4（样本对象空白）为 0 是数据事实不是代码缺陷——六个簇内最集中的样本类别只占 13%–40%，全部达不到「≥3 篇且 ≥70%」的判据（DEF-010），不因此下调阈值；② 观察区 6 条（G1×4、G5×2）均为单篇支撑，按 DEF-007 口径不进池，不拿单篇凑多篇共识；③ 20 篇无文本层文献未纳入，语料仍有扩展空间</li>
+<li>顺带修正：<code>tools/push-api.mjs</code> 原把 v0.6 提交信息硬编码，重跑会把新改动挂到旧说明下；<code>tools/make-summary.mjs</code> 里的 <code>node app/pipeline.mjs --dir=...</code> 是同类错误的第 5 次出现，且该文件生成的摘要会随交付发给老师，老师照抄必失败，已改为两个位置参数并加注释</li>
+<li>新增缺陷登记：DEF-032（深抽篇数写死字面量 8）、DEF-033（G2/G6 白名单错位 + G1 归并丢 <code>field</code>）、DEF-034（降级出口话术说反原因 + 观察清单丢池内条目），台账合计 <strong>34 条</strong>，其中阻断级 <strong>8 条</strong></li>
+<li>对应 dialog.md 记录：2026-12-03 14:49 Dev·方案 A 扩语料重跑与闸门 3 修复</li>
+<li>回滚方法：<code>app/</code> 已纳入 git，<code>git diff 39432eb -- app/</code> 可逐行核对本轮全部代码改动；产物侧退出旧状态读 <code>data/ai-与就业-开题项目-v0-7-20261203053750/*.json.bak</code>（原子写保留的上一版）</li>
+</ul>
+</div>
+  <div class="foot">
+    <span>清华大学 MEM · 论文方法课程项目 · 杜诗雪</span>
+    <span>·</span>
+    <a href="../index.html">成果索引</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById("themeBtn");
+  function apply(t){document.documentElement.setAttribute("data-theme",t);
+    btn.textContent = t==="dark"?"浅色":"深色"; try{localStorage.setItem("idx-theme",t)}catch(e){}}
+  var s="light";
+  try{s=localStorage.getItem("idx-theme")|| (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}
+  apply(s);
+  btn.addEventListener("click",function(){
+    apply(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");});
+})();
+</script>
+</body>
+</html>

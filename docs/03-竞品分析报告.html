@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 竞品分析报告 · 文献缺口挖掘工具</title>
+<style>
+:root{
+  --purple:#660874; --purple-2:#8a1a9b; --purple-soft:rgba(102,8,116,.08);
+  --bg:#ffffff; --bg-2:#f7f6f8; --panel:#ffffff;
+  --ink:#161216; --ink-2:#5d5663; --ink-3:#8b8493;
+  --line:#d9d4dd; --line-2:#ece9ef;
+}
+html[data-theme="dark"]{
+  --purple:#b06ac0; --purple-2:#cf9bdc; --purple-soft:rgba(176,106,192,.14);
+  --bg:#0e0c10; --bg-2:#15121a; --panel:#141117;
+  --ink:#f3f0f5; --ink-2:#aca5b6; --ink-3:#7d7688;
+  --line:#342d3c; --line-2:#241f2a;
+}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--bg-2);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:14px;line-height:1.72;-webkit-font-smoothing:antialiased}
+a{color:var(--purple);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:10}
+.brand-mark{width:26px;height:26px;background:var(--purple);color:#fff;display:grid;place-items:center;
+  font-size:12px;font-weight:700;flex:none}
+.brand-name{font-weight:700;font-size:13px}
+.grp{font-size:11px;color:var(--ink-2);border-left:1px solid var(--line);padding-left:12px}
+.spacer{flex:1}
+.tbtn{border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:12px;
+  padding:5px 10px;cursor:pointer;font-family:inherit}
+.tbtn:hover{border-color:var(--purple);color:var(--purple)}
+.wrap{max-width:900px;margin:0 auto;padding:30px 22px 70px}
+.doc{border:1px solid var(--line);background:var(--panel);padding:34px 40px}
+.doc > *:first-child{margin-top:0}
+h1,h2,h3,h4{line-height:1.35;letter-spacing:-.01em}
+h1{font-size:23px;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+h2{font-size:17px;margin:32px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line-2)}
+h3{font-size:14.5px;margin:24px 0 8px;color:var(--purple)}
+h4{font-size:13.5px;margin:18px 0 6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 13px;padding-left:22px}
+li{margin-bottom:4px}
+li > ul,li > ol{margin-top:4px;margin-bottom:4px}
+strong{font-weight:700}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+blockquote{margin:14px 0;padding:11px 16px;border-left:3px solid var(--purple);
+  background:var(--bg-2);color:var(--ink-2);font-size:13px}
+blockquote p:last-child{margin-bottom:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+  background:var(--bg-2);border:1px solid var(--line-2);padding:1px 4px;color:var(--ink)}
+pre{margin:12px 0;padding:12px 14px;background:var(--bg-2);border:1px solid var(--line-2);
+  overflow-x:auto;line-height:1.62}
+pre code{background:none;border:0;padding:0;font-size:12px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:12.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg-2);font-weight:700;white-space:nowrap}
+tbody tr:nth-child(even){background:rgba(0,0,0,.015)}
+html[data-theme="dark"] tbody tr:nth-child(even){background:rgba(255,255,255,.022)}
+img{max-width:100%;border:1px solid var(--line);margin:8px 0}
+.foot{border-top:1px solid var(--line);margin-top:22px;padding-top:13px;font-size:11.5px;
+  color:var(--ink-3);display:flex;flex-wrap:wrap;gap:14px}
+@media (max-width:720px){ .doc{padding:24px 18px} h1{font-size:20px} .grp{display:none} }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand-mark">缺</div>
+  <div class="brand-name">03 竞品分析报告</div>
+  <div class="grp">策划文档</div>
+  <div class="spacer"></div>
+  <a class="tbtn" href="../index.html">← 成果索引</a>
+  <button class="tbtn" id="themeBtn">深色</button>
+</div>
+<div class="wrap">
+  <div class="doc"><h1>竞品分析报告：文献缺口挖掘与研究选题生成</h1>
+<ul>
+<li>文档版本：v0.1</li>
+<li>编写日期：2026-11-29</li>
+<li>上游依据：<code>02-产品形态说明书.md</code> v0.1（选定形态 C「两段探针」）</li>
+<li>检索时点：2026-11-29（全部来源均为该日检索所得）</li>
+<li>用途：为定位判断、能力取舍与 PRD 撰写提供外部对标</li>
+</ul>
+<hr>
+<h2>0. 本报告怎么读</h2>
+<p><strong>结构说明</strong>：§3 是原始事实（30 个竞品逐项），§4–§7 是<strong>重读 §3 之后</strong>得出的推论（定位图、行业通用能力、机会清单、修订建议）。事实与推论分开写，便于你只核对事实、只裁决推论。</p>
+<p><strong>三条阅读路径</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>你有多少时间</th>
+<th>读哪几节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>5 分钟</td>
+<td>§0.1 结论速览</td>
+</tr>
+<tr>
+<td>30 分钟</td>
+<td>§0.1 + §4 定位图 + §6 机会清单</td>
+</tr>
+<tr>
+<td>全量核对</td>
+<td>§1 方法边界 → §3 逐项（重点看我标 C 级来源的条目）→ §9 不确定项</td>
+</tr>
+</tbody></table>
+<h3>0.1 结论速览</h3>
+<ol>
+<li><strong>这个赛道已经很挤，但挤在同一个角落。</strong> 30 个竞品里有 22 个是「云端 + 全网大库 + 对话式回答」。Elicit、Consensus、AnswerThis、Undermind 已经把「从全网找相关文献并总结」做到相当好，正面竞争没有胜算。</li>
+<li><strong>「用户自己手上这 25 篇」是一个几乎无人占的空位。</strong> 所有商业产品都以「你还没找到文献」为前提设计；我们的用户恰恰是「文献已经在文件夹里，读不完，且不能上传」。</li>
+<li><strong>行业领头羊自己承认做不到「证明不存在」。</strong> AnswerThis 官方 Research Gap Finder 页面原文写明：它只能在「检索到的一批摘要」里给候选缺口，<strong>无法衡量整个领域的研究缺失</strong>。这句话等于替我们做了最有力的论证——<strong>「在本批 N 篇范围内未见」不是我们的保守，是这个任务的认知上限</strong>。</li>
+<li><strong>厂商自述的性能数字普遍不可靠，这一点已有第三方实测。</strong> Elicit 两次运行数值一致率约 90%，但支撑引文只有 46% 能对上原文（详见 A1）。「抽取对了」和「证据对得上」是两件事，这是全行业的系统性弱点。</li>
+<li><strong>一条对我们不利的结论：速度不是护城河。</strong> Undermind 单次 3–6 分钟，Ponder 秒级响应，AnswerThis 宣称「hours not weeks」。02 §7 把 G1（15 分钟出地形图）当作第一硬要求，对标之后应降级为「体验底线」——<strong>真正的差异化是「可审计 + 不出本机」，不是「快」</strong>。这条会写进 §7 的 R6，请你裁决。</li>
+</ol>
+<hr>
+<h2>1. 检索方法与边界</h2>
+<h3>1.1 收录判据（三选一即可）</h3>
+<table>
+<thead>
+<tr>
+<th>类</th>
+<th>判据</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>直接竞品</td>
+<td>能输入一批文献或一个主题，产出缺口/综述/选题</td>
+<td>Elicit、AnswerThis、Undermind、Ponder</td>
+</tr>
+<tr>
+<td>环节竞品</td>
+<td>只做其中一环，但这一环正是我们要做的</td>
+<td>scite（反驳检测）、ASReview（筛选）、Connected Papers（关系发现）</td>
+</tr>
+<tr>
+<td>替代竞品</td>
+<td>用户可能拿它凑合用的通用工具</td>
+<td>Claude 桌面端、GPT Researcher、gpt_academic</td>
+</tr>
+</tbody></table>
+<p><strong>明确不收录</strong>：纯写作润色（Grammarly、Paperpal）、纯引文格式（Zotero 引文样式）、纯查重。理由是 01 §2.3 已把它们划为非目标。</p>
+<h3>1.2 来源可靠性分级</h3>
+<p>本报告每条来源都标了等级，你核对时优先看 C 级。</p>
+<table>
+<thead>
+<tr>
+<th>等级</th>
+<th>含义</th>
+<th>处置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A</strong></td>
+<td>官网、官方文档、GitHub README、官方教程页</td>
+<td>可直接采信（但仍属厂商自述）</td>
+</tr>
+<tr>
+<td><strong>B</strong></td>
+<td>同行评审论文、高校图书馆评测、官方白皮书</td>
+<td>可信度较高</td>
+</tr>
+<tr>
+<td><strong>C</strong></td>
+<td>第三方导购博客、导航站、用户教程转述</td>
+<td><strong>需你复核</strong>，可能过时或有误</td>
+</tr>
+</tbody></table>
+<h3>1.3 三条局限声明（必须先说清）</h3>
+<ol>
+<li><strong>本报告不主张「穷尽全网」。</strong> 我按上述判据做了多轮检索并收敛，但无法证明没有遗漏。任何声称「已覆盖全部竞品」的竞品报告都不诚实。</li>
+<li><strong>性能数字均为厂商自述，未经复现。</strong> 凡出现「准确率 85%」「超人表现」「10 倍于 Google Scholar」这类表述，都是厂商自己在官网或白皮书里写的，我在文中标注「厂商自述」。</li>
+<li><strong>价格是检索当日的页面价，会变。</strong> 且有多个产品采用 credits 计费，无法折算成统一口径，本报告只做定性比较。</li>
+</ol>
+<hr>
+<h2>2. 竞品全景表</h2>
+<p>30 个竞品，按「与本产品的竞争关系」分五组。</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>名称</th>
+<th>类型</th>
+<th>输入</th>
+<th>输出</th>
+<th>最近的一环</th>
+<th>能离线</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A 组：商业一体机（11 个）</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>A1</td>
+<td>Elicit</td>
+<td>SaaS</td>
+<td>主题 / 自传 PDF</td>
+<td>表格抽取 + 系统综述</td>
+<td>抽取 + 综述</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>Consensus</td>
+<td>SaaS</td>
+<td>单个问题</td>
+<td>证据倾向判定</td>
+<td>结论聚合</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>SciSpace</td>
+<td>SaaS</td>
+<td>主题 / PDF</td>
+<td>综述 + 写作</td>
+<td>综述 + 写作</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>AnswerThis</td>
+<td>SaaS</td>
+<td>主题 / PDF / 草稿</td>
+<td>缺口 + 综述 + 写作</td>
+<td><strong>缺口</strong></td>
+<td>✗</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>Undermind</td>
+<td>SaaS</td>
+<td>研究问题</td>
+<td>精准文献集</td>
+<td><strong>检索召回</strong></td>
+<td>✗</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>scite</td>
+<td>SaaS</td>
+<td>DOI / 主题</td>
+<td>引用语境分类</td>
+<td><strong>反驳检测</strong></td>
+<td>✗</td>
+</tr>
+<tr>
+<td>A7</td>
+<td>Ponder</td>
+<td>SaaS</td>
+<td>主题</td>
+<td>缺口陈述</td>
+<td><strong>缺口</strong></td>
+<td>✗</td>
+</tr>
+<tr>
+<td>A8</td>
+<td>Anara</td>
+<td>SaaS</td>
+<td>自有 PDF</td>
+<td>段落级引用问答</td>
+<td>自有库分析</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>A9</td>
+<td>Genie</td>
+<td>SaaS</td>
+<td>主题</td>
+<td>缺口 + 写作</td>
+<td>缺口</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Science AI Journal</td>
+<td>SaaS</td>
+<td>期刊全文</td>
+<td>缺口陈述提取</td>
+<td><strong>缺口提取</strong></td>
+<td>✗</td>
+</tr>
+<tr>
+<td>A11</td>
+<td>Claude 桌面端</td>
+<td>通用 LLM</td>
+<td>本地文件夹</td>
+<td>表格 + 文档</td>
+<td>本地文件分析</td>
+<td>半（不上传）</td>
+</tr>
+<tr>
+<td><strong>B 组：开源可自建（8 个）</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>B1</td>
+<td>PaperQA2</td>
+<td>开源</td>
+<td>本地 PDF</td>
+<td>带引用的答案</td>
+<td><strong>本地深读</strong></td>
+<td>✓</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>OpenScholar</td>
+<td>开源</td>
+<td>问题</td>
+<td>带引用综述</td>
+<td>综述</td>
+<td>半</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>GPT Researcher</td>
+<td>开源</td>
+<td>主题</td>
+<td>研究报告</td>
+<td>报告生成</td>
+<td>半</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>STORM</td>
+<td>开源</td>
+<td>主题</td>
+<td>维基式长文</td>
+<td>大纲 + 长文</td>
+<td>半</td>
+</tr>
+<tr>
+<td>B5</td>
+<td>local-deep-research</td>
+<td>开源</td>
+<td>主题</td>
+<td>研究报告</td>
+<td><strong>全本地研究</strong></td>
+<td>✓</td>
+</tr>
+<tr>
+<td>B6</td>
+<td>gpt_academic</td>
+<td>开源</td>
+<td>PDF/LaTeX</td>
+<td>翻译 + 润色 + 问答</td>
+<td>中文科研助手</td>
+<td>半</td>
+</tr>
+<tr>
+<td>B7</td>
+<td>SciAgents</td>
+<td>开源</td>
+<td>主题</td>
+<td>假设</td>
+<td><strong>假设生成</strong></td>
+<td>半</td>
+</tr>
+<tr>
+<td>B8</td>
+<td>DeerFlow</td>
+<td>开源</td>
+<td>主题</td>
+<td>通用 agent 编排</td>
+<td>编排框架</td>
+<td>半</td>
+</tr>
+<tr>
+<td><strong>C 组：筛选与系统综述工作流（2 个）</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>C1</td>
+<td>ASReview</td>
+<td>开源</td>
+<td>题录库</td>
+<td>优先级排序</td>
+<td><strong>筛选降本</strong></td>
+<td>✓</td>
+</tr>
+<tr>
+<td>C2</td>
+<td>Rayyan</td>
+<td>免费 SaaS</td>
+<td>题录库</td>
+<td>筛选中台</td>
+<td>筛选中台</td>
+<td>✗</td>
+</tr>
+<tr>
+<td><strong>D 组：发现与引用图谱（5 个）</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>D1</td>
+<td>ResearchRabbit</td>
+<td>免费 SaaS</td>
+<td>种子文献</td>
+<td>关系图 + 推荐</td>
+<td>邻域发现</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>Litmaps</td>
+<td>SaaS</td>
+<td>种子文献</td>
+<td>时间轴 + 提醒</td>
+<td>新文监控</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>Connected Papers</td>
+<td>SaaS</td>
+<td>单篇</td>
+<td>相似度图</td>
+<td>奠基文献定位</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>Inciteful</td>
+<td>免费</td>
+<td>种子文献</td>
+<td>引文网络分析</td>
+<td>桥梁文献</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>Open Knowledge Maps</td>
+<td>免费</td>
+<td>主题</td>
+<td>主题聚类图</td>
+<td>领域地形</td>
+<td>✗</td>
+</tr>
+<tr>
+<td><strong>E 组：中文生态（4 个）</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>E1</td>
+<td>知网研学 AI</td>
+<td>SaaS</td>
+<td>主题 / PDF</td>
+<td>伴读 + 思维导图</td>
+<td>中文库检索</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>万方 AI 增强检索</td>
+<td>SaaS</td>
+<td>主题</td>
+<td>增强检索</td>
+<td>中文库检索</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>维普</td>
+<td>SaaS</td>
+<td>主题</td>
+<td>检索 + 分析</td>
+<td>中文库检索</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>AMiner</td>
+<td>SaaS</td>
+<td>主题</td>
+<td>知识图谱 + 深度研究</td>
+<td><strong>图谱 + 报告</strong></td>
+<td>✗</td>
+</tr>
+</tbody></table>
+<p><strong>「能离线」一列的含义</strong>：✓ = 设计上可完全断网跑本地模型；半 = 可接本地模型但默认云端；✗ = 必须上传。</p>
+<hr>
+<h2>3. 逐项详述</h2>
+<h3>A1 · Elicit</h3>
+<ul>
+<li><strong>功能</strong>：以研究问题为输入，跨 1.38 亿篇论文 + 54.5 万条临床试验做语义检索，把结果整理成可自定义列的对比表；支持系统综述式筛选（可处理 5000–40000 篇题录），生成综述草稿。</li>
+<li><strong>特色</strong>：<strong>表格化抽取</strong>是全行业最成熟的一个。有 20–40 个预设抽取列（方法、样本量、效应量、局限），也能自定义列；抽取结果可导出 CSV/表格。</li>
+<li><strong>优势</strong>：结构化程度高，适合做「文献对比矩阵」这类需要横向对齐的活；系统综述流程有 PRISMA 味道。</li>
+<li><strong>怎么用</strong>：注册 → 输入研究问题 → 在结果表上加列（如「样本量」）→ 逐列等待填充 → 筛选 → 导出。</li>
+<li><strong>技术路线</strong>：未完整公开。公开材料显示为「语义检索 + 自有抽取 pipeline + LLM 逐篇填列」，系统综述部分有独立的筛选与去重逻辑。<strong>未公开具体模型与向量方案。</strong></li>
+<li><strong>值得学的</strong>：①把「抽取」做成<strong>加列</strong>这个动作，用户心智极低——我们 02 §5.2 的七字段可以借这个交互隐喻，不要做成「一次性出 7 个字段的表单」。②预设列 + 自定义列并存的策略。</li>
+<li><strong>能改进的</strong>：<strong>这是本报告最重要的一条实测缺陷</strong>。有第三方实测（UBC 图书馆员评测等）指出：Elicit 同一问题跑两次，<strong>数值层面约 90% 一致，但支撑该数值的引文只有 46% 能对上原文</strong>。Elicit 官方也承认它「对坏研究和好研究一视同仁地总结」，不做质量判断。也就是说：<strong>它填对了格子，但格子里的数字常常指向错误的段落。</strong></li>
+<li><strong>来源</strong>：<a href="https://elicit.com/">https://elicit.com/</a> （A）；UBC 图书馆 AI 工具评测页（B）；Elicit 官方博客关于系统综述与局限的说明（A）。</li>
+</ul>
+<h3>A2 · Consensus</h3>
+<ul>
+<li><strong>功能</strong>：输入一个是非型研究问题，从 2.2 亿–4 亿篇文献中找相关研究，用 <strong>Consensus Meter</strong> 把结论倾向分成「是 / 可能是 / 混合 / 可能否 / 否」五档；Deep reads 模式一次深读约 50 篇。</li>
+<li><strong>特色</strong>：把「证据是否一致」可视化成一根指针。这是最接近「结论冲突检测」的消费级产品形态。</li>
+<li><strong>优势</strong>：回答一个窄问题极快，Meter 的直觉性极强，非专业用户也能立刻读懂「学界吵起来了没有」。</li>
+<li><strong>怎么用</strong>：注册 → 输入问题（建议是「X 是否影响 Y」句式）→ 看 Meter 与分档研究列表 → 展开单篇看摘要片段。</li>
+<li><strong>技术路线</strong>：未公开。公开描述为语义检索 + LLM 归类到五档 + 摘要级总结。<strong>未公开分类器细节与人工校验比例。</strong></li>
+<li><strong>值得学的</strong>：<strong>「混合/冲突」被显式做成一档</strong>，而不是藏在长文里。我们的地形图 <code>⚡冲突</code> 标记应该直接借这个心智：用户看到「⚡」就知道点进去是两派对立原句。</li>
+<li><strong>能改进的</strong>：①只能回答<strong>单个</strong>问题，无法处理「一批文献的整体地形」；②<strong>不能自定义抽取列</strong>——这是它相对 Elicit 的硬短板；③五档分类颗粒度粗，不告诉你「哪两篇具体冲突」；④不做系统综述流程。</li>
+<li><strong>来源</strong>：<a href="https://consensus.app/">https://consensus.app/</a> （A）。</li>
+</ul>
+<h3>A3 · SciSpace</h3>
+<ul>
+<li><strong>功能</strong>：2.8 亿+ 篇多库检索、PDF 对话、Literature Review（把文献做成自定义列表格）、Deep Review（深度综述）、AI Writer（写作）。</li>
+<li><strong>特色</strong>：从检索到写作一条链；有 Chrome 插件可直接在期刊页面上解析 PDF。</li>
+<li><strong>优势</strong>：多库覆盖 + 写作端打通，是学生群体里渗透率很高的一个。</li>
+<li><strong>怎么用</strong>：注册 → 搜索或上传 PDF → 加入 Library → 在 Literature Review 里加列抽取 → 用 Deep Review 生成综述 → 进 AI Writer 写。</li>
+<li><strong>技术路线</strong>：<strong>有公开披露</strong>——AAAI-24 的 Copilot 论文说明其 PDF 解析用 Grobid / PyMuPDF / Science-Parse，embedding 用开源模型，配向量库检索，生成侧调 OpenAI / Anthropic 模型。这是本报告里技术透明度最高的商业产品。</li>
+<li><strong>值得学的</strong>：PDF 解析的三件套（Grobid 抽结构、PyMuPDF 兜底、Science-Parse 补版面）是成熟方案，我们 01 §5.2 的区段抽取可以直接采用，不必自研。</li>
+<li><strong>能改进的</strong>：<strong>关键缺陷——gap finder 是模型即时生成的，不锚定到具体段落。</strong> 它会告诉你「这里存在研究空白」，但你点不进「是哪一篇的哪一句话支撑了这个判断」。这正好是 01 §5.2 <code>evidence_span</code> 硬规则要解决的问题；也说明「缺口要能点回原句」在市场上<strong>不是标配，是差异点</strong>。</li>
+<li><strong>来源</strong>：<a href="https://scispace.com/">https://scispace.com/</a> （A）；AAAI-24 SciSpace Copilot 论文（B）。</li>
+</ul>
+<h3>A4 · AnswerThis</h3>
+<ul>
+<li><strong>功能</strong>：最完整的一体机。3 亿+ 条记录（PubMed、Embase、Scopus、OpenAlex 等聚合），提供旧文献综述 / Research Gaps / 系统综述（PRISMA 2020 + Cochrane 步骤 + PRISMA 流程图）/ 数据抽取（可加自定义列）/ Citation Mapper / 文献计量 / AI Writer / Chat with PDF。</li>
+<li><strong>特色</strong>：<strong>「Research Gaps」是一个独立可选的技能按钮</strong>，不是藏在对话里。另有一个<strong>免费独立的 Research Gap Finder</strong> 网页工具（每浏览器 3 次免费）。</li>
+<li><strong>优势</strong>：①<strong>句级引用 + 精准模式</strong>，官方称「每条陈述都在展示给你之前对照原文核验过，无法溯源的陈述直接丢弃而不是猜测」；②覆盖面广且有合规包装（PRISMA、RoB 2、GRADE、审计留痕）；③有 Zotero/Mendeley 集成与 SSO，能卖进机构。</li>
+<li><strong>怎么用</strong>（Research Gaps 技能）：登录 → 首页选「Research gaps」技能 → 输入主题 + 人群 + 时间范围 + 想要哪类缺口（研究设计/测量/人群/结局）→ 发送，等待数分钟 → 得到「Bottom line（已知/未知）」+ 按类别分组的缺口 + 每组附一条「Researchable direction（可执行的研究方向）」+ 最佳近程项目 → 右侧 Sources 列出被引文献 → Methodology 标签页显示跑了几次检索、几个库、多少篇。</li>
+<li><strong>技术路线</strong>：未公开模型细节。可观察到的流程是：多库聚合检索 → 摘要级筛选与归类 → 按缺口类型分组 → 每组生成研究方向 → 句级引用回挂。官方强调有「claim verification（陈述核验）」环节，无法溯源的陈述被移除。</li>
+<li><strong>值得学的</strong>：<strong>三件可以直接抄的东西</strong>：①「Bottom line：已知什么 / 未知什么」这个开头结构，比直接甩一堆缺口更符合导师阅读习惯；②每个缺口组末尾必须给一条「Researchable direction」，把「缺口」和「能做的题目」缝在一起——这正好对应我们 01 的「缺口 → 选题」两步，可以合成一步展示；③<strong>Methodology 标签页公开检索范围</strong>（几次检索、几个库、多少篇），这是可审计性的具体实现，我们的报告附录应当有等价物。</li>
+<li><strong>能改进的</strong>：<strong>它自己写明了天花板，而且写得很诚实</strong>。官方 Research Gap Finder 页面原文：<em>&quot;The tool returns candidate gaps from a bounded set of retrieved abstracts. It cannot measure the absence of research across an entire field.&quot;</em>（该工具从一批有界的检索摘要中返回候选缺口，<strong>它无法衡量整个领域的研究缺失</strong>。）以及：<em>&quot;absence from the retrieved set is not proof of absence from the literature&quot;</em>（未出现在检索集中，不等于文献中不存在）。同时它建议用户「记录检索范围」，并给出可辩护的措辞 <em>&quot;Not addressed in the abstracts analyzed here&quot;</em>（在此处分析的摘要中未被涉及）。<ul>
+<li>这条对我们有两重意义：<strong>正面</strong>——行业领头羊替我们背书了「表述必须限定范围」这条纪律；<strong>反面</strong>——它的免费版只读摘要、不读全文（原文：<em>It does not read full papers or establish novelty</em>），而这正是我们两段探针中第二段（全文深抽 8–12 篇）要解决的问题。</li>
+</ul>
+</li>
+<li><strong>未查到</strong>：公开定价数字（官网只给 Pro / Enterprise 的功能对比表，未列价格）；Research Gaps 技能的具体模型与召回率。</li>
+<li><strong>来源</strong>：<a href="https://answerthis.io/">https://answerthis.io/</a> （A）；<a href="https://answerthis.io/research-gap-finder">https://answerthis.io/research-gap-finder</a> （A，关键引用出处）；<a href="https://answerthis.io/guide/steps-to-find-research-gaps-using-answerthis">https://answerthis.io/guide/steps-to-find-research-gaps-using-answerthis</a> （A，操作步骤）；<a href="https://answerthis.io/blog/best-ai-tools-for-literature-review">https://answerthis.io/blog/best-ai-tools-for-literature-review</a> （A，但为自家导购文，评级降 C）。</li>
+</ul>
+<h3>A5 · Undermind</h3>
+<ul>
+<li><strong>功能</strong>：输入一个研究问题，用算法在数分钟内找出一批「真正相关」的文献，解决 Google Scholar 关键词匹配漏检的问题。</li>
+<li><strong>特色</strong>：<strong>把「检索召回」本身当成核心问题</strong>，而不是当成前置步骤。这是本组里唯一一个把「找全」做成产品的。</li>
+<li><strong>优势</strong>：对模糊、跨学科、术语不统一的问题召回质量明显优于关键词检索；官方白皮书自述效果约为 Google Scholar 的 10 倍（<strong>厂商自述</strong>），v2 基准 recall 85% / precision 58%（<strong>厂商自述</strong>）。</li>
+<li><strong>怎么用</strong>：注册 → 用自然语言描述研究问题（可以很长）→ 等待 3–6 分钟 → 得到分三档（高度相关/部分相关/边缘）的文献列表与解释 → 导出到 Zotero。</li>
+<li><strong>技术路线</strong>：<strong>有白皮书披露，是四步算法</strong>：①混合召回——语义向量 + 引文图 + LLM 推理三路合并；②把候选分三档相关性；③<strong>自适应探索</strong>——根据已找到的文献继续扩展检索方向；④用「指数发现曲线」判断何时收敛（新文献发现速度趋平就停）。这是本报告里最有工程参考价值的技术路线。</li>
+<li><strong>值得学的</strong>：<strong>「指数发现曲线」这个收敛判据</strong>。我们 02 §4 硬编码「25 篇」「8–12 篇」，是拍出来的数；如果将来放开文献量，应该用「再读 5 篇也不出新缺口就停」这类收敛信号决定何时停止深抽。这一点可以低成本用在 S3 圈选上：<strong>当某簇的边际新缺口趋零，就不必再往里加文献</strong>。</li>
+<li><strong>能改进的</strong>：①只解决「找」，找到之后<strong>不做缺口判定、不做选题</strong>，链条断在中间；②必须云端，且用户无法指定「只用我这 25 篇」；③3–6 分钟对单次查询是快的，但复杂问题的实际耗时会超过官方话术。</li>
+<li><strong>来源</strong>：<a href="https://www.undermind.ai/">https://www.undermind.ai/</a> （A）；Undermind 官方技术白皮书（B）。</li>
+</ul>
+<h3>A6 · scite</h3>
+<ul>
+<li><strong>功能</strong>：不做检索也不做综述，只做一件事——<strong>判断一篇论文后来被支持还是被反驳</strong>。Smart Citations 把引用它的文献分成「supporting / contrasting / mentioning」三类，另附撤稿与勘误检查。</li>
+<li><strong>特色</strong>：把「引用次数」这个粗糙指标替换成「引用语境」。这是学术界对「被引 ≠ 被认可」的正面回应。</li>
+<li><strong>优势</strong>：<strong>唯一一个把「结论冲突」做成数据资产的产品</strong>；对判断「这个结论是不是已经被推翻」极有价值，而这正是我们 G2（结论冲突）判据的外部校验源。</li>
+<li><strong>怎么用</strong>：装浏览器插件或进网站 → 搜论文 → 看 citation statements 列表（每条带引文原句与分类标签）→ 据此判断该结论的稳固程度。</li>
+<li><strong>技术路线</strong>：公开描述为对引用句做<strong>语境分类模型</strong>（把引用句判为支持/对比/仅提及）+ 撤稿数据库比对。<strong>未公开分类模型的训练数据与准确率。</strong></li>
+<li><strong>值得学的</strong>：<strong>「supporting / contrasting」这个二分可以直接搬到我们的双栏对照上</strong>。我们的 <code>⚡冲突</code> 标记点开之后，理想形态就是左边一列支持句、右边一列反对句——这个布局 scite 已经验证过可用。</li>
+<li><strong>能改进的</strong>：①<strong>只做「是否被反驳」，不做「哪里还没人做」</strong>——它是缺口分析的上游素材，不是竞品替代品；②依赖引文数据，对新发表文献几乎无效（还没人引用它）；③不产出任何可交付文档。</li>
+<li><strong>来源</strong>：<a href="https://scite.ai/">https://scite.ai/</a> （A）。</li>
+</ul>
+<h3>A7 · Ponder</h3>
+<ul>
+<li><strong>功能</strong>：直接问「关于 X，什么还没被研究」，返回缺口陈述并附页级引用。</li>
+<li><strong>特色</strong>：<strong>交互最轻</strong>——不需要构造检索式，一句话就到缺口。</li>
+<li><strong>优势</strong>：速度快、门槛低，适合刚开始想选题、完全没有方向的时候用来「打开思路」。免费额度为每日 50 credits。</li>
+<li><strong>怎么用</strong>：注册 → 输入「关于 XX 什么还没被研究」→ 读缺口陈述与页级引用。</li>
+<li><strong>技术路线</strong>：未公开。</li>
+<li><strong>值得学的</strong>：<strong>「页级引用」的粒度选择</strong>。它不做到句级，只做到页级——这是一个务实的折中：定位成本低很多，用户仍能翻到那一页核对。我们 01 §5.2 要求 <code>char_start/char_end</code> 句级定位，成本更高但更硬；如果 8–12GB 显存下句级定位失败率高，可以退到页级 + 高亮整段，作为降级档（目前 01 的降级是「span 为 null」，页级是更好的中间态）。</li>
+<li><strong>能改进的</strong>：①<strong>输出是一段段陈述，不是结构化缺口池</strong>——无法做「留/弃/升」评审，也无法按证据强度排序；②不读全文，缺口深度有限；③没有「这条缺口有几篇文献支撑」的计数，单篇支撑与五篇支撑看起来一样强。</li>
+<li><strong>来源</strong>：产品官网（检索摘要，A 级信息有限）。</li>
+</ul>
+<h3>A8 · Anara</h3>
+<ul>
+<li><strong>功能</strong>：面向「自有文献库」的 AI 研究助手，上传 PDF 后做段落级引用的问答与综述，定价约 $12/月。</li>
+<li><strong>特色</strong>：<strong>只在你自己的库里回答</strong>，不掺入外部文献；带 OCR，能处理扫描件。</li>
+<li><strong>优势</strong>：①思路与我们最近的商业产品——<strong>以「你的文献」而非「全网」为边界</strong>；②段落级引用，可核对；③价格是同类里最低档。</li>
+<li><strong>怎么用</strong>：注册 → 建 Library → 上传 PDF（自动 OCR）→ 对整库或单篇提问 → 答案带段落引用。</li>
+<li><strong>技术路线</strong>：未公开。可观察为「PDF 解析 + 向量检索 + LLM 生成 + 段落引用回挂」的常规 RAG。</li>
+<li><strong>值得学的</strong>：<strong>「库边界」的产品表达</strong>。它明确告诉用户「我只在你给的这些文献里回答」，这天然规避了「你以为它读了全网」的误解。我们应该把这个表达做得更硬：不只说边界，还要在报告里<strong>印出边界</strong>（本批 25 篇、检索日期、未覆盖范围）。</li>
+<li><strong>能改进的</strong>：①<strong>是问答不是缺口分析</strong>——它回答你问的问题，不会主动告诉你「这里有矛盾」；②不做聚类、不出地形图、不做选题；③仍是云端上传，与我们「不出本机」的红线正面冲突——<strong>这一条决定了它只能是参照，不能是替代</strong>。</li>
+<li><strong>来源</strong>：Anara 官网（A）。</li>
+</ul>
+<h3>A9 · Genie</h3>
+<ul>
+<li><strong>功能</strong>：输入主题，生成研究缺口并直接往下写成文；标榜「open code」，可展开看到引用的原文段落。</li>
+<li><strong>特色</strong>：缺口 → 写作一条龙；引用可展开原文。</li>
+<li><strong>优势</strong>：对「要交东西」的学生友好，产出直接可用。</li>
+<li><strong>怎么用</strong>：注册 → 输入主题 → 看缺口与大纲 → 在编辑器里扩写成文。</li>
+<li><strong>技术路线</strong>：未公开。</li>
+<li><strong>值得学的</strong>：<strong>「引用可展开」这个交互细节</strong>——点击引用不跳转，而是就地展开原文段落。我们的右证据面板（02 §5.1）应该采用就地展开而非跳转新页，减少上下文切换。</li>
+<li><strong>能改进的</strong>：①<strong>缺口与写作混在一起，容易让用户跳过「验证缺口是否成立」这一步</strong>——这正是 01 §6.2「单篇支撑不得进主推」要防的；②不透明处在于缺口判定依据，展开的是「引用了哪段」，不是「为什么这段构成缺口」。</li>
+<li><strong>来源</strong>：Genie 官网 + 第三方教程转述（C，需你复核）。</li>
+</ul>
+<h3>A10 · Science AI Journal</h3>
+<ul>
+<li><strong>功能</strong>：扫描期刊全文，提取论文<strong>自己写出来的</strong>缺口陈述（作者在 limitation / future work 里明说的那句）。</li>
+<li><strong>特色</strong>：<strong>判据最窄也最硬</strong>——只收「作者自陈」，不做任何推断。</li>
+<li><strong>优势</strong>：误报率极低。凡它报出来的，一定能在原文找到那句话。</li>
+<li><strong>怎么用</strong>：浏览按主题组织的缺口条目 → 点进原论文核对。</li>
+<li><strong>技术路线</strong>：未公开。</li>
+<li><strong>值得学的</strong>：<strong>它的覆盖率数据极有价值——只有约 4.6% 的论文会把自己的缺口明确写出来。</strong> 这个数字直接支撑我们 01 §6.1 的缺口类型分级：G1（作者自陈局限）判为「强证据」是对的，但它<strong>天然稀缺</strong>，25 篇里可能只有 1–2 篇有。所以主推选题不能只靠 G1，必须允许「2 条中等证据合成 1 条强结论」（01 已允许 1 强 + 1 中）。</li>
+<li><strong>能改进的</strong>：①覆盖率太低，只靠它凑不出 8–20 条缺口；②不做冲突检测、不做聚类、不出选题；③不提供任何可交付产物。</li>
+<li><strong>来源</strong>：Science AI Journal 官网（A，覆盖面数据需复核）。</li>
+</ul>
+<h3>A11 · Claude 桌面端 / Co-Worker（通用 LLM 桌面端代表）</h3>
+<ul>
+<li><strong>功能</strong>：把本地 PDF 文件夹交给它，产出 Excel 文献表和 Word 缺口分析，<strong>不上传文件</strong>。</li>
+<li><strong>特色</strong>：<strong>通用模型 + 本地文件系统访问</strong>。它不是为文献综述设计的，但「能读本地文件夹」这一点把所有云端产品挡在门外。</li>
+<li><strong>优势</strong>：①文件不出本机；②产物直接是 Excel / Word，无导出摩擦；③模型能力强于任何 7B–14B 本地模型。</li>
+<li><strong>怎么用</strong>：装桌面客户端 → 授权文件夹 → 自然语言下指令（「读这些 PDF，做成表格，找出研究空白」）→ 得到文件。</li>
+<li><strong>技术路线</strong>：未公开（商业闭源）。可观察为「本地文件读取工具 + 长上下文 + 代码执行生成 docx/xlsx」。</li>
+<li><strong>值得学的</strong>：<strong>它是我们最真实的替代品，也是最危险的竞品。</strong> 一个研究生完全可以用它今晚就得到一份「看起来像报告」的东西。我们要赢的地方只有三处：①<strong>结构化到可评审</strong>（它给的是散文，我们给的是可留/可弃/可升的缺口卡）；②<strong>证据可定位</strong>（它的引用常常对不上，我们有 span 硬规则）；③<strong>可复现</strong>（同一批文献重跑结果一致，它是黑箱）。</li>
+<li><strong>能改进的</strong>：①<strong>没有任何质量控制</strong>——不知道它读了几篇、漏了几篇、哪句是编的；②不做缺口分级、不做评分排序、不做表述护栏；③每次运行结果不同，无法审计；④需要订阅且依赖云端推理（文件虽不上传，但文本要送进模型——<strong>这一点必须核实：如果文本送云端，那它并不满足我们 01 §7.2 的红线</strong>）。</li>
+<li><strong>来源</strong>：Anthropic 官方产品页与帮助文档（A）。</li>
+</ul>
+<h3>B1 · PaperQA2 / paper-qa</h3>
+<ul>
+<li><strong>功能</strong>：命令行工具（<code>pqa ask &quot;问题&quot;</code>），对本地 PDF 库做<strong>带引用的科学问答</strong>；内置矛盾检测（ContraCrow）与撤稿检查。</li>
+<li><strong>特色</strong>：<strong>目前开源界最接近「可审计文献问答」的实现</strong>。Apache-2.0，Future-House 出品。</li>
+<li><strong>优势</strong>：①<strong>agentic RAG</strong>——不是一次检索一次回答，而是多轮「搜→读→判断够不够→再搜」；②<strong>LitQA2 基准上超过人类专家</strong>（论文自述）；③模型供应商可切换（LiteLLM），<strong>能完全跑本地模型</strong>——这一条直接满足我们 01 §7.1。</li>
+<li><strong>怎么用</strong>：<code>pip install paper-qa</code> → 把 PDF 放目录 → <code>pqa ask</code> → 得到带引用（文件名 + 页码 + 原文片段）的答案。</li>
+<li><strong>技术路线</strong>：公开。PDF 分块 → 生成摘要式 chunk → 向量索引 → 多轮 agentic 检索（LLM 判断信息是否充分，不足则改写查询再搜）→ 生成答案 + 引文元数据 → 可选矛盾检测模块。</li>
+<li><strong>值得学的</strong>：<strong>①「信息是否充分」的自我判断循环</strong>——这正是我们两段探针里「S2 扫完要不要再钻」的决策点，可以借它的判据；<strong>②引文元数据的结构</strong>（doc_id + 页码 + 片段）与我们 01 §5.2 的 <code>evidence_span</code> 几乎同构，说明这个抽象是对的、是被验证过的；③ContraCrow 把「矛盾检测」做成独立模块而不是塞进 prompt，工程上更可控。</li>
+<li><strong>能改进的</strong>：①<strong>CLI 形态，违反 01 §1.2「不要求懂命令行」</strong>——这是它最大的落地障碍；②<strong>面对「问题」而不是「一批文献的整体地形」</strong>——你问它才答，它不会主动说「这 25 篇里第 3 组和第 7 组打架」；③不出 docx 报告、不做选题评分；④矛盾检测的输出是「发现矛盾」这一事实，不区分 G1–G6 缺口类型。</li>
+<li><strong>来源</strong>：<a href="https://github.com/Future-House/paper-qa">https://github.com/Future-House/paper-qa</a> （A）；PaperQA2 论文（B）。</li>
+</ul>
+<h3>B2 · OpenScholar</h3>
+<ul>
+<li><strong>功能</strong>：针对一个科学问题，从 4500 万篇开放论文中检索、重排、综合，生成<strong>带引用的文献综述</strong>。</li>
+<li><strong>特色</strong>：<strong>配套检索库 OSDS（2.36 亿段落向量）与全套代码/模型/数据开源</strong>，学术透明度最高。</li>
+<li><strong>优势</strong>：①<strong>8B 模型在自建基准上超过 GPT-4o 约 6.1%、超 PaperQA2 约 5.5%</strong>（论文自述）——说明「小模型 + 好检索 + 自反馈」可以打赢大模型裸跑；②成本约 $0.003/次（论文自述）；③<strong>自反馈循环</strong>：生成后自己检查引用是否支撑陈述，不支撑就重写。</li>
+<li><strong>怎么用</strong>：部署代码 → 指向 OSDS 索引或自建索引 → 输入问题 → 得到带引用综述。</li>
+<li><strong>技术路线</strong>：公开（Nature 2026-02-04 论文）。检索（向量 + 关键词混合）→ 重排（reranker）→ 生成 → <strong>self-feedback 校验循环</strong>（检查每条断言是否有对应检索到的段落支撑）。</li>
+<li><strong>值得学的</strong>：<strong>①self-feedback 循环是我们最该抄的机制</strong>——它和 01 的 <code>evidence_span</code> 硬规则是一回事，但 OpenScholar 把它做成「生成后自动回查、不通过就重写」的闭环，而不是「生成时要求带 span、带不上就 null」。前者能提高合格率，后者只能标记失败。建议 R7（见 §7）。②「小模型 + 好检索打赢大模型」这个结论，直接支撑 01 H4 的降级方案可行性。</li>
+<li><strong>能改进的</strong>：①面向「开放获取论文」，不处理用户私有 PDF 库；②<strong>引用幻觉问题被论文自己量化了：GPT-4o 在同类任务上的引用幻觉率高达 78–90%</strong>——这说明「带引用」这个形态本身极易假阳性，我们的 span 校验不能省；③不产出缺口类型、不做选题；④部署门槛高（需 GPU + 索引）。</li>
+<li><strong>来源</strong>：<a href="https://github.com/AkariAsai/OpenScholar">https://github.com/AkariAsai/OpenScholar</a> （A）；Nature 论文（B）。</li>
+</ul>
+<h3>B3 · GPT Researcher</h3>
+<ul>
+<li><strong>功能</strong>：输入主题，自动规划子问题、并行执行检索、汇总成一份带引用的研究报告。</li>
+<li><strong>特色</strong>：<strong>planner / executors / publisher 三段式架构</strong>，是目前最流行的开源研究 agent 骨架，GitHub 约 29.9k stars。</li>
+<li><strong>优势</strong>：①架构清晰、易改；②在 DeepResearchGym 基准上引文质量 85.36%（论文自述）；③支持本地文档作为源，不限于网页。</li>
+<li><strong>怎么用</strong>：<code>pip install gpt-researcher</code> → 配 LLM key → 输入主题 → 得到 md/pdf/docx 报告。</li>
+<li><strong>技术路线</strong>：公开。规划器拆子问题 → 多执行器并行检索（可接本地文档）→ 汇总去重 → 生成报告 → 可选审稿环节。</li>
+<li><strong>值得学的</strong>：<strong>「先拆子问题再并行」这个结构可以直接用在我们 S2</strong>：25 篇不必串行读，可以按「方法/样本/结论/局限」四个子任务并行抽取，缩短 TTFI。</li>
+<li><strong>能改进的</strong>：①<strong>面向网页检索而非学术库</strong>，学术场景是它的次要用途；②报告是散文式长文，<strong>没有结构化缺口、没有评分、没有可评审卡片</strong>；③不做证据句级定位（引的是 URL，不是页码 + 原句）。</li>
+<li><strong>来源</strong>：<a href="https://github.com/assafelovic/gpt-researcher">https://github.com/assafelovic/gpt-researcher</a> （A）。</li>
+</ul>
+<h3>B4 · STORM</h3>
+<ul>
+<li><strong>功能</strong>：模拟「专家对话」来生成一个主题的维基式长文——先让多个 AI 扮演不同视角提问，再据此检索、组织成大纲与正文。</li>
+<li><strong>特色</strong>：<strong>用「提问」驱动大纲</strong>，而非用「检索结果」驱动。MIT 出品。</li>
+<li><strong>优势</strong>：长文的结构性和覆盖面在开源里数一数二。</li>
+<li><strong>怎么用</strong>：<code>pip install knowledge-storm</code> → 输入主题 → 生成大纲 → 生成全文。</li>
+<li><strong>技术路线</strong>：公开。多视角 persona 提问 → 检索 → 收集信息 → 生成大纲 → 分节撰写。</li>
+<li><strong>值得学的</strong>：<strong>「多视角提问」可以用来生成缺口的检验问题</strong>。比如让「方法论审稿人 / 实践者 / 统计学家」三个角色分别问「这篇哪里站不住」，命中率可能高于单一 prompt 让模型找缺口。</li>
+<li><strong>能改进的</strong>：①<strong>已停止维护</strong>（2025-09-30 后无更新），工程上不宜作为依赖；②目标是「写一篇百科」，不是「找缺口」；③不做证据定位。</li>
+<li><strong>来源</strong>：<a href="https://github.com/stanford-oval/storm">https://github.com/stanford-oval/storm</a> （A）。</li>
+</ul>
+<h3>B5 · local-deep-research</h3>
+<ul>
+<li><strong>功能</strong>：全本地运行的深度研究工具，接 Ollama / LM Studio / llama.cpp，聚合 10+ 学术与通用检索源，产出研究报告。</li>
+<li><strong>特色</strong>：<strong>唯一一个「全本地 + 多学术源 + 加密存储（SQLCipher）」的完整实现</strong>。MIT 协议。</li>
+<li><strong>优势</strong>：①<strong>满足「不出本机」这条红线</strong>——这是它在 30 个竞品里最特殊的地方；②在 SimpleQA 上约 95%（项目自述）；③有 Web UI，不是 CLI——这点比 PaperQA2 更接近我们的形态。</li>
+<li><strong>怎么用</strong>：装 Python 环境 → 配 Ollama 模型 → 起本地 Web 服务 → 输主题 → 得到报告。</li>
+<li><strong>技术路线</strong>：公开。本地 LLM + 本地向量库 + 多源检索插件 + 迭代式追问 + 报告生成 + SQLCipher 加密落库。</li>
+<li><strong>值得学的</strong>：<strong>①它的技术栈几乎就是我们的技术栈预演</strong>（本地 Web 服务 + 本地模型 + 本地向量库 + 本地加密存储），可以直接对照它的选型，省掉一轮技术验证；②加密落库这个点我们 01 没提，但「文献不能出本机」的自然延伸就是「本地也别裸存」，值得考虑。</li>
+<li><strong>能改进的</strong>：①<strong>面向「主题→报告」，不面向「一批 PDF→缺口」</strong>；②检索源是网络，不是用户私有库；③报告是散文，无结构化缺口、无评分、无选题。</li>
+<li><strong>来源</strong>：<a href="https://github.com/LearningCircuit/local-deep-research">https://github.com/LearningCircuit/local-deep-research</a> （A）。</li>
+</ul>
+<h3>B6 · gpt_academic</h3>
+<ul>
+<li><strong>功能</strong>：中文科研助手，PDF/LaTeX 翻译与润色、论文解读、代码解释、插件化扩展，可接本地 ChatGLM。</li>
+<li><strong>特色</strong>：<strong>中文科研圈的国民级开源项目</strong>（GPL-3.0，约 71.7k stars / 8.3k forks / 114 位贡献者）。</li>
+<li><strong>优势</strong>：①中文学术表达处理是所有竞品里最好的；②插件体系成熟，可自定义功能；③可接本地模型。</li>
+<li><strong>怎么用</strong>：下载 → 配 Python 环境与 API key → 起 Gradio 界面 → 用「论文翻译」「总结」等按钮。</li>
+<li><strong>技术路线</strong>：公开。Gradio 前端 + 插件调度 + 多模型后端（OpenAI / ChatGLM / 本地）。</li>
+<li><strong>值得学的</strong>：<strong>插件化 + 函数调用</strong>的组织方式，比单体 pipeline 更好维护；以及它证明了「中文科研工具」有真实且巨大的需求（71.7k stars 不是虚的）。</li>
+<li><strong>能改进的</strong>：①<strong>Python 环境门槛 + Gradio 界面</strong>，对不懂命令行的研究生是硬门槛（01 §1.2 明确排除）；②<strong>不是缺口分析工具</strong>，定位是「读和写的助手」；③功能散，无主路径。</li>
+<li><strong>来源</strong>：<a href="https://github.com/binary-husky/gpt_academic">https://github.com/binary-husky/gpt_academic</a> （A）。</li>
+</ul>
+<h3>B7 · SciAgents</h3>
+<ul>
+<li><strong>功能</strong>：用「本体知识图谱 + 多智能体」自动生成<strong>科研假设</strong>——不是找缺口，是直接提出「这两个看似无关的概念之间可能有新机制」。</li>
+<li><strong>特色</strong>：<strong>把「灵感」做成了可计算的流程</strong>。MIT，成果发表于 Advanced Materials (2024)。</li>
+<li><strong>优势</strong>：生成的假设有跨领域的新颖性，思路与常规「文献综述」完全不同。</li>
+<li><strong>怎么用</strong>：部署代码 → 指定领域 → 得到假设 + 支撑文献 + 论证链。</li>
+<li><strong>技术路线</strong>：公开。从论文抽实体与关系建本体图 → 多智能体（生成/审稿/评判）在图上随机游走找远距离概念对 → 生成假设 → 检索文献论证。</li>
+<li><strong>值得学的</strong>：<strong>「远距离概念配对」是产生好选题的一个可复用算子</strong>。我们的 01 缺口类型 G4（情境样本空白）本质上就是「这个方法 × 这个新情境」，可以在 S6 选题阶段用类似算子生成候选。</li>
+<li><strong>能改进的</strong>：①<strong>产出是假设不是缺口，不含证据强度评估</strong>，容易生成「听起来很妙但没依据」的东西——与 01「不许越界」的纪律直接冲突；②需要构建领域本体图，冷启动成本高；③不面向 MEM 这类社会科学场景（原设计偏材料/生物）。</li>
+<li><strong>来源</strong>：<a href="https://github.com/lamm-mit/SciAgentsDiscovery">https://github.com/lamm-mit/SciAgentsDiscovery</a> （A）；Advanced Materials 2024 论文（B）。</li>
+</ul>
+<h3>B8 · DeerFlow</h3>
+<ul>
+<li><strong>功能</strong>：字节开源的多智能体研究编排框架，原本面向深度研究，<strong>现已转为通用 agent harness</strong>。</li>
+<li><strong>特色</strong>：编排能力强（planner + 多 researcher + coder + reporter）。</li>
+<li><strong>优势</strong>：工程实现完整，适合当骨架改。</li>
+<li><strong>怎么用</strong>：部署 → 配模型 → 输主题 → 得到报告。</li>
+<li><strong>技术路线</strong>：公开。LangGraph 式多智能体编排 + 工具调用。</li>
+<li><strong>值得学的</strong>：多 agent 分工的组织方式（谁规划、谁检索、谁写）。</li>
+<li><strong>能改进的</strong>：①<strong>已偏离学术场景</strong>（转为通用 harness），不再适合作为文献工具基座；②通用编排对「8–12GB 显存跑 7B–14B」是灾难——多 agent 意味着多轮上下文，显存吃不消。<strong>这一条反向印证了 02 §8「不做多轮对话」的决定是对的。</strong></li>
+<li><strong>来源</strong>：<a href="https://github.com/bytedance/deer-flow">https://github.com/bytedance/deer-flow</a> （A）。</li>
+</ul>
+<h3>C1 · ASReview</h3>
+<ul>
+<li><strong>功能</strong>：系统综述的<strong>主动学习筛选</strong>工具——你标几十篇，它学会你的判据，把剩下几千篇按「值得看」排序。</li>
+<li><strong>特色</strong>：把「筛选」从人工劳动变成排序问题。学术上极其扎实（SYNERGY 基准数据集就是它的）。</li>
+<li><strong>优势</strong>：①<strong>实测可节省 80–95% 的筛选工作量</strong>（论文自述）；②<code>pip install</code> 即用，有预设模型（Naive Bayes + TF-IDF / ELAS 等）；③完全本地运行。</li>
+<li><strong>怎么用</strong>：<code>pip install asreview</code> → 导入题录（RIS/CSV）→ 逐篇标 relevant/irrelevant → 看剩余文献的排序 → 达到停止准则时停。</li>
+<li><strong>技术路线</strong>：公开。TF-IDF 或句向量特征 + 分类器（Naive Bayes / 逻辑回归 / 神经网络）+ 主动学习查询策略（不确定性采样 / 混合策略）+ 停止准则。</li>
+<li><strong>值得学的</strong>：<strong>①「停止准则」这个概念</strong>——它明确回答「我读够了没有」，而我们目前靠硬编码「25 篇」。②**「先标几篇，剩下交给排序」的交互**，比让用户读完全部再判断要省力得多。这个思路可以移植到 S5 评审：用户标 3 张缺口卡之后，系统按相似度预判其余卡片倾向，用户只需纠偏。</li>
+<li><strong>能改进的</strong>：①<strong>解决的是「太多读不完」，不是「读完了不知道缺什么」</strong>——我们的 25 篇场景下它不是刚需；②只处理题录（标题+摘要），不读全文；③不产出任何缺口或选题。</li>
+<li><strong>来源</strong>：<a href="https://asreview.nl/">https://asreview.nl/</a> ；<a href="https://github.com/asreview/asreview">https://github.com/asreview/asreview</a> （A）。</li>
+</ul>
+<h3>C2 · Rayyan</h3>
+<ul>
+<li><strong>功能</strong>：系统综述的筛选中台，多人协作标 include/exclude，有冲突解决流程。</li>
+<li><strong>特色</strong>：<strong>协作</strong>——多个综述者独立标注再比对分歧。</li>
+<li><strong>优势</strong>：免费版支持 3 个进行中的综述；移动端可用；被大量系统综述团队使用。</li>
+<li><strong>怎么用</strong>：建 review → 导入题录 → 邀请协作者 → 各自标注 → 看分歧 → 决议。</li>
+<li><strong>技术路线</strong>：未公开。</li>
+<li><strong>值得学的</strong>：<strong>「双人独立标注 + 分歧比对」是学术质量保证的标准做法</strong>。我们 01 §6.2 的「≥2 强证据」是同一思想的自动化版本：用「多篇文献独立支撑」替代「多人独立判断」。</li>
+<li><strong>能改进的</strong>：①纯筛选，无分析；②<strong>协作能力对单用户产品无用</strong>（01 §1.2 已定单用户）；③不涉及缺口。</li>
+<li><strong>来源</strong>：<a href="https://www.rayyan.ai/">https://www.rayyan.ai/</a> （A）。</li>
+</ul>
+<h3>D1 · ResearchRabbit</h3>
+<ul>
+<li><strong>功能</strong>：以几篇种子文献为起点，展开引用与被引关系图，推荐相关文献，建收藏集并追踪更新。</li>
+<li><strong>特色</strong>：<strong>「文献邻域探索」体验做得最好</strong>——图可交互、推荐准。</li>
+<li><strong>优势</strong>：完全免费，覆盖 3.1 亿+ 文献，学生群体渗透率高。</li>
+<li><strong>怎么用</strong>：注册 → 加种子文献 → 看图扩展 → 建 collection → 订阅更新。</li>
+<li><strong>技术路线</strong>：基于 OpenAlex / Semantic Scholar 等开放引文数据 + 文献耦合与共被引计算 + 推荐模型。<strong>未公开推荐算法细节。</strong></li>
+<li><strong>值得学的</strong>：<strong>「从 5 篇种子出发」的冷启动方式</strong>——用户不需要构造检索式，只需要指认「这几篇是我的核心文献」。我们的 S1 导入天然就是这个场景，可以借这个心智：导入后立刻说「这 25 篇的引用邻域里还有 37 篇你没导进来」。</li>
+<li><strong>能改进的</strong>：①<strong>只做发现，不做分析</strong>——图很漂亮但不告诉你哪里有缺口；②不做全文抽取；③2025 年后部分功能转向付费。</li>
+<li><strong>来源</strong>：<a href="https://www.researchrabbit.ai/">https://www.researchrabbit.ai/</a> （A）。</li>
+</ul>
+<h3>D2 · Litmaps</h3>
+<ul>
+<li><strong>功能</strong>：把一组文献画在「时间 × 引用关系」的二维图上，并<strong>监控</strong>新发表的关联文献。</li>
+<li><strong>特色</strong>：<strong>Monitor 提醒</strong>——当有新的相关论文出现时通知你。</li>
+<li><strong>优势</strong>：时间轴视角独特，能一眼看出「这条线什么时候断掉的」——断点往往就是缺口。</li>
+<li><strong>怎么用</strong>：建 map → 加种子文献 → 看图 → 开 Monitor → 收新文提醒。</li>
+<li><strong>技术路线</strong>：基于开放引文数据 + 相似度计算。<strong>未公开。</strong></li>
+<li><strong>值得学的</strong>：<strong>「时间断点 = 缺口线索」这个可视化判据</strong>。我们 02 §3.2 的地形图是「结论方向 × 方法样本」矩阵，没有时间维；但「某个方向 2019 年后再无新文」是极强的 G4 信号，值得在地形图上加一个时间衰减标记（低成本，只需年份字段）。</li>
+<li><strong>能改进的</strong>：①Mapping-first，<strong>弱在产出</strong>——不生成任何文档；②不做全文分析；③对 25 篇的小样本，图画出来会很稀疏，不如矩阵。</li>
+<li><strong>来源</strong>：<a href="https://www.litmaps.com/">https://www.litmaps.com/</a> （A）。</li>
+</ul>
+<h3>D3 · Connected Papers</h3>
+<ul>
+<li><strong>功能</strong>：输入一篇论文，生成「相似文献图」（基于共被引与文献耦合），区分「先前工作」与「衍生工作」。</li>
+<li><strong>特色</strong>：<strong>单篇论文的上下文定位</strong>做得最直观。</li>
+<li><strong>优势</strong>：找奠基性文献极有效；界面几乎零学习成本。</li>
+<li><strong>怎么用</strong>：搜论文 → 看图（节点大小=引用量，颜色=年份）→ 点节点展开。</li>
+<li><strong>技术路线</strong>：公开描述为共被引 + 文献耦合 + 相似度力导向布局。</li>
+<li><strong>值得学的</strong>：<strong>「先前工作 / 衍生工作」的方向性区分</strong>——这比无向的「相关文献」信息量大得多。我们的地形图如果加箭头（谁反驳谁），可读性会再上一个台阶。</li>
+<li><strong>能改进的</strong>：①免费版每月仅 5 张图；②<strong>是发现工具不是分析工具</strong>，不涉及缺口；③节点图在 25 个点规模下信息密度低——<strong>这反向支撑了 02 §8「不做力导向图」的决定</strong>。</li>
+<li><strong>来源</strong>：<a href="https://www.connectedpapers.com/">https://www.connectedpapers.com/</a> （A）。</li>
+</ul>
+<h3>D4 · Inciteful</h3>
+<ul>
+<li><strong>功能</strong>：免费的引文网络分析，找「桥梁文献」（连接两个不相干领域的关键节点）、看文献的学术谱系。</li>
+<li><strong>特色</strong>：免费且功能硬核，学术界口碑好。</li>
+<li><strong>优势</strong>：「桥梁文献」这个概念对找跨学科机会特别有用。</li>
+<li><strong>怎么用</strong>：输 DOI 或上传文献列表 → 看网络分析 → 找桥接节点。</li>
+<li><strong>技术路线</strong>：基于开放引文数据的图算法。<strong>未公开具体实现。</strong></li>
+<li><strong>值得学的</strong>：<strong>「桥梁文献」= 跨领域机会的定位器</strong>。如果某篇文献同时被两个不相干的簇引用，它所在的接缝处往往是缺口高发区——这可以做成地形图上的一个标记（<code>⇄桥接</code>）。</li>
+<li><strong>能改进的</strong>：①界面粗糙，非专业用户难上手；②只做图，不做内容分析；③不产出文档。</li>
+<li><strong>来源</strong>：<a href="https://inciteful.xyz/">https://inciteful.xyz/</a> （A）。</li>
+</ul>
+<h3>D5 · Open Knowledge Maps</h3>
+<ul>
+<li><strong>功能</strong>：输入主题，自动把检索结果聚成主题簇，画成一张「知识地图」，每簇配代表性论文。</li>
+<li><strong>特色</strong>：<strong>免费 + 面向教学</strong>，是最接近「文献地形图」思路的公开产品。</li>
+<li><strong>优势</strong>：完全免费、无账号门槛、聚类结果可解释（每簇有标签与代表文献）。</li>
+<li><strong>怎么用</strong>：输主题 → 选数据源（PubMed / BASE 等）→ 看聚类地图 → 点簇看文献。</li>
+<li><strong>技术路线</strong>：公开描述为检索结果文本聚类（标题+摘要）+ 簇标签生成。<strong>具体算法未公开。</strong></li>
+<li><strong>值得学的</strong>：<strong>它是我们地形图最直接的形态参照</strong>——证明「把一批文献聚成可点的一簇簇」这个交互是成立的、用户能懂的。差别在于：它聚的是<strong>检索结果</strong>（你没读过的），我们聚的是<strong>你已导入的 PDF</strong>（你要写进综述的），且我们每簇要挂缺口标记。</li>
+<li><strong>能改进的</strong>：①<strong>聚类之后没有任何判断</strong>——只告诉你「这几篇像」，不告诉你「这几篇之间有矛盾」；②不读全文；③不产出文档；④中文文献覆盖差。</li>
+<li><strong>来源</strong>：<a href="https://openknowledgemaps.org/">https://openknowledgemaps.org/</a> （A）。</li>
+</ul>
+<h3>E1 · 知网研学 AI</h3>
+<ul>
+<li><strong>功能</strong>：知网的研究生端产品，提供 AI 伴读（单篇解读、生成思维导图）、文献管理、笔记、写作辅助。</li>
+<li><strong>特色</strong>：<strong>中文文献库的独家优势</strong>——知网的中文全文是海外产品拿不到的。</li>
+<li><strong>优势</strong>：中文文献覆盖无对手；与知网检索、下载、引用格式无缝衔接；研究生群体本来就买了知网。</li>
+<li><strong>怎么用</strong>：登录知网账号 → 检索下载 → 在研学里读 → AI 生成论文解读与导图 → 边读边记笔记 → 写作时插入引用。</li>
+<li><strong>技术路线</strong>：未公开（自述为知识图谱 + 大模型）。</li>
+<li><strong>值得学的</strong>：<strong>「边读边记 + 引用回插」的闭环</strong>。我们的右证据面板可以更进一步：不只展示原文，还允许用户在证据句上留一句自己的话，最终汇总进报告的「取舍记录附录」。</li>
+<li><strong>能改进的</strong>：①<strong>是「读」的工具，不是「找缺口」的工具</strong>——它帮你读懂每篇，但不告诉你这批文献整体缺什么；②必须云端、必须登录；③不做跨文献的矛盾检测与聚类。</li>
+<li><strong>来源</strong>：<a href="https://x.cnki.net/">https://x.cnki.net/</a> （A）。</li>
+</ul>
+<h3>E2 · 万方 AI 增强检索</h3>
+<ul>
+<li><strong>功能</strong>：在万方数据上加 AI 语义检索与结果归纳。</li>
+<li><strong>特色</strong>：中文语义检索优于关键词匹配。</li>
+<li><strong>优势</strong>：中文库覆盖广（学位论文尤其全，对 MEM 场景重要）。</li>
+<li><strong>怎么用</strong>：进万方 → 用自然语言检索 → 看 AI 归纳。</li>
+<li><strong>技术路线</strong>：未公开。</li>
+<li><strong>值得学的</strong>：<strong>学位论文库的价值</strong>——MEM 的开题往往需要参考同专业的学长论文结构，这是英文库给不了的。可作为「将来」的选题结构参考源。</li>
+<li><strong>能改进的</strong>：①AI 能力停留在「检索增强」，无分析深度；②不面向缺口；③封闭生态，无法与本地工具协同。</li>
+<li><strong>来源</strong>：万方数据官网（A）。</li>
+</ul>
+<h3>E3 · 维普</h3>
+<ul>
+<li><strong>功能</strong>：中文期刊检索平台，近年加入 AI 辅助分析（学科趋势、引文分析）。</li>
+<li><strong>特色</strong>：中文期刊元数据齐全。</li>
+<li><strong>优势</strong>：期刊覆盖面广，价格相对低。</li>
+<li><strong>怎么用</strong>：检索 → 看分析图表。</li>
+<li><strong>技术路线</strong>：未公开。</li>
+<li><strong>值得学的</strong>：趋势分析图表的中文表达习惯（国内导师读得惯的呈现方式）。</li>
+<li><strong>能改进的</strong>：①<strong>AI 能力最弱的一档</strong>，基本是检索 + 统计；②不涉及缺口；③界面陈旧，年轻人不愿用。</li>
+<li><strong>来源</strong>：维普官网（A）。</li>
+</ul>
+<h3>E4 · AMiner</h3>
+<ul>
+<li><strong>功能</strong>：清华计算机系团队（唐杰教授）做的学术大数据平台，3.2–3.8 亿篇论文、1.3 亿学者、知识图谱驱动。含 AMiner Chat（文献对话）、深度研究模型（主题 → 万字报告，7 分钟，支持 Word/Markdown/PDF/LaTeX/PPT 导出）、溯源树与引用分析、趋势分析。</li>
+<li><strong>特色</strong>：<strong>知识图谱 + 引用链溯源</strong>是国内最强的一档；「深度研究模型」自述由四组件驱动：专有检索 Query 改写训练 + 3.3 亿论文实时检索 + GLM 深度推理 + 知识图谱关系推理。</li>
+<li><strong>优势</strong>：①<strong>中文与国内服务器，无访问障碍</strong>；②知识图谱能「找到关系而不只是找到关键词」；③全链路溯源——每个结论可沿引用链、合作链、隶属链回溯；④深度研究模型平均 7 分钟出万字报告。</li>
+<li><strong>怎么用</strong>：注册（高校 IP 段内自动识别权益）→ 输入研究题目 → 深度研究模型自动规划、检索、推理、输出 → 进入写作工作台做修订。</li>
+<li><strong>技术路线</strong>：<strong>部分公开</strong>。大规模知识图谱构建 + 实体抽取消歧（自述准确率 98%+）+ 图神经网络 + RAG（文献库作外部知识源，配 GLM 系列模型）+ 全链路溯源。</li>
+<li><strong>值得学的</strong>：<strong>①「溯源树」这个可视化</strong>——把「这个结论从哪来、经过哪些文献、谁在质疑」画成一棵树，比平铺的引用列表更能说服导师；②<strong>图谱关系推理 + 向量检索双引擎</strong>的架构表述，解释了为什么纯向量检索会漏掉「概念不同但机制相同」的文献。</li>
+<li><strong>能改进的</strong>：①<strong>是云端 SaaS，与 01 §7.2「原文不出本机」直接冲突</strong>——这一条使它只能当参照物；②深度研究模型的产出是「万字报告」（散文），不是「可评审的结构化缺口池」；③面向「全领域调研」，不面向「你这 25 篇的缺口」；④图谱关系推理对社会科学（MEM）的适配度未知，其数据优势集中在计算机/材料/生物。</li>
+<li><strong>来源</strong>：<a href="https://www.aminer.org/aboutus/zh-CN">https://www.aminer.org/aboutus/zh-CN</a> （A）；武汉科技大学图书馆 AMiner 试用通知（B，含能力总览表与四组件说明）。</li>
+</ul>
+<hr>
+<h2>4. 定位图</h2>
+<h3>4.1 维度选择与理由</h3>
+<p>定位图必须先说清「为什么用这两个轴」。我选的不是「功能多少 × 价格高低」——那只能说明谁更划算，说明不了我们该站哪。</p>
+<table>
+<thead>
+<tr>
+<th>轴</th>
+<th>定义</th>
+<th>为什么选它</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>X 轴：证据边界</strong></td>
+<td>左端「全网大库」→ 右端「用户自有文献」</td>
+<td>这是 01 里最硬的一条约束（原文不出本机、只用库内证据）造成的<strong>结构性差异</strong>。它不是功能差异，是「这个工具认为知识在哪里」的哲学差异。所有商业产品都默认知识在云端大库里；我们的用户的知识在他自己的文件夹里。</td>
+</tr>
+<tr>
+<td><strong>Y 轴：产物形态</strong></td>
+<td>下端「对话式即时回答」→ 上端「可审批的结构化交付物」</td>
+<td>这是 02 §2.1 的核心认知造成的差异：<strong>动手的人和读产物的人不是同一个人</strong>。对话式回答没法交给导师审；docx 报告可以。Y 轴量的是「这份产出能不能直接进入学术协作流程」。</td>
+</tr>
+</tbody></table>
+<p><strong>第三维用标记而非轴</strong>：<code>●</code> 表示可完全离线（这是 01 的合规红线，是「是/否」的开关，不适合当连续轴）。</p>
+<h3>4.2 定位图</h3>
+<pre><code>                      可审批的结构化交付物（能直接发导师）
+                                  ▲
+                                  │
+         OpenScholar ●            │        ★ 本产品（形态 C）
+         GPT Researcher ●         │        自有 25 篇 · 本机 · 缺口池 · docx
+         gpt_academic ●           │
+         AMiner 深度研究           │
+         AnswerThis               │
+         SciSpace                 │
+         Elicit                   │
+         STORM ●                  │
+                                  │
+  全网大库 ◄──────────────────────┼──────────────────────► 用户自有文献
+                                  │
+         Consensus                │        Claude 桌面端 ●（半）
+         scite                    │        Anara
+         Ponder                   │        PaperQA2 ●
+         ResearchRabbit           │        local-deep-research ●
+         Connected Papers         │        AMiner Chat
+         Open Knowledge Maps      │        Genie
+         Litmaps / Inciteful      │
+         ASReview ● / Rayyan      │
+         Science AI Journal       │
+                                  ▼
+                          对话式即时回答（看完就完，无法交付）
+</code></pre>
+<h3>4.3 落点解读：三个象限与一个空位</h3>
+<table>
+<thead>
+<tr>
+<th>象限</th>
+<th>谁在这</th>
+<th>共同特征</th>
+<th>对我们的意义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>左上：大库 + 文档</strong></td>
+<td>Elicit、SciSpace、AnswerThis、AMiner、OpenScholar、GPT Researcher</td>
+<td>最拥挤的象限。都从「全网」出发，都给「文档」，区别在文档的结构化程度</td>
+<td><strong>正面竞争区，不进入。</strong> 它们在库容、合规包装、英文生态上的优势我们无法撼动</td>
+</tr>
+<tr>
+<td><strong>左下：大库 + 对话</strong></td>
+<td>Consensus、scite、Ponder、ResearchRabbit、Connected Papers、知识地图、ASReview</td>
+<td>数量最多。都是「查一下就走的工具」</td>
+<td><strong>是我们的上游</strong>。我们不必重做检索，甚至可以建议用户在导入前先用它们扩充文献池</td>
+</tr>
+<tr>
+<td><strong>右下：自有文献 + 对话</strong></td>
+<td>Claude 桌面端、Anara、PaperQA2、local-deep-research、AMiner Chat</td>
+<td><strong>技术上是我们的近邻</strong>，但产出形态是问答</td>
+<td><strong>最危险的替代品</strong>。见 §6 机会 2 的应对</td>
+</tr>
+<tr>
+<td><strong>右上：自有文献 + 文档</strong></td>
+<td><strong>★ 只有我们</strong></td>
+<td>——</td>
+<td><strong>空位</strong>。且这个空位不是没人想到，是没人愿意做（因为要处理本地模型、私有库解析、离线部署这些「不性感」的工程）</td>
+</tr>
+</tbody></table>
+<p><strong>必须诚实说明空位的真实性</strong>：右上象限「看起来空」，一部分原因是<strong>它可能是个假空位</strong>——商业公司不做，是因为这个场景「单用户、无账号、不联网、不上云」，商业化价值低。所以这不是「别人没想到」，而是「别人算过账，不划算」。</p>
+<p><strong>但对我们恰恰成立</strong>，因为：①我们不是商业项目，不需要算这个账；②我们服务的是一个人（你），25 篇的规模不需要规模化架构；③「不出本机」对商业公司是致命约束（无法做云端推理摊薄成本），对我们是一条必须守住的合规红线。<strong>同一个约束，对商业公司是劣势，对我们是指令。</strong></p>
+<h3>4.4 从图上得到的三条硬判断</h3>
+<ol>
+<li><strong>不要在 X 轴左侧竞争。</strong> 任何「我们也做全网检索」的想法都会撞上 Elicit/AnswerThis 的库容与 Undermind 的召回算法，且违反 01 §7.1。<strong>我们的 X 轴位置是锁死的，不是选择。</strong></li>
+<li><strong>Y 轴是我们的主战场。</strong> 从「对话」到「可审批文档」这一跳，看起来只是形态差别，实际上是<strong>难度跃迁</strong>：对话可以说得含糊，文档必须每句有出处。这正好是 01 已经花了最大力气的地方（<code>evidence_span</code>、表述护栏、评分准入）。</li>
+<li><strong>右下象限是必须打赢的仗。</strong> Claude 桌面端能在今晚就产出一份「看起来像报告」的东西。我们赢它的三个点必须在 PRD 里变成可验收项，否则用户没有理由用我们的工具。</li>
+</ol>
+<hr>
+<h2>5. 行业普遍能力清单</h2>
+<h3>5.1 已是标配（不做就显得残废）</h3>
+<p>这 9 项在 30 个竞品里的出现率都超过 60%，属于及格线。我们不做的每一项都要有明确理由。</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>谁有</th>
+<th>我们的处置</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>语义检索（非关键词）</td>
+<td>几乎全部</td>
+<td><strong>不做</strong>（但导入前可推荐外部工具）</td>
+<td>01 §7.1 只用库内文献</td>
+</tr>
+<tr>
+<td>句级/段级引用回挂</td>
+<td>Elicit、AnswerThis、PaperQA2、Anara、OpenScholar</td>
+<td><strong>做，且做成硬规则</strong></td>
+<td>01 §5.2 <code>evidence_span</code>；这是我们的核心</td>
+</tr>
+<tr>
+<td>表格化 / 加列式抽取</td>
+<td>Elicit、SciSpace、AnswerThis、PaperQA2</td>
+<td><strong>做</strong>（借「加列」交互隐喻）</td>
+<td>02 §5.2 七字段</td>
+</tr>
+<tr>
+<td>导出 docx / csv</td>
+<td>几乎全部</td>
+<td><strong>做</strong></td>
+<td>01 §5.3 报告</td>
+</tr>
+<tr>
+<td>文献管理集成（Zotero 等）</td>
+<td>Elicit、AnswerThis、SciSpace</td>
+<td><strong>不做</strong></td>
+<td>01 §2.3 非目标；单一输入路径（拖 PDF）更简单</td>
+</tr>
+<tr>
+<td>PRISMA / 系统综述流程</td>
+<td>Elicit、AnswerThis、ASReview、Rayyan</td>
+<td><strong>不做</strong></td>
+<td>01 §2.3；我们不是做系统综述，是做开题选题</td>
+</tr>
+<tr>
+<td>矛盾 / 反驳检测</td>
+<td>scite、Consensus、PaperQA2</td>
+<td><strong>做</strong>（G2 结论冲突）</td>
+<td>01 §6.1 G2</td>
+</tr>
+<tr>
+<td>引用网络可视化</td>
+<td>ResearchRabbit、Connected Papers、Inciteful、AMiner</td>
+<td><strong>降级做</strong>（矩阵不画网络图）</td>
+<td>02 §8 已论证 25 篇规模下矩阵更优</td>
+</tr>
+<tr>
+<td>新文监控 / 提醒</td>
+<td>Litmaps、Elicit Alerts</td>
+<td><strong>不做</strong></td>
+<td>开题是一次性任务，不需要持续监控</td>
+</tr>
+</tbody></table>
+<h3>5.2 主流在做、但普遍做不好（机会区）</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>谁有这个问题</th>
+<th>证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>抽取的数值对了，但支撑引文对不上</strong></td>
+<td>Elicit（实测 90% 数值一致 / 46% 引文匹配）</td>
+<td>UBC 图书馆评测（B 级）</td>
+</tr>
+<tr>
+<td><strong>缺口是即时生成的，锚不到具体段落</strong></td>
+<td>SciSpace gap finder</td>
+<td>产品行为观察（A 级）</td>
+</tr>
+<tr>
+<td><strong>声称「没人研究过」而实际只是「这次没检索到」</strong></td>
+<td>全行业，包括领头羊</td>
+<td>AnswerThis 官方明写「无法衡量整个领域的研究缺失」</td>
+</tr>
+<tr>
+<td><strong>只读摘要就读出「缺口」</strong></td>
+<td>AnswerThis 免费版（官方明写不读全文）、Ponder、Consensus</td>
+<td>官方说明（A 级）</td>
+</tr>
+<tr>
+<td><strong>两次运行结果不一致，无法复现</strong></td>
+<td>所有 LLM 类产品</td>
+<td>通用特性</td>
+</tr>
+<tr>
+<td><strong>不知道它漏了哪些文献</strong></td>
+<td>全行业</td>
+<td>无一家提供「漏检清单」</td>
+</tr>
+<tr>
+<td><strong>缺口不区分强弱，单篇支撑和五篇支撑看起来一样</strong></td>
+<td>Ponder、Genie、Science AI Journal</td>
+<td>产品行为观察</td>
+</tr>
+<tr>
+<td><strong>引用幻觉</strong></td>
+<td>GPT-4o 同类任务 78–90%（OpenScholar 论文实测）</td>
+<td>Nature 论文（B 级）</td>
+</tr>
+</tbody></table>
+<h3>5.3 几乎没人做（真空区）</h3>
+<table>
+<thead>
+<tr>
+<th>真空</th>
+<th>现状</th>
+<th>我们能否做</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>完全离线跑本地小模型做文献分析</strong></td>
+<td>只有 local-deep-research、PaperQA2、gpt_academic（后者需配环境）</td>
+<td><strong>能</strong>，且是硬需求（01 §7.1）</td>
+</tr>
+<tr>
+<td><strong>针对「用户自己那 25 篇」做缺口</strong></td>
+<td>商业产品全部以「你还没找到文献」为前提</td>
+<td><strong>能</strong>，这是我们的定义性能力</td>
+</tr>
+<tr>
+<td><strong>在 UI 上强制区分「没找到」与「不存在」</strong></td>
+<td>无一家做到产品层</td>
+<td><strong>能</strong>，01 表述纪律已具备</td>
+</tr>
+<tr>
+<td><strong>把「检索范围」随报告一起交付</strong></td>
+<td>AnswerThis 有 Methodology 标签页（最接近）</td>
+<td><strong>能</strong>，且应做得更彻底（写进 docx 附录）</td>
+</tr>
+<tr>
+<td><strong>缺口池的可评审工作流（留/弃/升）</strong></td>
+<td>无</td>
+<td><strong>能</strong>，02 §5.2 三态卡已是设计</td>
+</tr>
+<tr>
+<td><strong>中文 + 本机 + 缺口三者同时满足</strong></td>
+<td>无</td>
+<td><strong>能</strong></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>6. 机会清单</h2>
+<p>每个机会回答四个问题：<strong>别人哪里没做好（有出处）→ 我们凭什么能做好 → 做成什么功能 → 放在哪个页面</strong>。</p>
+<p>页面编号沿用 01 §4：<code>P1 导入 / P2 进度 / P3 校对 / P4 缺口工作台 / P5 选题卡 / P6 报告</code>，以及 02 §10 R4 拟插入的 <code>P2.5 地形图与圈选</code>。步骤编号沿用 02 §6 的 <code>S0–S7</code>。</p>
+<hr>
+<h3>机会 1：把「本批范围内未见」做成不可绕过的输出形态</h3>
+<ul>
+<li><strong>别人没做好</strong>：AnswerThis 官方 Research Gap Finder 页面明写它只能在「有界的检索摘要」里给候选缺口、<strong>无法衡量整个领域的研究缺失</strong>，并建议用户用 <em>&quot;Not addressed in the abstracts analyzed here&quot;</em> 这种限定措辞。但它的主产品在营销语里依然说「find a gap in the research」。<strong>认知上知道边界，产品上没把边界做进去。</strong></li>
+<li><strong>我们凭什么</strong>：01 §6.3 已定表述纪律，02 §7 G4 已定硬拦截。我们不需要新建能力，只需要<strong>把纪律做成界面</strong>。</li>
+<li><strong>做成什么功能</strong>：<strong>三段式缺口句模板 + 范围随行</strong><ul>
+<li>每条缺口强制按「在本批 <code>{N}</code> 篇中，<code>{k}</code> 篇（<code>{引用}</code>）报告了 <code>{X}</code>，但未见 <code>{Y}</code>」生成，<code>{N}/{k}</code> 由系统填，用户只能改语义不能删范围。</li>
+<li>报告首页印一个<strong>范围框</strong>：本批篇数 / 检索日期 / 是否深抽 / 未覆盖说明（如「不含 3 篇需 OCR 的文献」）。</li>
+</ul>
+</li>
+<li><strong>放在哪个页面</strong>：<strong>P4 缺口工作台</strong>（卡片默认句式，不可关）+ <strong>P6 报告页</strong>（导出前体检 + 范围框）。</li>
+<li><strong>验收抓手</strong>：A12/G4 已有「命中绝对化表述即阻断」；再加一条——<strong>报告中每条缺口必须含篇数限定词，缺失即阻断导出</strong>。</li>
+</ul>
+<hr>
+<h3>机会 2：打赢「Claude 桌面端就够了」这场仗</h3>
+<ul>
+<li><strong>别人没做好</strong>：Claude 桌面端能读本地文件夹、不上传文件、直接产出 Excel + Word（A 级）。它是我们最真实的替代品。但它<strong>不知道读了几篇、漏了几篇、哪句是编的</strong>，且每次运行结果不同。</li>
+<li><strong>我们凭什么</strong>：三处结构性优势——①结构化到可评审；②<code>evidence_span</code> 硬校验；③可复现（同批文献重跑结果一致）。</li>
+<li><strong>做成什么功能</strong>：<strong>「可审计三件套」</strong><ul>
+<li><strong>读了多少</strong>：报告附录列「已深抽 k 篇 / 仅扫描 m 篇 / 失败 n 篇（清单）」。</li>
+<li><strong>凭什么这么说</strong>：每条缺口点开 = 右证据面板的就地展开（借 Genie 的交互），显示页码 + 高亮原句 + 字符区间。</li>
+<li><strong>再来一次一样吗</strong>：记录并输出运行参数（模型、温度、seed、批次），支持「重跑同一批」并 diff 两次缺口池差异。</li>
+</ul>
+</li>
+<li><strong>放在哪个页面</strong>：P4（证据展开）+ <strong>P6 报告页附录</strong>（读了多少 / 运行参数 / 两次对比）。</li>
+<li><strong>验收抓手</strong>：新增——<strong>报告附录缺失任一审计项，导出按钮禁用</strong>。</li>
+</ul>
+<hr>
+<h3>机会 3：把「证据回验」做成导出前的强制关卡</h3>
+<ul>
+<li><strong>别人没做好</strong>：Elicit 实测「数值 90% 一致但引文仅 46% 匹配」；OpenScholar 论文实测 GPT-4o 引用幻觉 78–90%。<strong>「带了引用」和「引用真的支撑这句话」是两件事，全行业都在混同。</strong></li>
+<li><strong>我们凭什么</strong>：01 §5.2 已有 <code>evidence_span</code>，但目前的设计是「带不上 span 就置 null」——这是<strong>标记失败</strong>，不是<strong>修复失败</strong>。OpenScholar 的做法更进一步：生成后自动回查，不通过就重写。</li>
+<li><strong>做成什么功能</strong>：<strong>引文回验（Pre-export Re-verify）</strong><ul>
+<li>导出前，对每条进入报告的缺口，重跑一次 span 定位：拿 <code>quote</code> 回原文做精确/模糊匹配。</li>
+<li>命中 → 通过；未命中 → 自动降级（重试一次取最相近段落）→ 仍失败则该条标黄并<strong>从主推候选池剔除</strong>。</li>
+<li>回验结果写进附录：<code>{已验证 X 条 / 降级 Y 条 / 剔除 Z 条}</code>。</li>
+</ul>
+</li>
+<li><strong>放在哪个页面</strong>：<strong>P6 报告页</strong>（导出前闸门）+ P4（卡片上显示上次回验状态）。</li>
+<li><strong>验收抓手</strong>：新增 A 项——<strong>引文回验通过率 ≥90% 方可导出主推选题</strong>。</li>
+<li><strong>代价</strong>：多一轮 LLM 调用，25 篇规模下约 +3–5 分钟。相对于「报告发出去被导师挑出引文对不上」，这个代价可接受。</li>
+</ul>
+<p>→ 这条对应 §7 的 <strong>R7</strong>（需你确认）。</p>
+<hr>
+<h3>机会 4：把「矛盾」做成一等公民，而不是一个标签</h3>
+<ul>
+<li><strong>别人没做好</strong>：scite 把引用语境分成 supporting/contrasting/mentioning（做得最好的一个），但那是在<strong>引文层</strong>判「后来的人支持还是反对」；Consensus 把「混合」做成一档，但<strong>不告诉你哪两篇具体冲突</strong>；SciSpace 的 gap finder 甚至锚不到段落。</li>
+<li><strong>我们凭什么</strong>：我们的输入是 25 篇用户亲手选的同主题文献，冲突天然密集；且我们读全文，能看到摘要里没有的对立。</li>
+<li><strong>做成什么功能</strong>：<strong>冲突双栏</strong><ul>
+<li>地形图 <code>⚡冲突</code> 标记点开 → 左右双栏，左「支持 X 的结论原句」，右「反对 X 的结论原句」，中间标明分歧点（样本不同？方法不同？）。</li>
+<li>双栏下方一行自动生成「分歧归因」候选（借 AnswerThis 的「Researchable direction」写法）：<code>可能因样本从 A 换到 B 导致结论反转</code>——这一行直接成为候选选题。</li>
+</ul>
+</li>
+<li><strong>放在哪个页面</strong>：<strong>P2.5 地形图与圈选</strong>（点标记展开）+ P4（升格为缺口卡时保留双栏）。</li>
+<li><strong>验收抓手</strong>：G2 已有「每个标记挂人话理由」；追加——<strong><code>⚡冲突</code> 标记必须能展开出两侧原句，否则该标记不显示</strong>。</li>
+</ul>
+<hr>
+<h3>机会 5：用「信息增益排序」替代「按文件顺序读」</h3>
+<ul>
+<li><strong>别人没做好</strong>：ASReview 用主动学习把筛选量降 80–95%，但它解决的是「题录太多筛不完」；我们的场景是「25 篇不算多，但读完太久」。<strong>没人针对「先读哪篇最划算」做优化。</strong></li>
+<li><strong>我们凭什么</strong>：地形图已经知道哪些格子密集、哪些格子在打架——<strong>打架的格子里的文献，信息增益最高</strong>。</li>
+<li><strong>做成什么功能</strong>：<strong>S2 扫描顺序按可疑度排序</strong><ul>
+<li>第一轮先扫「最可能出冲突」的（同结论方向、异方法/异样本的配对）。</li>
+<li>一旦某格出现 <code>⚡</code>，立即优先扫完该格剩余文献（凑齐冲突两侧）。</li>
+<li>效果：不是「15 分钟扫完 25 篇」，而是「<strong>8 分钟就出现第一个 <code>⚡</code></strong>」——把 TTFI 从「看到地形图」提前到「看到第一个可疑点」。</li>
+</ul>
+</li>
+<li><strong>放在哪个页面</strong>：<strong>P2 进度页</strong>（显示「正在优先扫描：结论冲突候选组 3/5」）+ <strong>P2.5 地形图</strong>（落点顺序即扫描顺序，用户看得见它在长）。</li>
+<li><strong>验收抓手</strong>：G1 从「15 分钟 ≥20 落点」改为 <strong>「10 分钟内出现首个 <code>⚡</code> 或 <code>≡</code> 标记」</strong>。→ 对应 §7 的 <strong>R8</strong>。</li>
+</ul>
+<hr>
+<h3>机会 6：把「缺口 → 选题」两步缝成一步展示</h3>
+<ul>
+<li><strong>别人没做好</strong>：AnswerThis 每组缺口末尾附一条 <em>Researchable direction</em>（可执行的研究方向）——这个设计很好，但它的方向是<strong>自然语言描述</strong>，没有 PICOT 化、没有可行性评分、没有「够不够一个硕士论文」的判断。Elicit / Consensus / Ponder 干脆不给方向。</li>
+<li><strong>我们凭什么</strong>：01 §6.3 已有三维评分（0.4/0.35/0.25）与「主推须三项 ≥3」的准入。</li>
+<li><strong>做成什么功能</strong>：<strong>缺口卡右侧常驻「可行性小判」</strong><ul>
+<li>不等到 P5 才评分：每张缺口卡在 P4 就显示 <code>选题潜力：强/中/弱</code>（由支撑文献数、是否可获取数据、时间成本粗估三项合出）。</li>
+<li>卡片底部一行「如果做成题目，可能是：<code>{PICOT 句式}</code>」——把选题生成前移，让用户在评审缺口时就能感到「这个能写成论文」。</li>
+</ul>
+</li>
+<li><strong>放在哪个页面</strong>：<strong>P4 缺口工作台</strong>（卡片右侧）+ P5 选题卡（正式评分）。</li>
+<li><strong>验收抓手</strong>：P4 每张卡必须有「选题潜力」标记；无标记的卡片不得进入 P5。</li>
+</ul>
+<hr>
+<h3>机会 7：地形图加两个「零成本高信息」标记</h3>
+<ul>
+<li><strong>别人没做好</strong>：Litmaps 用时间轴暴露「某方向 2019 年后无人跟进」；Inciteful 用「桥梁文献」定位跨领域接缝；Open Knowledge Maps 只聚类不判断。<strong>三者各自抓到了一个缺口信号，但没有一个把它们合到一张图上。</strong></li>
+<li><strong>我们凭什么</strong>：02 §3.2 的矩阵已经有两个轴，加标记不需要改结构，只需要多两个字段（年份、被两个簇共同引用）。</li>
+<li><strong>做成什么功能</strong>：两个新标记<ul>
+<li><strong><code>⏸停滞</code></strong>：某格文献全部早于 N 年前（N 由本批年份中位数决定）→ 该方向已冷，可能是 G4 空白，也可能是「已被放弃」，理由句必须区分这两种。</li>
+<li><strong><code>⇄桥接</code></strong>：某篇文献同时落在两个不相邻的格子里（跨方法/跨样本的桥）→ 接缝处的高发缺口区。</li>
+</ul>
+</li>
+<li><strong>放在哪个页面</strong>：<strong>P2.5 地形图与圈选</strong>（标记层）。</li>
+<li><strong>验收抓手</strong>：新增标记同样受 G2 约束（必须挂人话理由）。</li>
+<li><strong>注意</strong>：这会让标记从 3 类变 5 类，<strong>认知负担上升</strong>。建议只在「高级标记」开关打开时显示，默认关闭。→ 对应 §7 的 <strong>R9</strong>。</li>
+</ul>
+<hr>
+<h3>机会 8（本期不做，但记录）：中文文献的缺口分析</h3>
+<ul>
+<li><strong>现状</strong>：知网研学 / 万方 / 维普有中文库但无缺口分析能力；AMiner 有知识图谱与深度研究但是云端。<strong>「中文 + 本机 + 缺口」三者同时满足的产品不存在。</strong></li>
+<li><strong>为什么本期不做</strong>：01 §2.3 与 02 §8 已划为非目标；且中文 PDF 解析质量不稳定，会污染证据句。</li>
+<li><strong>将来条件</strong>：中文解析实测可用 + 有 ≥3 个真实用户提出需求。</li>
+</ul>
+<hr>
+<h2>7. 对 01 / 02 的修订建议（待你裁决，未擅自修改）</h2>
+<p>按纪律 §4，以下属于范围外变更，<strong>先申请、后实施</strong>。与 02 §10 的 R1–R5 并列编号。</p>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>修订内容</th>
+<th>依据</th>
+<th>不做的后果</th>
+<th>我的建议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>R6</strong></td>
+<td><strong>G1 降级</strong>：从「第一硬要求」改为「体验底线」；新增第一指标为**「缺口句可审计率」**（每条缺口可通过引文回验的比例）</td>
+<td>竞品对标：Undermind 3–6 分钟、Ponder 秒级、AnswerThis「hours not weeks」——<strong>速度上我们不可能领先，也不该在此竞争</strong></td>
+<td>把资源投在无法形成差异的地方，而可审计性——唯一能赢的地方——没有指标抓手</td>
+<td><strong>建议采纳</strong>。这是本次竞品分析最重要的一条结论</td>
+</tr>
+<tr>
+<td><strong>R7</strong></td>
+<td>新增 <strong>F14「引文回验」</strong>（导出前对每条缺口重跑 span 定位，失败降级/剔除并计入附录）</td>
+<td>Elicit 46% 引文匹配率、GPT-4o 78–90% 引用幻觉</td>
+<td>报告的引用看起来有、实际对不上，是最致命的失败模式（导师抽查即崩）</td>
+<td><strong>建议采纳</strong>，代价 +3–5 分钟</td>
+</tr>
+<tr>
+<td><strong>R8</strong></td>
+<td><strong>S2 扫描顺序改为信息增益排序</strong>（优先扫冲突候选组），G1 口径改为「10 分钟内出现首个标记」</td>
+<td>ASReview 的主动学习思想 + 机会 5</td>
+<td>15 分钟才见到第一个可疑点，抗中断性差</td>
+<td><strong>建议采纳</strong>，实现成本低（只是排序）</td>
+</tr>
+<tr>
+<td><strong>R9</strong></td>
+<td>地形图新增 <code>⏸停滞</code> / <code>⇄桥接</code> 两个<strong>高级标记</strong>（默认关闭）</td>
+<td>Litmaps 时间断点 + Inciteful 桥梁文献</td>
+<td>少了两个高信息信号的缺口线索</td>
+<td><strong>建议暂缓</strong>：先看 3 类标记够不够用，避免认知过载</td>
+</tr>
+<tr>
+<td><strong>R10</strong></td>
+<td>在 02 §8「不做」清单中<strong>明确写入「不做全网检索」</strong>，并说明理由（Elicit/AnswerThis/Undermind 已把此做到极致，正面竞争无胜算）</td>
+<td>§4.4 判断 1</td>
+<td>将来容易在「要不要加个联网搜索」上反复摇摆</td>
+<td><strong>建议采纳</strong>，这是一条防漂移的护栏</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>8. 来源清单</h2>
+<p>按可靠性分级汇总。<strong>C 级条目请在核对时重点看。</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>竞品</th>
+<th>来源 URL</th>
+<th>等级</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A1</td>
+<td>Elicit</td>
+<td><a href="https://elicit.com/">https://elicit.com/</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>A1</td>
+<td>Elicit 缺陷实测</td>
+<td>UBC 图书馆 AI 工具评测页（Elicit 39.5/50，全组最高）</td>
+<td>B</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>Consensus</td>
+<td><a href="https://consensus.app/">https://consensus.app/</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>SciSpace</td>
+<td><a href="https://scispace.com/">https://scispace.com/</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>SciSpace 技术栈</td>
+<td>AAAI-24 &quot;SciSpace Copilot&quot; 论文</td>
+<td>B</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>AnswerThis 主站</td>
+<td><a href="https://answerthis.io/">https://answerthis.io/</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>A4</td>
+<td><strong>AnswerThis 缺口工具边界声明（关键）</strong></td>
+<td><a href="https://answerthis.io/research-gap-finder">https://answerthis.io/research-gap-finder</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>AnswerThis 缺口操作步骤</td>
+<td><a href="https://answerthis.io/guide/steps-to-find-research-gaps-using-answerthis">https://answerthis.io/guide/steps-to-find-research-gaps-using-answerthis</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>AnswerThis 数据抽取操作</td>
+<td><a href="https://gisrp.com/2025/12/21/efficiently-extract-key-findings-from-research-papers/">https://gisrp.com/2025/12/21/efficiently-extract-key-findings-from-research-papers/</a></td>
+<td>C</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>AnswerThis 中文使用说明</td>
+<td><a href="https://www.1920m.com/tool/answerthis.html">https://www.1920m.com/tool/answerthis.html</a></td>
+<td>C</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>Undermind</td>
+<td><a href="https://www.undermind.ai/">https://www.undermind.ai/</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>Undermind 四步算法</td>
+<td>Undermind 官方技术白皮书</td>
+<td>B</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>scite</td>
+<td><a href="https://scite.ai/">https://scite.ai/</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>A7</td>
+<td>Ponder</td>
+<td>产品官网（检索摘要）</td>
+<td>A（信息有限）</td>
+</tr>
+<tr>
+<td>A8</td>
+<td>Anara</td>
+<td>Anara 官网</td>
+<td>A</td>
+</tr>
+<tr>
+<td>A9</td>
+<td>Genie</td>
+<td>Genie 官网 + 第三方教程</td>
+<td>C</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Science AI Journal</td>
+<td>官网（4.6% 覆盖率需复核）</td>
+<td>A</td>
+</tr>
+<tr>
+<td>A11</td>
+<td>Claude 桌面端</td>
+<td>Anthropic 官方产品页/帮助文档</td>
+<td>A</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>PaperQA2</td>
+<td><a href="https://github.com/Future-House/paper-qa">https://github.com/Future-House/paper-qa</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>OpenScholar</td>
+<td><a href="https://github.com/AkariAsai/OpenScholar">https://github.com/AkariAsai/OpenScholar</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>OpenScholar 论文</td>
+<td>Nature（2026-02-04）</td>
+<td>B</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>GPT Researcher</td>
+<td><a href="https://github.com/assafelovic/gpt-researcher">https://github.com/assafelovic/gpt-researcher</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>STORM</td>
+<td><a href="https://github.com/stanford-oval/storm">https://github.com/stanford-oval/storm</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>B5</td>
+<td>local-deep-research</td>
+<td><a href="https://github.com/LearningCircuit/local-deep-research">https://github.com/LearningCircuit/local-deep-research</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>B6</td>
+<td>gpt_academic</td>
+<td><a href="https://github.com/binary-husky/gpt_academic">https://github.com/binary-husky/gpt_academic</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>B7</td>
+<td>SciAgents</td>
+<td><a href="https://github.com/lamm-mit/SciAgentsDiscovery">https://github.com/lamm-mit/SciAgentsDiscovery</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>B7</td>
+<td>SciAgents 论文</td>
+<td>Advanced Materials (2024)</td>
+<td>B</td>
+</tr>
+<tr>
+<td>B8</td>
+<td>DeerFlow</td>
+<td><a href="https://github.com/bytedance/deer-flow">https://github.com/bytedance/deer-flow</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>C1</td>
+<td>ASReview</td>
+<td><a href="https://asreview.nl/">https://asreview.nl/</a> ；<a href="https://github.com/asreview/asreview">https://github.com/asreview/asreview</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>C2</td>
+<td>Rayyan</td>
+<td><a href="https://www.rayyan.ai/">https://www.rayyan.ai/</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>D1</td>
+<td>ResearchRabbit</td>
+<td><a href="https://www.researchrabbit.ai/">https://www.researchrabbit.ai/</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>Litmaps</td>
+<td><a href="https://www.litmaps.com/">https://www.litmaps.com/</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>Connected Papers</td>
+<td><a href="https://www.connectedpapers.com/">https://www.connectedpapers.com/</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>Inciteful</td>
+<td><a href="https://inciteful.xyz/">https://inciteful.xyz/</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>Open Knowledge Maps</td>
+<td><a href="https://openknowledgemaps.org/">https://openknowledgemaps.org/</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>E1</td>
+<td>知网研学</td>
+<td><a href="https://x.cnki.net/">https://x.cnki.net/</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>万方</td>
+<td>万方数据官网</td>
+<td>A</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>维普</td>
+<td>维普官网</td>
+<td>A</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>AMiner</td>
+<td><a href="https://www.aminer.org/aboutus/zh-CN">https://www.aminer.org/aboutus/zh-CN</a></td>
+<td>A</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>AMiner 能力总览与四组件</td>
+<td>武汉科技大学图书馆试用通知 <a href="https://tsg.wust.edu.cn/info/1191/11472.htm">https://tsg.wust.edu.cn/info/1191/11472.htm</a></td>
+<td>B</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>9. 本报告的不确定项（请优先核对这些）</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>情况</th>
+<th>影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>AnswerThis 定价</strong></td>
+<td><strong>未查到公开数字</strong>。官网只给 Pro / Enterprise 的功能对比表，未列价格</td>
+<td>不影响结论（我们不做价格对标）</td>
+</tr>
+<tr>
+<td><strong>Ponder 的域名与细节</strong></td>
+<td>部分细节来自检索摘要与第三方转述，未直连官网核验</td>
+<td>若你核对后发现有误，机会清单不依赖它，可整条下调</td>
+</tr>
+<tr>
+<td><strong>Science AI Journal「4.6%」</strong></td>
+<td>该数字是「论文自己明确写出缺口的比例」，来源需复核</td>
+<td><strong>若该数字不成立，A10 的「G1 天然稀缺」推论需重估</strong>——这是本报告里最值得复核的一个数</td>
+</tr>
+<tr>
+<td><strong>Elicit 的 90%/46%</strong></td>
+<td>来自第三方实测（UBC 评测体系），非 Elicit 官方数据；测试集与版本可能已变化</td>
+<td>支撑 R7（引文回验）。<strong>建议你自己抽 3 条 Elicit 结果核一下</strong>，若实测不复现，R7 的紧迫性下降但仍应做</td>
+</tr>
+<tr>
+<td><strong>Genie / Ponder / 部分中文产品</strong></td>
+<td>C 级来源，可能过时或有误</td>
+<td>不影响主结论（它们不在「必须打赢」名单里）</td>
+</tr>
+<tr>
+<td><strong>各产品功能演进快</strong></td>
+<td>2026 年多款产品月度迭代，本报告是 2026-11-29 切片</td>
+<td>三个月后需复查 A 组</td>
+</tr>
+<tr>
+<td><strong>「右上象限是空位」</strong></td>
+<td>我的判断成立，但<strong>这个空位可能因为「商业上不划算」而非「技术上做不到」</strong>（§4.3 已说明）</td>
+<td>不影响我们做，但影响「将来是否能商业化」的预期</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>10. 一句话总结</h2>
+<p><strong>这个赛道最拥挤的地方（云端 + 全网 + 对话）恰好是我们去不了的地方；最空的地方（自有文献 + 本机 + 可审批文档）恰好是我们唯一能站的地方。而行业领头羊在官网白纸黑字承认「无法证明不存在」——这句话既是我们最大的对手给出的免责声明，也是我们整个产品的立足点。</strong></p>
+<hr>
+<p><strong>待你核对</strong>：§8 来源（尤其 C 级与 §9 标注项）+ §7 的五条修订建议（R6–R10）。</p>
+<p>按纪律，本报告未修改 <code>01</code> / <code>02</code> 任何内容。你确认 R6–R10 后，连同 02 §10 的 R1–R5 一并进 01 v0.2 / 02 v0.2，再进 PRD。</p>
+</div>
+  <div class="foot">
+    <span>清华大学 MEM · 论文方法课程项目 · 杜诗雪</span>
+    <span>·</span>
+    <a href="../index.html">成果索引</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById("themeBtn");
+  function apply(t){document.documentElement.setAttribute("data-theme",t);
+    btn.textContent = t==="dark"?"浅色":"深色"; try{localStorage.setItem("idx-theme",t)}catch(e){}}
+  var s="light";
+  try{s=localStorage.getItem("idx-theme")|| (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}
+  apply(s);
+  btn.addEventListener("click",function(){
+    apply(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");});
+})();
+</script>
+</body>
+</html>
