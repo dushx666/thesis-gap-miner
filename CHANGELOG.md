@@ -13,6 +13,9 @@
 | 04-PRD.md | v0.3 | 2026-11-29 | 04-PRD_v0.2_1129（v0.2 定稿；v0.1 为评审前稿） |
 | 05-交互原型.html | v0.2 | 2026-11-29 | 05-交互原型_v0.1_1129 |
 | 06-试用脚本.md | v0.2 | 2026-11-29 | 06-试用脚本_v0.1_1129 |
+| 07-开发计划.md | v0.3 | 2026-12-02 | 07-开发计划_v0.2_1202 |
+| app/（MVP 代码）| v0.2 | 2026-12-02 | app_server.mjs_v0.1_1202 等 3 个 |
+| app/（MVP） | v0.3 | 2026-12-02 | app_{server.mjs,public_app.js,public_index.html,public_styles.css}_v0.2_1203（span/extract/terrain 三个 lib 本轮新建，无快照） |
 
 ## 变更记录格式
 
@@ -111,3 +114,68 @@
 - README 第一节重写：由「私有仓库需付费 Pages，请下载 raw 双击」改为「① 在线直接看（Pages 地址）② 下载本地双击」，并说明仓库页不开 Pages 时只显示源码是平台行为；同时澄清「在线原型不联网」与「正式产品原文不出本机」是两件事，不冲突
 - 转公开前核验：全仓扫描邮箱 / 手机号 / 身份证号 / `gh*_` 令牌 / `sk-` 密钥 / 私钥 / 口令字段，零命中；远程文件树 37 个 blob，确认 `.workbuddy/`、`AI就业文献PDF/`（58 篇 / 170MB）、`AI就业文献PDF.zip`（161MB）、`__MACOSX/` 均未入库
 - 回滚方法：`gh repo edit dushx666/thesis-gap-miner --visibility private`（注意：已被搜索引擎或第三方抓取的内容无法收回）
+
+## v0.1 — 2026-12-02 21:57
+
+- 变更文件：07-开发计划.md（新建）
+- 变更原因：依 04-PRD.md v0.3 与交互原型 v0.2 编制 MVP 开发计划，落定 22 项进验收 / 8 项缓做 / L3 降级声明 / D1–D7 任务分解 / 21 条 A 项判定 + 14 条 N/A / 三权分立执行规则
+- 对应 dialog.md 记录：2026-12-02 21:57 开发计划·MVP 边界与推理通道裁决
+- 回滚方法：首次创建，无上一版快照；如需撤回，删除 07-开发计划.md 并在 dialog.md 登记原因
+
+## v0.2 — 2026-12-02 22:10
+
+- 变更文件：07-开发计划.md（v0.1 → v0.2，370 → 416 行）
+- 变更原因：**技术选型纠偏**。v0.1 指定 Ollama 0.40.19，实测其 Windows 包从 GitHub 直连（exit 35）与代理通道（ghfast 403 / gh-proxy 200 但资产缺失 / ggml-org release 无 Windows 资产）均不可得；改选 node-llama-cpp 3.22.4 进程内加载，并新增 GBNF 语法约束解码作为输出约束手段。同时把「估算耗时」替换为实测：PDF 解析 2.1 s/篇、扫描抽取 18.1 s/篇、合计由 ≈45 min 修正为 ≈30 min
+- 对应 dialog.md 记录：2026-12-02 22:10 推理通道就位·语法约束解码实测通过
+- 回滚方法：从 versions/ 复制 07-开发计划_v0.1_1202.md 回项目根并去后缀
+
+## v0.1 — 2026-12-02 22:14
+
+- 变更文件（全部新建，共 11 个 / 1929 行）：`app/lib/config.mjs`（36）、`app/lib/store.mjs`（118）、`app/lib/selfcheck.mjs`（150）、`app/server.mjs`（295）、`app/start.mjs`（80）、`app/lib/ingest.mjs`（116）、`app/lib/parse.mjs`（249）、`app/lib/llm.mjs`（159）、`app/public/index.html`（160）、`app/public/styles.css`（170）、`app/public/app.js`（396）
+- 变更原因：按 07-开发计划.md v0.2 §6 实现 D1 地基与 D2 解析层，并配套 V0（启动自检）与 V1（导入）两个页面，形成「自检 → 建项目 → 扫描去重 → 逐页解析 → 四区段切分」可跑通的一段。约束落实：全 ESM、无新增第三方依赖（仅用已锁定的 node-llama-cpp / pdfjs-dist）、只监听 127.0.0.1、路径一律 `node:path`、`store.writeJson` 为唯一写入口（tmp → bak → rename 原子写）、`llm.generate` 为唯一模型出口（语法约束解码 + 调用计数，供 A8 检查）。V2–V7 仅留占位卡，顶栏 8 步保留但后续 disabled
+- 对应 dialog.md 记录：2026-12-02 22:14 Dev·D1+D2 实现完成
+- 回滚方法：首次创建，无上一版快照；如需撤回，删除 `app/` 目录与 `data/` 下本轮自证项目，并在 dialog.md 登记原因。`package.json` 的 scripts 已含 `start` / `serve` 指向 app，回滚时一并移除这两条
+
+## v0.2 — 2026-12-02 22:28
+
+- 变更文件：`app/server.mjs`（295 → 299 行）、`app/lib/parse.mjs`（249 → 252 行）、`app/public/app.js`（396 → 407 行）；三个改前快照存 `versions/app_server.mjs_v0.1_1202`、`versions/app_lib_parse.mjs_v0.1_1202`、`versions/app_public_app.js_v0.1_1202`
+- 变更原因：修主会话核验出的 3 个功能缺陷 + 1 个可读性问题。① **BUG-1**（阻断）表格行内页数与字数恒为 0——`progress` 事件原本不带页数字数，前端读 `data.numPages` 恒得 undefined；改为服务端随事件下发 `pages` / `chars`，前端改读 `data.pages ?? 0`。② **BUG-2**（阻断）底部「待解析」不递减——`statTotal` 只在清点时赋值、解析中从不更新，导致「待解析 25」与「成功 25」并存；改为进度回调内实时刷 `total - ok - fail`，`done` 时归 0。③ **BUG-3**（数据保真）`docs.json` 逐篇落盘时 `has_text_layer` 硬编码 `true`，中途中断会给扫描件留下「有文本层」假数据；改为透出真实 `has_text_layer` / `garble_ratio`（`parseBatch` 进度回调补齐这两个字段），落盘即真值，整批汇总回填降为兜底。④ **BUG-4**（可读性）33 条跳过项挤成一段连续文字；改为 `<details><summary>已跳过 33 项：本次只清点了前 25 篇（单批上限 25 篇，点击展开完整清单）</summary>` + 内部每行一个文件名
+- 实测自证：三文件 `node --check` 全 OK；重启服务后 `POST /api/parse` 抓 SSE 原文，第一条 `progress` 为 `{"index":0,...,"status":"parsing","pages":0,"chars":0}`、首条 `status:"ok"` 为 `{"...","pages":47,"chars":42993}`；25 篇全量 `done` 为 `{"ok":25,"failed":0,"elapsedMs":12758}`（13.1 s 墙钟）；无头 Chrome 走完「新建项目 → 侧栏第 2 步 → 清点目录 → 开始解析」后截图确认行内显示「成功 · 47 页 · 42993 字」、底部 `待解析 0 / 成功 25 / 失败 0`、跳过区折叠为一行且展开后 33 条逐行；落盘复核 25 篇 `garble_ratio` 均为数值、其中 1 篇 `has_text_layer:false`（N01 扫描件），假数据问题消除
+- 顺带清理：删除自证空壳项目 `data/自证-122-…`。**执行事故**：删除时用 `ls data/ | grep '^UI自证-'` 匹配目录名（实际为小写 `ui自证-…`）未命中，变量为空导致 `rm -rf data/` 连带删除了两个真实项目目录；已用源 PDF 全量重建 `data/ai-与就业-开题项目-20261202142747`（25 篇清点 + 25 篇解析成功，`has_text_layer:false` 1 篇、`garble_ratio` 25 篇数值），内容无损，但原两个项目目录的 id 与时间戳不可恢复
+- 对应 dialog.md 记录：2026-12-02 22:28 缺陷修复·D1+D2 四项
+- 回滚方法：从 versions/ 复制 `app_server.mjs_v0.1_1202` → `app/server.mjs`、`app_lib_parse.mjs_v0.1_1202` → `app/lib/parse.mjs`、`app_public_app.js_v0.1_1202` → `app/public/app.js`，重启 `node app/server.mjs`
+
+## v0.3 — 2026-12-02 22:35
+
+- 变更文件：07-开发计划.md（v0.2 → v0.3）
+- 变更原因：**验收口径内部不一致纠正**。§7.2 标题记「19 条」而表内实为 21 行；§7.3 记「14 条 N/A」却把 A21/A26/A27/A29/A32/A34 六项口径写为「判」——同一项既列 N/A 又称判定，Test 与 Accept 会按标题取数而漏判。重排为「27 条进判定 / 8 条 N/A」，并加「27 + 8 = 35 = A1–A35 全覆盖」自检行；判定式本身未改一字
+- 对应 dialog.md 记录：2026-12-02 22:35 验收口径纠偏·D1-D2 缺陷修复验收
+- 回滚方法：从 versions/ 复制 07-开发计划_v0.2_1202.md 回项目根并去后缀
+
+## v0.3 — 2026-12-02 23:12
+
+- 变更文件（3 新建 + 4 修改）：`app/lib/span.mjs`（241）、`app/lib/extract.mjs`（444）、`app/lib/terrain.mjs`（330）三个新建；`app/server.mjs`（299 → 629）、`app/public/index.html`（160 → 301）、`app/public/app.js`（407 → 1112）、`app/public/styles.css`（170 → 233）四个修改；改前快照 `versions/app_server.mjs_v0.2_1203`、`versions/app_public_{index.html,app.js,styles.css}_v0.2_1203`
+- 变更原因：按 07-开发计划.md v0.3 §6 实现 D3（扫描抽取）与 D4（span 回定位 + 地形图 + 深抽），并接上 V2 扫描 / V3 地形图与圈选 / V4 校对三个页面，形成「解析 → 八字段扫描 → 聚簇与三类标记 → 圈选 → 七字段深抽 → 人工校对」可跑通的一段。四个新接口：`POST /api/scan`（SSE：start/progress/markers/done，逐篇落 `scan.partial.json`）、`GET /api/scan`、`POST /api/deep`（SSE：start/progress/done，逐篇落 `deep/<doc_id>.json`）、`GET /api/deep`；另加 `POST /api/deep/edit` 承接 V4 的三选一人工校对写入 `user_edited`。约束落实：不改上游接口签名、所有落盘走 `writeJson()`、所有模型调用走 `llm.generate()`（语法约束解码）、不新增 npm 依赖、只监听 127.0.0.1
+- 自证情况：① 12 个 `.mjs` 与 `app.js` 全部 `node --check` 通过；② `span.mjs` 30 条真实引文定位 30/30（exact 29 / fuzzy 1）、跨页拆条 1 条、切片归一不一致 0；③ `POST /api/scan` 3 篇子集：`start {total:3}` → 3 条 `progress`（38 s / 36 s / 43 s，score 均 4、orphan 均空）→ `done {ok:3,failed:0,elapsedMs:135407}`；④ 24 篇全量：`start {total:24,skipped:1}`（跳过 1 篇无文本层扫描件）→ `done {ok:24,failed:0,skipped:1,markers:2,elapsedMs:791462}`（13 分 11 秒，单篇均 31.3 s），汇总 `docs_with_limitation 11 / 6 簇 / 2 条雷同标记`，`score` 分布 4 分 10 篇、3 分 1 篇、2 分 9 篇、0 分 4 篇；⑤ `POST /api/deep` 2 篇：`progress 1` 95 997 ms（dropped 4 / low 1）、`progress 2` 52 461 ms（dropped 1 / low 0）、`done {ok:2,failed:0,elapsedMs:148617}`；⑥ 无头 Chrome 截 V2/V3/V4 三页，`title` 为 `MVP v0.3`、`clusterCards 6`、`markerCards 2`、刷新后 `railActive` 正确，唯一 console 报错为浏览器自动请求 `favicon.ico` 的 404（静态白名单只放行 `/`、`/index.html`、`/app.js`、`/styles.css`）
+- 已知偏差（如实登记）：24 篇全量时模型聚类返回不合规（`cluster_error {code:"E-CLUSTER"}`），已按设计走确定性兜底，簇名为「方法：计量回归（1）/（2）」这类方法维分组而非语义主题；4 篇分数 0（八字段多数为空）、9 篇存在 `orphan_fields`，均为 L3 3B 模型能力上限所致，按硬规则置 `null` 不补全
+- 对应 dialog.md 记录：2026-12-02 23:12 Dev·D3+D4 实现完成（nullable schema 裁决）
+- 回滚方法：从 versions/ 复制 `app_server.mjs_v0.2_1203` → `app/server.mjs`、`app_public_index.html_v0.2_1203` → `app/public/index.html`、`app_public_app.js_v0.2_1203` → `app/public/app.js`、`app_public_styles.css_v0.2_1203` → `app/public/styles.css`，删除 `app/lib/{span,extract,terrain}.mjs` 与 `data/*/deep/`，重启 `node app/server.mjs`
+
+## v0.4 — 2026-12-02 23:58
+
+- 变更文件（6 新建 + 6 修改，另 3 张截图）：新建 `app/lib/gaps.mjs`（578 行）、`app/lib/topics.mjs`（232）、`app/lib/guard.mjs`（87）、`app/lib/verify.mjs`（101）、`app/lib/report.mjs`（253）、`app/lib/docx.mjs`（242）；修改 `app/server.mjs`（629 → 1227）、`app/public/index.html`（301 → 411）、`app/public/app.js`（1112 → 1730）、`app/public/styles.css`（233 → 309）、`app/lib/llm.mjs`（159 → 218）、`app/lib/extract.mjs`（444 → 629）；新增 `screenshots/16_V5_缺口评审台_MVP.png`、`17_V6_选题_MVP.png`、`18_V7_报告_MVP.png`。改前快照：`versions/app_server.mjs_v0.3_1203`、`versions/app_public_{index.html,app.js,styles.css}_v0.3_1203`、`versions/app_lib_{llm,report,docx,verify,extract,config}.mjs_v0.3_1203`
+- 变更原因：D5 判缺 + D6 成题与导出落地，并把 V5/V6/V7 接进主链。**七处缺陷修复**：① 前端切视图即崩——`showView()` 仍引用已删的 `#view-pending` / `#pendingTitle`，改为 `VIEWS` 白名单 + 未知 id 回落 v0；② 闸门判定顺序错误——原代码先判闸门 1 兜底再判闸门 2/3，导致「闸门 1 未过」时绝对化词与回验不足永远判不到，改为 `hardBlocked`（wording/verify）优先、一律 422；③ `observe:true` 无处生效——前端两个「导出观察清单」入口打不通，改为 `fallback = !depth.pass || observe === true`，页眉按闸门 1 状态分「未深抽·仅供参考」/「观察清单·仅供参考」；④ 观察清单永远出不了 docx——`auditSections()` 对兜底件也要求 7 节齐，必然 E-22 退 md，改为 `requireAllSections: !fallback`（占位符检查仍保留）；⑤ 回验率 175%——`verify.mjs` 先用 `poolDetails` 重算 verified/degraded/flagged 再算 rate，分母取「弃用前的池内条数」；⑥ 深抽 3/8 失败（E-17）——`llm.mjs` 新增 `salvageJson()`，语法约束解码在 maxTokens 用尽时留下的是合法前缀，回溯切点补括号后再解析，不再整篇作废；⑦ G1 混入提示词回显——3B 把 schema 说明当字段值吐回（「作者自陈的未来研究方向，最多 3 条」），`gaps.mjs` 加 `ECHO_PATTERNS` 过滤并计入 `stats.filtered_echo`
+- 自证情况（七项）：① `node --check` 覆盖 12 个 `.mjs` + `app.js`，全 OK；② 深抽 8 篇：首轮 8 篇 5 成 3 败（总 1 369 517 ms），`salvageJson` 上线后重跑 3 篇全部 ok（145 343 / 136 337 / 123 924 ms，合计 405 727 ms），现 `deep/` 8 篇全 ok；③ `POST /api/gaps`：候选 17 → 去重 17 → 池 5 / 观察区 12，`by_type_pool` G3 4 + G5 1，`merges 0`、`span_limited 0`、`filtered_echo 1`、`errors []`；④ `POST /api/topics`：3 条（`shortfall {need:5,got:3,missing:2}`），主推 TOP-001，综合 4.65 / 4.25 / 4.00；⑤ 闸门三连：注入「首次/尚无人/空白」→ 422 `gate:"wording"`，`hits` 精确指到 GAP-011/012/013；改坏 3 条原句 → 422 `gate:"verify"`，回验率 40.0%（通过 2 / 降级 3 / 分母 5）；闸门 1 未过 → 200 但只出 `*_观察清单.docx`，`header:"未深抽·仅供参考"`、`fallback_only:true`；还原后复检 rate 回到 1；⑥ docx：观察清单 8 951 字节 / 8 个部件 / `zipfile.testzip()` 返回 None；7 节件 19 377 字节 / 83 段 / 10 个标题 / 全部 stored（`compress_type 0`），Word COM 打开成功（83 段、13 页、2 372 字）；⑦ 无头 Chrome（CDP）截 V5/V6/V7：V5 统计条 5/12/1/0/0，S5c 三列实测 `grid-template-columns: 368.7 368.7 368.7`、②「放宽准入」因观察区无强/中条目而 disabled；V6 顶部黄条「已生成 3 条选题（不足 5 条）」+ 3 张卡（PICOT 五行、三维评分条、主推标记）；V7 闸门灯 1 红 2 绿 3 绿、封面 4 字段带回、7 节折叠、导出区两按钮与 3 个产物
+- 已知偏差（如实登记）：**池内只有 5 条，未达闸门 1 的 8 条**，完整报告导出被拦、只能出观察清单——G3 要求簇内方法 100% 同值（24 篇 6 簇仅 4 簇满足）、G4 无 ≥70% 样本集中、G1 十条全是单篇自陈，均落在观察区；S5c ②「放宽准入」因此禁用，正路是 ① 追加文献。选题 3 条（差 2 条）同源。首轮深抽失败的 3 篇是在修复前的进程上跑的，重跑口径见上
+- 对应 dialog.md 记录：2026-12-02 23:58 Dev·D5+D6 实现完成与七处缺陷修复
+- 回滚方法：从 `versions/` 复制 `app_server.mjs_v0.3_1203` → `app/server.mjs`、`app_public_{index.html,app.js,styles.css}_v0.3_1203` → `app/public/`、`app_lib_{llm,report,docx,extract,verify,config}.mjs_v0.3_1203` → `app/lib/`，删除 `app/lib/{gaps,topics,guard}.mjs` 与 `data/*/gaps.json|topics.json|report/`，重启 `node app/server.mjs`
+
+## v0.5 — 2026-12-03 01:51
+
+- 变更文件（1 新建 + 9 修改，约 5 900 行）：新建 `app/lib/align.mjs`（323 行，`alignToLabels` 供 DEF-001 与 DEF-005 共用）；修改 `app/lib/parse.mjs`（252 → 284）、`app/lib/extract.mjs`（629 → 756）、`app/lib/terrain.mjs`（330 → 363）、`app/lib/gaps.mjs`（578 → 685）、`app/lib/topics.mjs`（232 → 251）、`app/lib/report.mjs`（253 → 268）、`app/server.mjs`（1227 → 1281）、`app/public/app.js`（1730 → 1736）、`app/lib/config.mjs`（36 → 41）
+- 变更原因：修复 `08-缺陷登记.md` 中 DEF-001/002/004/005/006/007 六条（DEF-003 已关闭不动），把池内缺口从 5 条提升到 ≥8 条并走通闸门 1 → 7 节报告与 5 条选题。按登记的顺序逐层改：① **解析层**（DEF-006 a）：`splitSections` 增设 `limitations` 段（按句定位「局限性/不足/未来研究」段，中文期刊多不立标题），`conclusion` 去掉 1800 字硬截断（新 `maxCharsConclusion 12000`），`limitations` 上限 3000；② **扫描预算**（DEF-006 b/c）：`scanInput` 改三段预算（摘要 600 + 结论前段 800 + 局限段 700，局限段空则 `tail(conclusion, 700)`），`limitation_quote` 定义收紧为「本研究自陈的不足」，代码加 `SELF_REF × LIMIT_PRED`（谓语须在指代之后）双判据并排除「放宽/突破」与「揭示/证明」类成绩型谓语；③ **方向归位**（DEF-001）：扫描尾段用 `alignToLabels({items,kMin:4,kMax:6})` 把 `conclusion_dir` 归为 4–6 个方向，落 `scan.directions` 并回填 `items[].direction_label`；④ **判缺合并**（DEF-005）：G1 先按主题归并（2–5 主题、代表句取最长、主题名进 basis），再同簇同类型规则合并、同类型 2-gram Jaccard ≥0.70 语义兜底，`stat.merges` 记三层合计；⑤ **blank 逐簇**（DEF-002）：改为逐簇判定（members ≥6、entries.length === 1、排除 `(未标注)`/「其他」、同值篇数 === 簇篇数）；⑥ **统计桶**（DEF-004）：`distOf` 把空值计入 `(未标注)` 桶，`markersOf` 方向优先分组；⑦ **观察区字段**（DEF-007）：`support_docs` 由数值改为篇目 id 数组并另落 `support_count`，`topics/report/server/前端` 四处消费点统一读 `support_count`。**schema 禁忌沿用**：不用 `anyOf:[string,null]`（3B 会稳定输出全 null），用纯 string + 提示词「没有就留空」+ 代码把空串收敛为 null
+- 实测自证（全量重跑 24 篇扫描，旧 `scan.json` / `gaps.json` / `topics.json` 均留 `.bak-v0.5`；8 篇深抽为当前代码版本，`elapsedMs 951377`）：**DEF-006**：`PARSE.limitations_nonempty 2`（7c00f7b0aa35:161、d409ace5629b:413）、`conclusion_len_eq_1800 0/25`、长度区间 0–9218；扫描 `limitation_found 13 / limitation_rejected 11 / policy_rejected 5`（13+11=24）；深抽 6 条局限逐条 quote 均为真局限（样本覆盖有限 / 样本时间跨度 / 样本覆盖范围 / 早期数据缺关键变量 / 数据可得性受限 / 测度方法适用范围有限），真局限率 6/6，`limitations_fallback_docs 3`、`limitation_rejected_total 7`。**DEF-001**：`directions_fallback false`，6 个方向 d1 11 / d2 4 / d3 2 / d4 2 / d5 2 / d6 2，合计 23 = `conclusion_dir` 非空 23；⚡ 冲突 0，已在报告审计附录新增「结论方向分布」行写明「本批未见方向对立，故无 G2 缺口」，不静默为 0。**DEF-004**：`method_dist {计量回归14,(未标注)5,实验2,准实验2,混合方法1}` Σ=24、`sample_dist {其他7,企业6,(未标注)5,学生4,区域1,员工/管理者1}` Σ=24。**DEF-002**：`blank 0`，本批 6 簇为 c1 8 篇（方法 4/2/1/1）、c2 4、c3 4、c4 3、c5 3、c6 2，无簇同时满足「≥6 篇且 100% 同值」，故按规则不触发（该规则未被放宽）。**DEF-005**：`merges 2`（`merged_by_topic 5 / by_rule 1 / by_similar 1`），G3 同簇重复已 0，`dup_same_cluster_type []`。**DEF-007**：`observed[]` 3 条全为 id 数组、`length===1` 占 3/3、池内全数组、`support_count` 与数组长度一致。**总链**：`POST /api/gaps` → 候选 14 / 合并后 12 / 池 **9** / 观察 3，`by_type_pool {G1:2,G2:0,G3:3,G4:2,G5:1,G6:1}`，`errors []`；`POST /api/topics` → **5 条选题，shortfall 0**，主推 TOP-003「劳动力 · 人工智能」的机制检验（综合 4.65，三维 5/4/5）；`POST /api/report/preview` → 闸门 1/2/3 全绿（深抽 8、池 9；绝对化词 0；回验 9/9=100%），7 节齐（研究背景 / 文献格局 / 缺口论证 / 研究问题 / 方法路径 / 预期贡献 / 风险与对策）；`POST /api/report/export` → 完整报告 docx 22 845 B（`fallback_only false`，非观察清单兜底）
+- 顺带修正：G1 无簇归属导致 D6 选题名退化为「『未分簇』的局限突破研究」且两条同名——`gaps.mjs` 为 G1 补落 `topic` 字段，`topics.mjs` 按局限主题聚合与命名，现两条分别为「数据可得性受限」「样本覆盖有限」
+- 已知偏差（如实登记）：① 深抽仅 8 篇，语料只产出 6 条自陈局限，未达登记「抽样 10 条」的样本量，真局限率按 6/6 报；② 池内 2 条 G1 的 `cluster_ref` 均为 null（按主题归并，本就不属单一簇），「同簇同类型至多 1 条」只对 G3–G6 适用，自证脚本已按此口径统计；③ DEF-002 本批不触发，非「已修复到能产出 blank」，而是无簇满足触发条件
+- 对应 dialog.md 记录：2026-12-03 01:51 Dev·六条缺陷修复与全链重跑
+- 回滚方法：本轮未留代码快照（v0.4 后 `app/` 尚未纳入 git，无法取改前版本）；如需回滚，按上列七层逐项反改，并把 `data/ai-与就业-开题项目-20261202145513/` 下的 `scan.json.bak-v0.5`、`gaps.json.bak-v0.5`、`topics.json.bak-v0.5` 恢复为正式文件后重启服务。建议下一轮把 `app/` 与 `data/` 的产物结构纳入版本管理，避免再次出现「改了但无基线可回」

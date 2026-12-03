@@ -1,0 +1,15 @@
+{
+  "name": "litgap-mvp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "文献缺口挖掘与研究选题生成工具 MVP",
+  "scripts": {
+    "start": "node app/start.mjs",
+    "serve": "node app/server.mjs"
+  },
+  "dependencies": {
+    "node-llama-cpp": "3.22.4",
+    "pdfjs-dist": "4.10.38"
+  }
+}

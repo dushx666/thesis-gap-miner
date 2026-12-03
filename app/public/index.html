@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文献缺口挖掘与研究选题 · MVP v0.3</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">缺口</div>
+    <div>
+      <div class="brand-name">文献缺口挖掘与研究选题</div>
+      <div class="brand-sub" id="projectName">未建项目</div>
+    </div>
+  </div>
+  <div class="topbar-spacer"></div>
+  <div class="save-state" id="saveState"><span class="save-dot"></span><span>本机运行 · 原文不出本机</span></div>
+</header>
+
+<div class="app">
+  <nav class="rail" id="rail" aria-label="流程轨道"></nav>
+
+  <main class="work" id="work" tabindex="-1">
+
+    <!-- V0 启动自检 -->
+    <section id="view-v0" aria-labelledby="v0title">
+      <div class="work-head">
+        <div>
+          <h1 class="work-title" id="v0title">V0 · 启动自检</h1>
+          <p class="work-sub">四项环境体检：本地模型文件、显存、内存、磁盘。任一项不达标会切换到降级或只读档，界面会明确写出「不达标项 + 影响 + 下一步」。</p>
+        </div>
+      </div>
+
+      <div id="v0Banner"></div>
+
+      <div class="section">
+        <div class="section-title">四项检查</div>
+        <div class="check-list" id="checkList">
+          <div class="empty">正在读取 /api/selfcheck…</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">新建项目</div>
+        <div class="card">
+          <div class="field">
+            <label class="f" for="projectNameInput">项目名称</label>
+            <input class="input" id="projectNameInput" value="AI 与就业 · 开题项目" autocomplete="off">
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="btnCreate" disabled>新建项目</button>
+            <button class="btn" id="btnReload">重新自检</button>
+            <button class="btn ghost hidden" id="btnExplain">查看说明</button>
+          </div>
+          <div class="boot-meter" id="bootMeter"></div>
+          <div class="banner danger hidden" id="readonlyNote" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- V1 导入文献 -->
+    <section id="view-v1" class="hidden" aria-labelledby="v1title">
+      <div class="work-head">
+        <div>
+          <h1 class="work-title" id="v1title">V1 · 导入文献</h1>
+          <p class="work-sub">填入本机目录（相对项目根或绝对路径），清点 PDF → 按内容去重 → 选择要解析的篇目 → 逐篇解析出摘要 / 引言 / 方法 / 结论四区段。</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">目录</div>
+        <div class="drop">
+          <div class="row">
+            <div style="flex:1">
+              <label class="f" for="dirInput">文献目录（本机路径）</label>
+              <input class="input mono" id="dirInput" value="AI就业文献PDF" autocomplete="off">
+            </div>
+            <button class="btn primary" id="btnScan" style="align-self:flex-end">清点目录</button>
+          </div>
+          <div class="legend" style="margin-top:8px">
+            <span>支持 .pdf（大小写不敏感）</span>
+            <span>递归 ≤3 层</span>
+            <span>同 sha1 只保留一条</span>
+            <span>单批上限 25 篇</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          文献清单
+          <span class="tag" id="scanTag">未清点</span>
+        </div>
+        <div class="card" style="padding:0">
+          <div class="spread" style="padding:10px 12px;border-bottom:1px solid var(--line-2)">
+            <div class="btn-row">
+              <button class="btn sm" id="btnAll" disabled>全选</button>
+              <button class="btn sm" id="btnNone" disabled>反选</button>
+              <span class="tiny muted" id="selInfo">已选 0 篇</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn primary" id="btnParse" disabled>开始解析</button>
+            </div>
+          </div>
+          <div style="max-height:420px;overflow:auto">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th style="width:36px"></th>
+                  <th>文件名</th>
+                  <th class="num" style="width:92px">大小</th>
+                  <th class="num" style="width:104px">sha1 前 8</th>
+                  <th style="width:190px">状态</th>
+                </tr>
+              </thead>
+              <tbody id="docRows">
+                <tr><td colspan="5"><div class="empty">尚未清点目录</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div id="skippedBox" class="tiny muted" style="margin-top:8px"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">解析进度</div>
+        <div class="progress" style="margin-bottom:10px"><i id="parseBar"></i></div>
+        <div class="stat-strip">
+          <div class="stat"><div class="n" id="statTotal">0</div><div class="l">待解析</div></div>
+          <div class="stat"><div class="n" id="statOk">0</div><div class="l">成功</div></div>
+          <div class="stat"><div class="n" id="statFail">0</div><div class="l">失败</div></div>
+          <div class="stat"><div class="n mono" id="statMs">—</div><div class="l">累计耗时</div></div>
+        </div>
+        <div id="parseSummary" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- V2 扫描抽取 -->
+    <section id="view-v2" class="hidden" aria-labelledby="v2title">
+      <div class="work-head">
+        <div>
+          <h1 class="work-title" id="v2title">V2 · 扫描抽取</h1>
+          <p class="work-sub">逐篇只读摘要与结论，抽出研究问题 / 方法 / 数据来源 / 样本 / 时段 / 结论方向 / 局限原句。每篇结束立即落盘，刷新不丢已扫结果；引文定位不到原句的字段一律置 null，不补全。</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn ghost" id="btnScanReload">读取上次扫描</button>
+        </div>
+      </div>
+
+      <div id="scanBanner"></div>
+
+      <div class="section">
+        <div class="section-title">批量控制</div>
+        <div class="card">
+          <div class="spread">
+            <span class="tiny muted" id="scanReadyInfo">正在读取已解析文献…</span>
+            <div class="btn-row">
+              <button class="btn primary" id="btnRunScan" disabled>开始扫描</button>
+              <button class="btn" id="btnToV3" disabled>查看地形图 →</button>
+            </div>
+          </div>
+          <div class="progress" style="margin-top:10px"><i id="scanBar"></i></div>
+          <div class="stat-strip" style="margin-top:10px">
+            <div class="stat"><div class="n" id="scanTotal">0</div><div class="l">待扫</div></div>
+            <div class="stat"><div class="n" id="scanOk">0</div><div class="l">成功</div></div>
+            <div class="stat"><div class="n" id="scanFail">0</div><div class="l">失败</div></div>
+            <div class="stat"><div class="n mono" id="scanMs">—</div><div class="l">已用时</div></div>
+          </div>
+          <div class="tiny muted" id="scanEta" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">逐篇结果 <span class="tag" id="scanTag">未开始</span></div>
+        <div class="card" style="padding:0;max-height:460px;overflow:auto">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>文献</th>
+                <th style="width:92px">状态</th>
+                <th style="width:84px">方法</th>
+                <th style="width:150px">样本</th>
+                <th>结论方向</th>
+                <th class="num" style="width:48px">分</th>
+                <th class="num" style="width:70px">耗时</th>
+              </tr>
+            </thead>
+            <tbody id="scanRows">
+              <tr><td colspan="7"><div class="empty">尚无扫描结果</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- V3 地形图与圈选 -->
+    <section id="view-v3" class="hidden" aria-labelledby="v3title">
+      <div class="work-head">
+        <div>
+          <h1 class="work-title" id="v3title">V3 · 地形图与圈选</h1>
+          <p class="work-sub">4–6 个方向簇的分布矩阵 + 三类标记（⚡ 冲突 / ≡ 雷同 / ◻ 空白）。圈选双闸门：最多 3 个簇、深抽 8–12 篇；第 4 簇与第 13 篇起置灰。</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn ghost" id="btnRescan">回到 V2 重扫</button>
+        </div>
+      </div>
+
+      <div id="terrainBanner"></div>
+
+      <div class="section">
+        <div class="section-title">地形统计</div>
+        <div class="stat-strip">
+          <div class="stat"><div class="n" id="tDocs">0</div><div class="l">已扫文献</div></div>
+          <div class="stat"><div class="n" id="tClusters">0</div><div class="l">方向簇</div></div>
+          <div class="stat"><div class="n" id="tTopMethod">—</div><div class="l">主流方法</div></div>
+          <div class="stat"><div class="n" id="tLimitation">0</div><div class="l">有局限自陈</div></div>
+        </div>
+        <div class="tiny muted" id="tOneLiner" style="margin-top:6px"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">方向簇矩阵 <span class="tiny muted">勾选即加入深抽池</span></div>
+        <div class="cluster-grid" id="clusterGrid">
+          <div class="empty">尚未扫描，请先回 V2</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">三类标记</div>
+        <div id="markerList"><div class="empty">尚无标记</div></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">圈选与深抽</div>
+        <div class="card">
+          <div class="spread">
+            <div class="btn-row">
+              <span class="tag" id="pickTag">已选 0 篇</span>
+              <span class="tag" id="pickClusters">来自 0 簇</span>
+              <span class="tag" id="pickEta">预估 —</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn sm" id="btnPickClear">清空圈选</button>
+              <button class="btn primary" id="btnRunDeep" disabled>开始深抽</button>
+            </div>
+          </div>
+          <div class="progress" style="margin-top:10px"><i id="deepBar"></i></div>
+          <div class="tiny muted" id="gateNote" style="margin-top:6px">闸门：≤3 个簇、1–12 篇可启动（建议 8–12 篇）。</div>
+          <div id="deepDone" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- V4 证据校对 -->
+    <section id="view-v4" class="hidden" aria-labelledby="v4title">
+      <div class="work-head">
+        <div>
+          <h1 class="work-title" id="v4title">V4 · 证据校对</h1>
+          <p class="work-sub">逐字段展示「值 + 页码 + 原句」。定位失败被丢弃的条目单独列出；模糊匹配（相似度 ≥0.90）进入低置信校对，三选一后写入 user_edited，重抽不覆盖。</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn ghost" id="btnReloadDeep">刷新深抽结果</button>
+        </div>
+      </div>
+
+      <div id="deepBanner"></div>
+
+      <div class="section">
+        <div class="section-title">低置信校对 <span class="tag warn" id="lowTag">0 项</span></div>
+        <div id="reviewList"><div class="empty">暂无待校对项</div></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">深抽结果（七字段 + 证据）</div>
+        <div id="deepList"><div class="empty">尚无深抽结果，请先在 V3 圈选并运行</div></div>
+      </div>
+    </section>
+
+    <!-- V5 缺口评审台 -->
+    <section id="view-v5" class="hidden" aria-labelledby="v5title">
+      <div class="work-head">
+        <div>
+          <h1 class="work-title" id="v5title">V5 · 缺口评审台</h1>
+          <p class="work-sub">六类缺口（作者自陈局限 / 结论冲突 / 方法同质 / 样本集中 / 机制未检验 / 理论口径不一）逐条给出陈述、证据原句与页码。三态评审：留 / 弃（必填理由）/ 升。支撑文献仅 1 篇的一律进观察区，标「单篇·弱证据」，不计入论证。</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn ghost" id="btnGapsReload">读取已判缺口</button>
+          <button class="btn primary" id="btnRunGaps">运行判缺</button>
+        </div>
+      </div>
+
+      <div id="gapsBanner"></div>
+
+      <div class="section">
+        <div class="stat-strip" style="grid-template-columns:repeat(5,1fr)">
+          <div class="stat"><div class="n" id="gPool">0</div><div class="l">池内缺口</div></div>
+          <div class="stat"><div class="n" id="gObserved">0</div><div class="l">观察区</div></div>
+          <div class="stat"><div class="n" id="gMerges">0</div><div class="l">合并条数</div></div>
+          <div class="stat"><div class="n" id="gSpan">0</div><div class="l">span 限用挤出</div></div>
+          <div class="stat"><div class="n" id="gErrors">0</div><div class="l">质检错误</div></div>
+        </div>
+        <div class="tiny muted" id="gapsMeta" style="margin-top:6px"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">池内缺口 <span class="tag" id="poolTag">0 条</span></div>
+        <div id="gapPool"><div class="empty">尚未判缺，点右上「运行判缺」</div></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">观察区 <span class="tag warn">单篇 · 弱证据 · 不进论证</span></div>
+        <div id="gapObserved"><div class="empty">暂无观察区条目</div></div>
+      </div>
+
+      <div class="section hidden" id="s5cSection">
+        <div class="section-title">池内不足 8 条 · 三选一</div>
+        <div class="card" id="s5cCard"></div>
+      </div>
+    </section>
+
+    <!-- V6 选题 -->
+    <section id="view-v6" class="hidden" aria-labelledby="v6title">
+      <div class="work-head">
+        <div>
+          <h1 class="work-title" id="v6title">V6 · 选题</h1>
+          <p class="work-sub">按方向簇把池内缺口收敛成选题，每条给出 PICOT、方法路径、数据可得性与三维评分（创新性 0.4 / 可行性 0.35 / 证据度 0.25）。主推准入：三维修均 ≥3，且证据度最高。</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn ghost" id="btnTopicsReload">读取已生成选题</button>
+          <button class="btn primary" id="btnRunTopics">生成选题</button>
+        </div>
+      </div>
+
+      <div id="topicsBanner"></div>
+      <div id="primaryRejected"></div>
+
+      <div class="section">
+        <div class="section-title">选题卡 <span class="tag" id="topicsTag">0 条</span></div>
+        <div id="topicList"><div class="empty">尚未成题，点右上「生成选题」</div></div>
+      </div>
+    </section>
+
+    <!-- V7 报告 -->
+    <section id="view-v7" class="hidden" aria-labelledby="v7title">
+      <div class="work-head">
+        <div>
+          <h1 class="work-title" id="v7title">V7 · 报告</h1>
+          <p class="work-sub">7 节固定结构 + 范围框 + 审计附录 + 参考文献。导出前三道闸门按序判定：深度与样本量 → 表述护栏 → 证据回验；任一不过即阻断，界面逐条显示原因，没有绕过按钮。</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="btnPreview">刷新预览</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">封面 4 字段 <span class="tiny muted">空着就不出现在封面，不会生成占位符</span></div>
+        <div class="card">
+          <div class="form-grid">
+            <div class="field"><label class="f" for="cvTitle">报告标题</label><input class="input" id="cvTitle" placeholder="留空则用主推选题名"></div>
+            <div class="field"><label class="f" for="cvAuthor">作者</label><input class="input" id="cvAuthor" placeholder="姓名"></div>
+            <div class="field"><label class="f" for="cvMentor">导师姓名</label><input class="input" id="cvMentor" placeholder="姓名"></div>
+            <div class="field"><label class="f" for="cvDate">日期</label><input class="input" id="cvDate" placeholder="2026-12-03"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="reportBanner"></div>
+
+      <div class="section">
+        <div class="section-title">三道闸门</div>
+        <div id="gateLights"><div class="empty">尚未预览</div></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">范围框</div>
+        <div class="card" style="padding:0"><table class="tbl"><tbody id="rangeRows"><tr><td><div class="empty">尚未预览</div></td></tr></tbody></table></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">7 节目录预览 <span class="tiny muted">点标题展开正文</span></div>
+        <div id="reportSections"><div class="empty">尚未预览</div></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">审计附录</div>
+        <div id="auditBox"><div class="empty">尚未预览</div></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">导出</div>
+        <div class="card">
+          <div class="btn-row">
+            <button class="btn primary" id="btnExport">导出 .docx</button>
+            <button class="btn" id="btnExportObs">导出观察清单</button>
+            <span class="tiny muted" id="exportHint">闸门未全过时，只能导出观察清单（页眉标注「未深抽·仅供参考」）。</span>
+          </div>
+          <div id="exportResult" style="margin-top:10px"></div>
+          <div id="exportFiles" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

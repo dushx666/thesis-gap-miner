@@ -14,6 +14,18 @@ desktop.ini
 .workbuddy/
 .claude/
 
-# ---- 临时产物 ----
+# ---- 运行时数据：不入库 ----
+# data/ 下的 text/ 是 58 篇论文的全文拆分，scan.json / gaps.json / topics.json 含大量原文摘句。
+# 本仓库为 PUBLIC，推上去等于二次分发他人论文，故整目录排除。
+# 「成果可核查」的需求由脱敏摘要 成果文档/…/06-MVP/成果数据摘要.json 承担（只含统计与结构，无原文）。
+data/
+node_modules/
+
+# ---- 流水线与临时产物 ----
 _zt/
 *.tmp
+pipeline.state.json
+pipeline.log
+ingest-skipped-*.json
+chk*.mjs
+pdx.*

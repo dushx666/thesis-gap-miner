@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文献缺口挖掘与研究选题 · MVP v0.1</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">缺口</div>
+    <div>
+      <div class="brand-name">文献缺口挖掘与研究选题</div>
+      <div class="brand-sub" id="projectName">未建项目</div>
+    </div>
+  </div>
+  <div class="topbar-spacer"></div>
+  <div class="save-state" id="saveState"><span class="save-dot"></span><span>本机运行 · 原文不出本机</span></div>
+</header>
+
+<div class="app">
+  <nav class="rail" id="rail" aria-label="流程轨道"></nav>
+
+  <main class="work" id="work" tabindex="-1">
+
+    <!-- V0 启动自检 -->
+    <section id="view-v0" aria-labelledby="v0title">
+      <div class="work-head">
+        <div>
+          <h1 class="work-title" id="v0title">V0 · 启动自检</h1>
+          <p class="work-sub">四项环境体检：本地模型文件、显存、内存、磁盘。任一项不达标会切换到降级或只读档，界面会明确写出「不达标项 + 影响 + 下一步」。</p>
+        </div>
+      </div>
+
+      <div id="v0Banner"></div>
+
+      <div class="section">
+        <div class="section-title">四项检查</div>
+        <div class="check-list" id="checkList">
+          <div class="empty">正在读取 /api/selfcheck…</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">新建项目</div>
+        <div class="card">
+          <div class="field">
+            <label class="f" for="projectNameInput">项目名称</label>
+            <input class="input" id="projectNameInput" value="AI 与就业 · 开题项目" autocomplete="off">
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="btnCreate" disabled>新建项目</button>
+            <button class="btn" id="btnReload">重新自检</button>
+            <button class="btn ghost hidden" id="btnExplain">查看说明</button>
+          </div>
+          <div class="boot-meter" id="bootMeter"></div>
+          <div class="banner danger hidden" id="readonlyNote" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- V1 导入文献 -->
+    <section id="view-v1" class="hidden" aria-labelledby="v1title">
+      <div class="work-head">
+        <div>
+          <h1 class="work-title" id="v1title">V1 · 导入文献</h1>
+          <p class="work-sub">填入本机目录（相对项目根或绝对路径），清点 PDF → 按内容去重 → 选择要解析的篇目 → 逐篇解析出摘要 / 引言 / 方法 / 结论四区段。</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">目录</div>
+        <div class="drop">
+          <div class="row">
+            <div style="flex:1">
+              <label class="f" for="dirInput">文献目录（本机路径）</label>
+              <input class="input mono" id="dirInput" value="AI就业文献PDF" autocomplete="off">
+            </div>
+            <button class="btn primary" id="btnScan" style="align-self:flex-end">清点目录</button>
+          </div>
+          <div class="legend" style="margin-top:8px">
+            <span>支持 .pdf（大小写不敏感）</span>
+            <span>递归 ≤3 层</span>
+            <span>同 sha1 只保留一条</span>
+            <span>单批上限 25 篇</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          文献清单
+          <span class="tag" id="scanTag">未清点</span>
+        </div>
+        <div class="card" style="padding:0">
+          <div class="spread" style="padding:10px 12px;border-bottom:1px solid var(--line-2)">
+            <div class="btn-row">
+              <button class="btn sm" id="btnAll" disabled>全选</button>
+              <button class="btn sm" id="btnNone" disabled>反选</button>
+              <span class="tiny muted" id="selInfo">已选 0 篇</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn primary" id="btnParse" disabled>开始解析</button>
+            </div>
+          </div>
+          <div style="max-height:420px;overflow:auto">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th style="width:36px"></th>
+                  <th>文件名</th>
+                  <th class="num" style="width:92px">大小</th>
+                  <th class="num" style="width:104px">sha1 前 8</th>
+                  <th style="width:190px">状态</th>
+                </tr>
+              </thead>
+              <tbody id="docRows">
+                <tr><td colspan="5"><div class="empty">尚未清点目录</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div id="skippedBox" class="tiny muted" style="margin-top:8px"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">解析进度</div>
+        <div class="progress" style="margin-bottom:10px"><i id="parseBar"></i></div>
+        <div class="stat-strip">
+          <div class="stat"><div class="n" id="statTotal">0</div><div class="l">待解析</div></div>
+          <div class="stat"><div class="n" id="statOk">0</div><div class="l">成功</div></div>
+          <div class="stat"><div class="n" id="statFail">0</div><div class="l">失败</div></div>
+          <div class="stat"><div class="n mono" id="statMs">—</div><div class="l">累计耗时</div></div>
+        </div>
+        <div id="parseSummary" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- V2–V7 占位 -->
+    <section id="view-pending" class="hidden">
+      <div class="work-head">
+        <div>
+          <h1 class="work-title" id="pendingTitle">待实现</h1>
+          <p class="work-sub">本轮只交付 V0 启动自检与 V1 导入解析两页。</p>
+        </div>
+      </div>
+      <div class="placeholder">
+        <h4>待实现（第二轮）</h4>
+        <p>扫描与地形图、证据校对、缺口卡、选题与报告将在第二轮交付。</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+// 前端交互：V0 真实自检 + V1 目录清点与 SSE 逐篇解析。原生 ESM，无构建步骤。
+
+const STEPS = [
+  { id: "v0", name: "启动自检", note: "模型 / 显存 / 内存 / 磁盘", locked: false },
+  { id: "v1", name: "导入文献", note: "清点目录 · 去重 · 解析", locked: false },
+  { id: "v2", name: "扫描进度", note: "待实现（第二轮）", locked: true },
+  { id: "v3", name: "地形图", note: "待实现（第二轮）", locked: true },
+  { id: "v4", name: "证据校对", note: "待实现（第二轮）", locked: true },
+  { id: "v5", name: "缺口卡", note: "待实现（第二轮）", locked: true },
+  { id: "v6", name: "选题", note: "待实现（第二轮）", locked: true },
+  { id: "v7", name: "报告", note: "待实现（第二轮）", locked: true },
+];
+
+const state = {
+  projectId: null,
+  projectName: "",
+  docs: [],
+  selected: new Set(),
+  running: false,
+  level: null,
+};
+
+const $ = (id) => document.getElementById(id);
+
+// 转义 HTML，文件名等外部文本一律走这里。
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// 统一 API 调用：非 2xx 抛带错误码的 Error，界面直接展示。
+async function api(path, options = {}) {
+  const res = await fetch(`/api${path}`, {
+    headers: { "Content-Type": "application/json" },
+    ...options,
+  });
+  const text = await res.text();
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    throw new Error(`接口返回非 JSON（HTTP ${res.status}）`);
+  }
+  if (!res.ok) {
+    const e = data && data.error ? data.error : { code: `HTTP-${res.status}`, message: "请求失败" };
+    throw new Error(`${e.code}：${e.message}`);
+  }
+  return data;
+}
+
+// 轻提示。
+function toast(message, kind = "") {
+  const el = document.createElement("div");
+  el.className = `toast ${kind}`;
+  el.textContent = message;
+  $("toastWrap").appendChild(el);
+  setTimeout(() => el.remove(), 3600);
+}
+
+// 渲染左侧 8 步轨道，仅 V0/V1 可点。
+function renderRail(active) {
+  const rail = $("rail");
+  rail.innerHTML = `<div class="rail-head">流程</div>` +
+    STEPS.map((s, i) => {
+      const cls = ["step"];
+      if (s.locked) cls.push("locked");
+      if (s.id === active) cls.push("active");
+      return `<div class="${cls.join(" ")}" data-step="${s.id}" ${s.locked ? 'aria-disabled="true"' : ""}>
+        <div class="idx">${i}</div>
+        <div><div class="step-name">${esc(s.name)}</div><div class="step-note">${esc(s.note)}</div></div>
+      </div>`;
+    }).join("");
+  rail.querySelectorAll(".step").forEach((el) => {
+    el.addEventListener("click", () => {
+      const s = STEPS.find((x) => x.id === el.dataset.step);
+      if (!s || s.locked) return toast("该步骤待实现（第二轮）");
+      showView(s.id, true);
+    });
+  });
+}
+
+// 切换主视图。
+function showView(id, syncRail = false) {
+  const known = ["v0", "v1"];
+  const target = known.includes(id) ? id : "pending";
+  $("view-v0").classList.toggle("hidden", target !== "v0");
+  $("view-v1").classList.toggle("hidden", target !== "v1");
+  $("view-pending").classList.toggle("hidden", target !== "pending");
+  if (target === "pending") {
+    const s = STEPS.find((x) => x.id === id);
+    $("pendingTitle").textContent = s ? `${s.name} · 待实现` : "待实现";
+  }
+  if (syncRail) renderRail(id);
+}
+
+// 渲染自检结果：四项卡片 + 三分支告警条。
+function renderSelfCheck(report) {
+  state.level = report.level;
+  const cardCls = (it) => (it.pass ? "pass" : it.level === "L3" ? "degrade" : "fail");
+  const mark = (it) => (it.pass ? "✓" : it.level === "L3" ? "!" : "×");
+  $("checkList").innerHTML = report.items.map((it) => `
+    <div class="check ${cardCls(it)}">
+      <div class="mark">${mark(it)}</div>
+      <div>
+        <div class="check-name">${esc(it.label)}</div>
+        <div class="check-note">${esc(it.impact)}</div>
+      </div>
+      <div class="check-val">要求 ${esc(it.required)}<br>实测 ${esc(it.actual)}</div>
+      <div style="text-align:right"><span class="tag ${it.pass ? "ok" : it.level === "L3" ? "warn" : "danger"}">${it.pass ? "通过" : it.level === "L3" ? "降级" : "不通过"}</span></div>
+    </div>`).join("");
+
+  const banner = $("v0Banner");
+  const kind = report.level === "normal" ? "ok" : report.level === "L3" ? "warn" : "danger";
+  const title = report.level === "normal" ? "环境正常，可以开始" : report.level === "L3" ? "降级运行（L3）" : "只读模式，主流程被阻断";
+  banner.innerHTML = `<div class="banner ${kind}">
+    <div class="grow">
+      <div class="b-title">${esc(title)}</div>
+      <div>${esc(report.banner)}</div>
+    </div>
+    <span class="tag ${kind === "ok" ? "ok" : kind === "warn" ? "warn" : "danger"}">${esc(report.levelLabel)}</span>
+  </div>`;
+
+  const model = report.items.find((i) => i.key === "model");
+  $("bootMeter").innerHTML = `
+    <span>模型 ${esc(model ? model.actual : "未找到")}</span>
+    <span>推理 Qwen2.5-3B-Instruct Q4_K_M / CPU 4 线程</span>
+    <span>扫描 25 篇 · 深抽 8 篇</span>
+    <span>档位 ${esc(report.levelLabel)}</span>`;
+
+  const readonly = report.level === "readonly";
+  const btn = $("btnCreate");
+  btn.disabled = readonly;
+  btn.textContent = readonly ? "新建项目（已阻断）" : report.level === "L3" ? "新建项目（降级运行）" : "新建项目";
+  $("btnExplain").classList.toggle("hidden", !readonly);
+  const note = $("readonlyNote");
+  note.classList.toggle("hidden", !readonly);
+  if (readonly) {
+    note.innerHTML = `<div class="b-title">为什么不能用</div><div>${esc(report.banner)}</div>`;
+  }
+}
+
+// 读取并渲染自检。
+async function loadSelfCheck() {
+  $("checkList").innerHTML = `<div class="empty">正在读取 /api/selfcheck…</div>`;
+  try {
+    const report = await api("/selfcheck");
+    renderSelfCheck(report);
+  } catch (err) {
+    $("v0Banner").innerHTML = `<div class="banner danger"><div class="grow">
+      <div class="b-title">自检接口调用失败</div>
+      <div>${esc(err.message)}</div>
+      <div class="tiny">请确认服务已启动（node app/start.mjs），并查看 data/&lt;project&gt;/app.log。</div>
+    </div></div>`;
+    $("checkList").innerHTML = `<div class="empty">自检数据不可用：${esc(err.message)}</div>`;
+    $("btnCreate").disabled = true;
+    $("bootMeter").innerHTML = "";
+  }
+}
+
+// 新建项目并进入 V1。
+async function createProject() {
+  const name = $("projectNameInput").value.trim();
+  if (!name) return toast("请填写项目名称", "err");
+  try {
+    const p = await api("/projects", { method: "POST", body: JSON.stringify({ name }) });
+    state.projectId = p.id;
+    state.projectName = p.name;
+    $("projectName").textContent = `项目：${p.name}`;
+    toast(`项目已创建：${p.name}`, "ok");
+    showView("v1", true);
+  } catch (err) {
+    toast(err.message, "err");
+  }
+}
+
+// 人类可读的文件大小。
+function fmtBytes(n) {
+  if (!Number.isFinite(n)) return "—";
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 ** 2) return `${(n / 1024).toFixed(0)} KB`;
+  return `${(n / 1024 ** 2).toFixed(1)} MB`;
+}
+
+// 状态文案与颜色。
+function statusCell(doc) {
+  if (state.running && doc._status === "parsing") return `<span class="tag info">解析中…</span>`;
+  if (doc._status === "parsing") return `<span class="tag info">解析中…</span>`;
+  if (doc._status === "ok") return `<span class="tag ok">成功 · ${doc._pages} 页 · ${doc._chars} 字</span>`;
+  if (doc._status === "fail") return `<span class="tag danger">失败 · ${esc(doc._error || "E-04")}</span>`;
+  return `<span class="tag">等待</span>`;
+}
+
+// 渲染文献清单表格。
+function renderDocs() {
+  const tbody = $("docRows");
+  if (!state.docs.length) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="empty">尚未清点目录</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = state.docs.map((d) => `
+    <tr>
+      <td><input type="checkbox" data-doc="${esc(d.doc_id)}" ${state.selected.has(d.doc_id) ? "checked" : ""} ${state.running ? "disabled" : ""}></td>
+      <td>${esc(d.file)}${d.dup ? ' <span class="tag warn">重复</span>' : ""}</td>
+      <td class="num">${fmtBytes(d.bytes)}</td>
+      <td class="num mono">${esc(String(d.sha1 || "").slice(0, 8))}</td>
+      <td>${statusCell(d)}</td>
+    </tr>`).join("");
+  tbody.querySelectorAll('input[type="checkbox"]').forEach((box) => {
+    box.addEventListener("change", () => {
+      if (box.checked) state.selected.add(box.dataset.doc);
+      else state.selected.delete(box.dataset.doc);
+      updateSelInfo();
+    });
+  });
+  updateSelInfo();
+}
+
+// 更新「已选 N 篇」与按钮可用性。
+function updateSelInfo() {
+  const n = state.selected.size;
+  $("selInfo").textContent = `已选 ${n} 篇`;
+  $("btnParse").disabled = state.running || n === 0;
+  $("btnParse").textContent = state.running ? "解析中…" : "开始解析";
+  $("btnAll").disabled = state.running || !state.docs.length;
+  $("btnNone").disabled = state.running || !state.docs.length;
+}
+
+// 清点目录：调 /api/ingest 并重建清单。
+async function scanDir() {
+  if (!state.projectId) {
+    toast("请先在 V0 新建项目", "err");
+    return showView("v0", true);
+  }
+  const dir = $("dirInput").value.trim();
+  if (!dir) return toast("请填写文献目录", "err");
+  $("btnScan").disabled = true;
+  $("scanTag").textContent = "清点中…";
+  try {
+    const r = await api("/ingest", { method: "POST", body: JSON.stringify({ projectId: state.projectId, dir }) });
+    state.docs = r.items.map((d) => ({ ...d, _status: "wait" }));
+    state.selected = new Set(state.docs.map((d) => d.doc_id));
+    $("scanTag").textContent = `共 ${r.items.length} 篇${r.truncated ? ` · 已截断（原 ${r.total} 篇）` : ""}`;
+    $("statTotal").textContent = String(r.items.length);
+    $("statOk").textContent = "0";
+    $("statFail").textContent = "0";
+    $("statMs").textContent = "—";
+    $("parseBar").style.width = "0%";
+    $("parseSummary").innerHTML = "";
+    const skipped = r.skipped || [];
+    $("skippedBox").innerHTML = skipped.length
+      ? `已跳过 ${skipped.length} 项：` + skipped.slice(0, 6).map((s) => esc(s.file.split(/[\\/]/).pop())).join("、") + (skipped.length > 6 ? "…" : "")
+      : "";
+    renderDocs();
+    toast(`清点完成：${r.items.length} 篇`, "ok");
+  } catch (err) {
+    $("scanTag").textContent = "清点失败";
+    toast(err.message, "err");
+  } finally {
+    $("btnScan").disabled = false;
+  }
+}
+
+// 逐行解析 SSE 流：按空行切块，块内拆 event / data。
+async function readSse(res, onEvent) {
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    let idx = buf.indexOf("\n\n");
+    while (idx >= 0) {
+      const chunk = buf.slice(0, idx);
+      buf = buf.slice(idx + 2);
+      let event = "message";
+      let data = "";
+      for (const line of chunk.split("\n")) {
+        if (line.startsWith("event:")) event = line.slice(6).trim();
+        else if (line.startsWith("data:")) data += line.slice(5).trim();
+      }
+      if (data) {
+        try {
+          onEvent(event, JSON.parse(data));
+        } catch {
+          // 单块解析失败不影响后续事件。
+        }
+      }
+      idx = buf.indexOf("\n\n");
+    }
+  }
+}
+
+// 开始解析：POST /api/parse 并消费 SSE 进度。
+async function startParse() {
+  if (state.running) return;
+  const ids = [...state.selected];
+  if (!ids.length) return toast("请先选择文献", "err");
+  state.running = true;
+  updateSelInfo();
+  $("btnScan").disabled = true;
+  $("parseSummary").innerHTML = "";
+  $("statOk").textContent = "0";
+  $("statFail").textContent = "0";
+  $("statMs").textContent = "—";
+  $("parseBar").style.width = "0%";
+  for (const d of state.docs) {
+    if (ids.includes(d.doc_id)) {
+      d._status = "wait";
+      d._pages = 0;
+      d._chars = 0;
+      d._error = "";
+    }
+  }
+  renderDocs();
+
+  let ok = 0;
+  let fail = 0;
+  let ms = 0;
+  try {
+    const res = await fetch("/api/parse", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ projectId: state.projectId, docIds: ids }),
+    });
+    if (!res.ok) {
+      const t = await res.text();
+      throw new Error(t ? JSON.parse(t).error.message : `HTTP ${res.status}`);
+    }
+    const total = ids.length;
+    await readSse(res, (event, data) => {
+      if (event === "progress") {
+        const doc = state.docs.find((d) => d.doc_id === data.doc_id);
+        if (doc) {
+          doc._status = data.status === "parsing" ? "parsing" : data.status;
+          if (data.status === "ok") {
+            doc._pages = data.numPages || 0;
+            doc._chars = data.chars || 0;
+            ok += 1;
+          }
+          if (data.status === "fail") {
+            doc._error = data.error ? data.error.code : "E-04";
+            fail += 1;
+          }
+          if (data.ms) ms += data.ms;
+        }
+        const doneCount = data.status === "parsing" ? data.index : data.index + 1;
+        $("parseBar").style.width = `${Math.round((doneCount / total) * 100)}%`;
+        $("statOk").textContent = String(ok);
+        $("statFail").textContent = String(fail);
+        $("statMs").textContent = `${(ms / 1000).toFixed(1)} s`;
+        renderDocs();
+      } else if (event === "done") {
+        $("parseBar").style.width = "100%";
+        const kind = data.failed ? "warn" : "ok";
+        $("parseSummary").innerHTML = `<div class="banner ${kind}"><div class="grow">
+          <div class="b-title">解析完成：成功 ${data.ok} 篇 / 失败 ${data.failed} 篇</div>
+          <div>总耗时 ${(data.elapsedMs / 1000).toFixed(1)} 秒；纯文本已落盘 data/&lt;project&gt;/text/*.json。</div>
+        </div></div>`;
+      }
+    });
+    toast(`解析结束：成功 ${ok} 篇 / 失败 ${fail} 篇`, fail ? "err" : "ok");
+  } catch (err) {
+    $("parseSummary").innerHTML = `<div class="banner danger"><div class="grow">
+      <div class="b-title">解析中断</div><div>${esc(err.message)}</div>
+    </div></div>`;
+    toast(err.message, "err");
+  } finally {
+    state.running = false;
+    $("btnScan").disabled = false;
+    updateSelInfo();
+    renderDocs();
+  }
+}
+
+// 绑定事件并进入首屏。
+function boot() {
+  renderRail("v0");
+  showView("v0");
+  loadSelfCheck();
+  $("btnCreate").addEventListener("click", createProject);
+  $("btnReload").addEventListener("click", loadSelfCheck);
+  $("btnExplain").addEventListener("click", () => $("readonlyNote").classList.toggle("hidden"));
+  $("btnScan").addEventListener("click", scanDir);
+  $("btnAll").addEventListener("click", () => {
+    state.selected = new Set(state.docs.map((d) => d.doc_id));
+    renderDocs();
+  });
+  $("btnNone").addEventListener("click", () => {
+    const all = state.docs.map((d) => d.doc_id);
+    state.selected = new Set(all.filter((id) => !state.selected.has(id)));
+    renderDocs();
+  });
+  $("btnParse").addEventListener("click", startParse);
+}
+
+boot();

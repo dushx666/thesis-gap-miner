@@ -1,0 +1,295 @@
+// HTTP 服务：只监听本机回环，提供静态页面与 JSON/SSE 接口，无第三方框架。
+
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import net from "node:net";
+import { fileURLToPath } from "node:url";
+import { HOST, PORT_BASE, PORT_TRIES, MAX_BODY_BYTES } from "./lib/config.mjs";
+import { projectRoot, dataDir, ensureProject, readJson, writeJson, appendLog, listProjects } from "./lib/store.mjs";
+import { runSelfCheck } from "./lib/selfcheck.mjs";
+import { scanDir } from "./lib/ingest.mjs";
+import { parseBatch } from "./lib/parse.mjs";
+
+const PUBLIC_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
+
+// 静态资源白名单：只放行三个前端文件，避免目录穿越。
+const STATIC = {
+  "/": "index.html",
+  "/index.html": "index.html",
+  "/app.js": "app.js",
+  "/styles.css": "styles.css",
+};
+
+// 统一 JSON 响应。
+function sendJson(res, status, obj) {
+  const body = JSON.stringify(obj);
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": Buffer.byteLength(body),
+    "Cache-Control": "no-store",
+  });
+  res.end(body);
+}
+
+// 统一错误响应：前端只看到错误码与安全文案，栈写进 app.log。
+function sendError(res, status, code, message, pid) {
+  if (pid) appendLog(pid, "ERROR", `${code} ${message}`);
+  sendJson(res, status, { error: { code, message } });
+}
+
+// 读取请求体：累计到 8 MB 上限，超限直接拒绝。
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on("data", (chunk) => {
+      size += chunk.length;
+      if (size > MAX_BODY_BYTES) {
+        reject(Object.assign(new Error("请求体超过 8 MB 上限"), { code: "E-41", status: 413 }));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => {
+      const raw = Buffer.concat(chunks).toString("utf8");
+      if (!raw) return resolve({});
+      try {
+        resolve(JSON.parse(raw));
+      } catch {
+        reject(Object.assign(new Error("请求体不是合法 JSON"), { code: "E-42", status: 400 }));
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
+// 读取项目文档清单：未初始化时返回空数组。
+function readDocs(pid) {
+  const docs = readJson(path.join(dataDir(pid), "docs.json"), []);
+  return Array.isArray(docs) ? docs : [];
+}
+
+// GET /api/selfcheck
+function handleSelfcheck(res) {
+  sendJson(res, 200, runSelfCheck());
+}
+
+// GET /api/projects
+function handleListProjects(res) {
+  sendJson(res, 200, { projects: listProjects() });
+}
+
+// POST /api/projects {name}
+async function handleCreateProject(req, res) {
+  const body = await readBody(req);
+  const name = String(body.name || "").trim();
+  if (!name) return sendError(res, 400, "E-40", "项目名称不能为空");
+  const project = ensureProject(name);
+  appendLog(project.id, "INFO", `create project ${project.name}`);
+  sendJson(res, 201, { id: project.id, name: project.name, createdAt: project.createdAt });
+}
+
+// GET /api/project/:id
+function handleGetProject(res, pid) {
+  const project = readJson(path.join(dataDir(pid), "project.json"), null);
+  if (!project) return sendError(res, 404, "E-44", `项目不存在：${pid}`);
+  const docs = readDocs(pid);
+  sendJson(res, 200, { project: { ...project, doc_count: docs.length }, docs });
+}
+
+// POST /api/ingest {projectId, dir}
+async function handleIngest(req, res) {
+  const body = await readBody(req);
+  const pid = String(body.projectId || "").trim();
+  const dir = String(body.dir || "").trim();
+  if (!pid) return sendError(res, 400, "E-45", "缺少 projectId");
+  const project = readJson(path.join(dataDir(pid), "project.json"), null);
+  if (!project) return sendError(res, 404, "E-44", `项目不存在：${pid}`);
+  if (!dir) return sendError(res, 400, "E-46", "缺少目录路径");
+
+  const result = await scanDir(dir);
+  // 清点结果直接覆盖 docs.json：本轮即以清单为准，解析字段随后由 /api/parse 补写。
+  writeJson(path.join(dataDir(pid), "docs.json"), result.items);
+  writeJson(path.join(dataDir(pid), "project.json"), { ...project, doc_count: result.items.length });
+  appendLog(pid, "INFO", `ingest dir=${dir} docs=${result.items.length} skipped=${result.skipped.length}`);
+  sendJson(res, 200, result);
+}
+
+// POST /api/parse {projectId, docIds} → SSE 逐篇进度
+async function handleParse(req, res) {
+  const body = await readBody(req);
+  const pid = String(body.projectId || "").trim();
+  const docIds = Array.isArray(body.docIds) ? body.docIds.map(String) : [];
+  if (!pid) return sendError(res, 400, "E-45", "缺少 projectId");
+  if (!readJson(path.join(dataDir(pid), "project.json"), null)) {
+    return sendError(res, 404, "E-44", `项目不存在：${pid}`);
+  }
+  const docs = readDocs(pid);
+  const targets = docIds.length ? docs.filter((d) => docIds.includes(d.doc_id)) : docs;
+  if (!targets.length) return sendError(res, 400, "E-47", "没有可解析的文献，请先导入目录");
+
+  res.writeHead(200, {
+    "Content-Type": "text/event-stream; charset=utf-8",
+    "Cache-Control": "no-cache, no-transform",
+    Connection: "keep-alive",
+    "X-Accel-Buffering": "no",
+  });
+  const send = (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+  send("start", { total: targets.length });
+
+  const summary = await parseBatch(pid, targets, (p) => {
+    // 每篇状态实时推到前端；结束时把 parse 结果写回 docs.json。
+    send("progress", {
+      index: p.index,
+      total: p.total,
+      doc_id: p.doc_id,
+      file: p.file,
+      status: p.status,
+      ms: p.ms,
+      error: p.error || null,
+    });
+    if (p.status === "ok" || p.status === "fail") {
+      const latest = readDocs(pid);
+      const hit = latest.find((d) => d.doc_id === p.doc_id);
+      if (hit) {
+        hit.parse = p.status === "ok"
+          ? { ok: true, pages: p.numPages, chars: p.chars, has_text_layer: true, garble_ratio: null }
+          : { ok: false, pages: 0, chars: 0, has_text_layer: false, garble_ratio: null, error: p.error };
+        writeJson(path.join(dataDir(pid), "docs.json"), latest);
+      }
+    }
+  });
+
+  // 汇总时用真实结果回填（含 has_text_layer / garble_ratio），避免进度事件里带大字段。
+  const latest = readDocs(pid);
+  for (const r of summary.results) {
+    const hit = latest.find((d) => d.doc_id === r.doc_id);
+    if (!hit) continue;
+    hit.parse = r.ok
+      ? {
+          ok: true,
+          pages: r.numPages,
+          chars: r.chars,
+          has_text_layer: r.has_text_layer,
+          garble_ratio: r.garble_ratio,
+        }
+      : {
+          ok: false,
+          pages: 0,
+          chars: 0,
+          has_text_layer: false,
+          garble_ratio: null,
+          error: r.error,
+        };
+  }
+  writeJson(path.join(dataDir(pid), "docs.json"), latest);
+
+  appendLog(pid, "INFO", `parse done ok=${summary.ok} failed=${summary.failed} ${summary.elapsedMs}ms`);
+  send("done", { ok: summary.ok, failed: summary.failed, elapsedMs: summary.elapsedMs });
+  res.end();
+}
+
+// 路由分发。
+async function route(req, res) {
+  const url = new URL(req.url, `http://${HOST}`);
+  const p = url.pathname;
+
+  if (req.method === "GET" && Object.prototype.hasOwnProperty.call(STATIC, p)) {
+    const file = path.join(PUBLIC_DIR, STATIC[p]);
+    try {
+      const buf = fs.readFileSync(file);
+      const type = p.endsWith(".css")
+        ? "text/css; charset=utf-8"
+        : p.endsWith(".js")
+          ? "text/javascript; charset=utf-8"
+          : "text/html; charset=utf-8";
+      res.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store" });
+      return res.end(buf);
+    } catch {
+      return sendError(res, 404, "E-48", "静态文件缺失");
+    }
+  }
+
+  if (req.method === "GET" && p === "/api/selfcheck") return handleSelfcheck(res);
+  if (req.method === "GET" && p === "/api/projects") return handleListProjects(res);
+  if (req.method === "POST" && p === "/api/projects") return handleCreateProject(req, res);
+  if (req.method === "POST" && p === "/api/ingest") return handleIngest(req, res);
+  if (req.method === "POST" && p === "/api/parse") return handleParse(req, res);
+
+  const m = p.match(/^\/api\/project\/([^/]+)$/);
+  if (req.method === "GET" && m) return handleGetProject(res, decodeURIComponent(m[1]));
+
+  if (p.startsWith("/api/")) return sendError(res, 404, "E-49", `接口不存在：${req.method} ${p}`);
+  return sendError(res, 404, "E-48", `资源不存在：${p}`);
+}
+
+// 创建 HTTP 服务实例（不监听）。
+export function createServer() {
+  return http.createServer((req, res) => {
+    route(req, res).catch((err) => {
+      const status = err && err.status ? err.status : 500;
+      const code = err && err.code ? err.code : "E-50";
+      const message = status === 500 ? "服务内部错误，详见 data/<project>/app.log" : String(err.message || err);
+      try {
+        sendError(res, status, code, message);
+      } catch {
+        // 响应已开始时只能中断连接。
+        res.destroy();
+      }
+    });
+  });
+}
+
+// 端口探测：从 PORT_BASE 起最多试 PORT_TRIES 个，返回第一个可用端口。
+export function pickPort() {
+  return new Promise((resolve, reject) => {
+    let port = PORT_BASE;
+    let tries = 0;
+    const attempt = () => {
+      const probe = net.createServer();
+      probe.once("error", () => {
+        try {
+          probe.close();
+        } catch {
+          // 已关闭。
+        }
+        tries += 1;
+        port += 1;
+        if (tries >= PORT_TRIES) reject(new Error(`端口 ${PORT_BASE}–${PORT_BASE + PORT_TRIES - 1} 均被占用`));
+        else attempt();
+      });
+      probe.once("listening", () => {
+        probe.close(() => resolve(port));
+      });
+      probe.listen(port, HOST);
+    };
+    attempt();
+  });
+}
+
+// 启动服务：监听指定端口，返回实际地址。
+export function startServer(port) {
+  return new Promise((resolve, reject) => {
+    const server = createServer();
+    server.once("error", reject);
+    server.listen(port, HOST, () => {
+      resolve({ server, url: `http://${HOST}:${port}` });
+    });
+  });
+}
+
+// 直接执行本文件时（node app/server.mjs）：探测端口并常驻。
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+if (isMain) {
+  pickPort()
+    .then((port) => startServer(port))
+    .then(({ url }) => {
+      process.stdout.write(`已就绪 ${url}\n`);
+    })
+    .catch((err) => {
+      process.stderr.write(`启动失败：${err.message}\n`);
+      process.exitCode = 1;
+    });
+}

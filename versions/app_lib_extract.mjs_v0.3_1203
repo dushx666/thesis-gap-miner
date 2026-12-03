@@ -1,0 +1,444 @@
+// 抽取层：第一段轻量扫描（scanOne）、第二段七字段深抽（deepOne）、S2b 归位（clusterDocs）。
+// 约束：一律走 llm.generate（唯一模型出口），必须传 JSON Schema 让 GBNF 约束解码；
+// 任何无 span 支撑的字段值一律降级为 null（PRD §6.2 / 01 §5.2 硬规则），禁止补全。
+
+import * as llm from "./llm.mjs";
+import { locate } from "./span.mjs";
+
+// 模型与档位标识，写进产物，便于审计（与 config.MODEL 一致）。
+export const MODEL_LABEL = "Qwen2.5-3B-Instruct Q4_K_M";
+export const LEVEL = "L3";
+
+// 输入截断上限：扫描两段合计 ≤3200 字（3B 上下文 4096，留 prompt 余量）。
+const SCAN_ABS_CHARS = 1200;
+const SCAN_CONC_CHARS = 1500;
+// 深抽四区段合计 ≈2700 字，同样按上下文余量收敛。
+const DEEP_ABS_CHARS = 700;
+const DEEP_INTRO_CHARS = 450;
+const DEEP_METHOD_CHARS = 850;
+const DEEP_CONC_CHARS = 850;
+
+// 方法类型的受控词表：模型自由发挥时按关键词归一到这 9 类。
+const METHOD_TYPES = ["问卷调查", "实验", "准实验", "计量回归", "案例研究", "仿真", "文本分析", "混合方法"];
+
+const SYSTEM =
+  "你是严谨的学术文献信息抽取器。规则：1) 只允许摘录原文明确写出的信息；2) 原文没有明确写出时留空，绝不推测、补全或改写；" +
+  "3) 所有引文 q 必须逐字照抄原文中的连续片段，不得改写、不得拼接、不得省略标点，长度 20–120 字；" +
+  "4) 只输出 JSON，不要解释。";
+
+// 截断到 n 字（不补省略号，避免污染引文匹配）。
+function clip(s, n) {
+  const t = String(s || "").trim();
+  return t.length > n ? t.slice(0, n) : t;
+}
+
+// 取一段文本的后 n 字（引言末段用）。
+function tail(s, n) {
+  const t = String(s || "").trim();
+  return t.length > n ? t.slice(t.length - n) : t;
+}
+
+// 规范化字段值：去首尾、合并空白；空串视为 null。
+function val(x, max = 200) {
+  if (x == null) return null;
+  const t = String(x).replace(/\s+/g, " ").trim();
+  if (!t || t === "null" || t === "无" || t === "未提及") return null;
+  return t.slice(0, max);
+}
+
+// 方法类型归一：先看受控词表原值，再按关键词匹配；都不中则保留原文（截 20 字）。
+export function normMethod(x) {
+  const t = val(x, 40);
+  if (!t) return null;
+  if (METHOD_TYPES.includes(t)) return t;
+  const rules = [
+    [/问卷|量表|调研问卷/, "问卷调查"],
+    [/准实验|双重差分|DID|断点回归|倾向得分|工具变量/, "准实验"],
+    [/实验(?!室)/, "实验"],
+    [/案例|访谈|扎根|田野/, "案例研究"],
+    [/仿真|模拟|蒙特卡洛/, "仿真"],
+    [/文本|自然语言|词频|LDA|机器学习|简历数据/, "文本分析"],
+    [/回归|计量|面板|固定效应|logit|probit/i, "计量回归"],
+    [/混合|多种方法|相结合/, "混合方法"],
+  ];
+  for (const [re, name] of rules) if (re.test(t)) return name;
+  return t;
+}
+
+// 取 quote 的定位结果；失败返回 null（上层据此置 null 并记 orphan）。
+function tryLocate(docText, quote) {
+  const r = locate(docText, quote);
+  return r && r.ok ? r : null;
+}
+
+// ---------------------------------------------------------------------------
+// 第一段：轻量扫描。只吃摘要 + 结论，输出 8 个字段（全部可为 null）。
+// ---------------------------------------------------------------------------
+
+// 注：GBNF 由 JSON Schema 生成时，任何 anyOf[string,null] 都会让 3B 模型稳定输出全 null（2026-12-03 实测），
+// 因此 schema 里一律用纯 string，缺失用空串表示，再由 val() 统一收敛为 null。
+const STR = { type: "string" };
+
+const SCAN_SCHEMA = {
+  type: "object",
+  properties: {
+    research_question: STR,
+    method_type: STR,
+    data_source: STR,
+    sample: STR,
+    period: STR,
+    conclusion_dir: STR,
+    conclusion_quote: STR,
+    limitation_quote: STR,
+  },
+  required: [
+    "research_question",
+    "method_type",
+    "data_source",
+    "sample",
+    "period",
+    "conclusion_dir",
+    "conclusion_quote",
+    "limitation_quote",
+  ],
+  additionalProperties: false,
+};
+
+// 构造扫描输入：摘要 + 结论，两段都标注来源便于模型区分。
+export function scanInput(docText) {
+  const sec = (docText && docText.sections) || {};
+  return [
+    "【摘要】",
+    clip(sec.abstract, SCAN_ABS_CHARS) || "（缺失）",
+    "【结论与讨论】",
+    clip(sec.conclusion, SCAN_CONC_CHARS) || "（缺失）",
+  ].join("\n");
+}
+
+const SCAN_TASK = [
+  "从下面的文献片段中抽取以下 8 个字段，输出 JSON：",
+  "research_question：该文明确陈述的研究问题，≤60 字；",
+  "method_type：方法类型，只能从「问卷调查/实验/准实验/计量回归/案例研究/仿真/文本分析/混合方法」中选一个，判断不了就留空；",
+  "data_source：数据来源（数据库、平台、调查名称等），≤40 字；",
+  "sample：样本量与对象，如「320 名硕士生」「A 股上市公司 2010—2019」；",
+  "period：样本时间跨度，如「2011—2019 年」；",
+  "conclusion_dir：主要结论方向，≤40 字，只写方向不写评价；",
+  "conclusion_quote：支撑 conclusion_dir 的原句，逐字摘录 20–120 字；",
+  "limitation_quote：作者自陈局限或未来研究的原句，逐字摘录 20–120 字，没有就留空。",
+  "注意：原文没写的字段一律留空，不要推测、不要写解释。",
+].join("\n");
+
+// 单篇扫描：返回 {ok, fields, orphan_fields, spans, ms, error}。
+export async function scanOne(docText) {
+  const t0 = Date.now();
+  const user = `${SCAN_TASK}\n\n${scanInput(docText)}`;
+  const res = await llm.generate({
+    schema: SCAN_SCHEMA,
+    system: SYSTEM,
+    user,
+    maxTokens: 700,
+    temperature: 0,
+  });
+  if (!res.ok) {
+    return { ok: false, fields: null, orphan_fields: [], spans: {}, ms: res.ms || Date.now() - t0, error: res.error };
+  }
+  const d = res.data || {};
+  const fields = {
+    research_question: val(d.research_question, 80),
+    method_type: normMethod(d.method_type),
+    data_source: val(d.data_source, 60),
+    sample: val(d.sample, 60),
+    period: val(d.period, 40),
+    conclusion_dir: val(d.conclusion_dir, 60),
+    conclusion_quote: val(d.conclusion_quote, 160),
+    limitation_quote: val(d.limitation_quote, 160),
+  };
+  // 两条引文字段必须能回跳原文，定位失败即置 null（不保留无证据的字段）。
+  const orphan = [];
+  const spans = {};
+  for (const k of ["conclusion_quote", "limitation_quote"]) {
+    if (!fields[k]) {
+      spans[k] = null;
+      continue;
+    }
+    const hit = tryLocate(docText, fields[k]);
+    if (hit) {
+      spans[k] = { page: hit.page, char_start_utf16: hit.char_start_utf16, char_start_codepoint: hit.char_start_codepoint, char_end: hit.char_end, method: hit.method };
+    } else {
+      orphan.push(k);
+      fields[k] = null;
+      spans[k] = null;
+    }
+  }
+  // conclusion_quote 是 conclusion_dir 的证据，证据没了方向也不可信。
+  if (fields.conclusion_quote === null && fields.conclusion_dir) orphan.push("conclusion_dir");
+  return { ok: true, fields, orphan_fields: orphan, spans, ms: res.ms || Date.now() - t0, error: null };
+}
+
+// ---------------------------------------------------------------------------
+// 第二段：七字段深抽。每条值都带引文 q，q 定位失败即丢条。
+// ---------------------------------------------------------------------------
+
+const ITEM = {
+  type: "object",
+  properties: { v: { type: "string" }, q: { type: "string" } },
+  required: ["v", "q"],
+  additionalProperties: false,
+};
+
+const PAIR = {
+  type: "object",
+  properties: { v: STR, q: STR },
+  required: ["v", "q"],
+  additionalProperties: false,
+};
+
+const LIST = (max) => ({
+  type: "object",
+  properties: { items: { type: "array", maxItems: max, items: ITEM } },
+  required: ["items"],
+  additionalProperties: false,
+});
+
+const DEEP_SCHEMA = {
+  type: "object",
+  properties: {
+    research_question: PAIR,
+    theory_base: LIST(3),
+    method: {
+      type: "object",
+      properties: { type: PAIR, data_source: PAIR, sample: PAIR, period: PAIR },
+      required: ["type", "data_source", "sample", "period"],
+      additionalProperties: false,
+    },
+    findings: LIST(5),
+    limitations: LIST(3),
+    future_work: LIST(3),
+  },
+  required: ["research_question", "theory_base", "method", "findings", "limitations", "future_work"],
+  additionalProperties: false,
+};
+
+// 深抽输入：四区段（摘要 / 引言末段 / 方法 / 结论），每段标来源。
+export function deepInput(docText) {
+  const sec = (docText && docText.sections) || {};
+  return [
+    "【摘要】",
+    clip(sec.abstract, DEEP_ABS_CHARS) || "（缺失）",
+    "【引言末段】",
+    tail(sec.intro, DEEP_INTRO_CHARS) || "（缺失）",
+    "【研究方法】",
+    clip(sec.method, DEEP_METHOD_CHARS) || "（缺失）",
+    "【结论与讨论】",
+    clip(sec.conclusion, DEEP_CONC_CHARS) || "（缺失）",
+  ].join("\n");
+}
+
+const DEEP_TASK = [
+  "从下面的文献片段中抽取七个字段，输出 JSON：",
+  "research_question：研究问题（v ≤60 字，q 为支撑原句）；",
+  "theory_base：理论基础或概念框架，最多 3 条，每条 {v,q}；",
+  "method：方法四子项 {type,data_source,sample,period}，每项 {v,q}；无法判断的子项 v 与 q 都留空；",
+  "findings：主要结论，最多 5 条，每条 {v,q}；",
+  "limitations：作者自陈的研究局限，最多 3 条，必须是原文自陈，不得由读者推断；",
+  "future_work：作者自陈的未来研究方向，最多 3 条。",
+  "q 必须是原文逐字连续片段（20–120 字）。没有把握的条目直接不写，不要凑数；数组可以为空。",
+].join("\n");
+
+// 单条 {v,q} → {value, evidence_span[], confidence}；q 定位失败返回 null。
+function toField(docText, pair, dropped, field, lowConfidence) {
+  if (!pair) return null;
+  const v = val(pair.v, 120);
+  const q = val(pair.q, 200);
+  if (!v || !q) return null;
+  const hit = tryLocate(docText, q);
+  if (!hit) {
+    dropped.push({ field, quote: q });
+    return null;
+  }
+  const span = hit.spans.map((s) => ({
+    page: s.page,
+    char_start_utf16: s.char_start_utf16,
+    char_start_codepoint: s.char_start_codepoint,
+    char_end: s.char_end,
+    quote: s.quote,
+    part: s.part,
+  }));
+  if (hit.method === "fuzzy") {
+    lowConfidence.push({ field, why: `引文为模糊匹配，相似度 ${hit.similarity ?? "≥0.90"}，请复核原文` });
+  }
+  return { value: v, evidence_span: span };
+}
+
+// 列表型字段：逐条转 field，定位失败的条丢掉；空数组保持 []。
+function toList(docText, list, dropped, field, lowConfidence) {
+  const items = (list && Array.isArray(list.items)) ? list.items : [];
+  const out = [];
+  for (const it of items) {
+    const f = toField(docText, it, dropped, field, lowConfidence);
+    if (f) out.push(f);
+  }
+  return out;
+}
+
+// 单篇深抽：返回与 deep/<doc_id>.json 对齐的 fields 结构 + dropped_for_span / low_confidence。
+export async function deepOne(docText) {
+  const t0 = Date.now();
+  const user = `${DEEP_TASK}\n\n${deepInput(docText)}`;
+  const res = await llm.generate({
+    schema: DEEP_SCHEMA,
+    system: SYSTEM,
+    user,
+    maxTokens: 1100,
+    temperature: 0,
+  });
+  const dropped = [];
+  const low = [];
+  if (!res.ok) {
+    return { ok: false, fields: null, dropped_for_span: [], low_confidence: [], ms: res.ms || Date.now() - t0, error: res.error };
+  }
+  const d = res.data || {};
+  const m = d.method || {};
+  const fields = {
+    research_question: toField(docText, d.research_question, dropped, "research_question", low),
+    theory_base: toList(docText, d.theory_base, dropped, "theory_base", low),
+    method: {
+      type: toField(docText, m.type, dropped, "method.type", low),
+      data_source: toField(docText, m.data_source, dropped, "method.data_source", low),
+      sample: toField(docText, m.sample, dropped, "method.sample", low),
+      period: toField(docText, m.period, dropped, "method.period", low),
+    },
+    findings: toList(docText, d.findings, dropped, "findings", low),
+    limitations: toList(docText, d.limitations, dropped, "limitations", low),
+    future_work: toList(docText, d.future_work, dropped, "future_work", low),
+  };
+  return { ok: true, fields, dropped_for_span: dropped, low_confidence: low, ms: res.ms || Date.now() - t0, error: null };
+}
+
+// ---------------------------------------------------------------------------
+// S2b 归位：一次调用产出 4–6 个方向簇；不合规走确定性兜底。
+// ---------------------------------------------------------------------------
+
+const CLUSTER_SCHEMA = {
+  type: "object",
+  properties: {
+    clusters: {
+      type: "array",
+      minItems: 4,
+      maxItems: 6,
+      items: {
+        type: "object",
+        properties: { name: { type: "string" }, doc_ids: { type: "array", items: { type: "string" } } },
+        required: ["name", "doc_ids"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["clusters"],
+  additionalProperties: false,
+};
+
+// 取研究问题的首个分句前 12 个汉字当主题词，用于兜底分组（够长才读得懂，且不跨标点截断）。
+function topicKey(s) {
+  const clause = String(s || "").split(/[，。？！；：、,.;:?!\s]/).find((x) => /[\u4e00-\u9fff]{2}/.test(x)) || "";
+  const m = clause.match(/[\u4e00-\u9fff]{2,12}/);
+  return m ? m[0] : "未标注主题";
+}
+
+// 拆子簇时先去掉上一次的「（一）」后缀，避免叠成「（一）（一）」。
+function baseName(n) {
+  return String(n || "").replace(/（[一二三四五六七八九十\d]+）$/, "");
+}
+
+// 把一组文档切成 ≤8 篇的子组（保序）。
+function chunk(list, size = 8) {
+  const out = [];
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+  return out;
+}
+
+// 确定性兜底：先按方法类型分组，组数 <4 再按主题词细分；>8 篇拆子组；最后裁到 4–6 簇。
+export function fallbackClusters(items) {
+  const byMethod = new Map();
+  for (const it of items) {
+    const k = it.method_type || "未标注方法";
+    if (!byMethod.has(k)) byMethod.set(k, []);
+    byMethod.get(k).push(it.doc_id);
+  }
+  let groups = [...byMethod.entries()].map(([name, ids]) => ({ name: `方法：${name}`, doc_ids: ids }));
+  if (groups.length < 4) {
+    const byTopic = new Map();
+    for (const it of items) {
+      const k = topicKey(it.research_question);
+      if (!byTopic.has(k)) byTopic.set(k, []);
+      byTopic.get(k).push(it.doc_id);
+    }
+    groups = [...byTopic.entries()].map(([name, ids]) => ({ name: `主题：${name}`, doc_ids: ids }));
+  }
+  if (groups.length < 4) {
+    // 仍不足 4 组：把最大的组按顺序对半拆开，直到 4 组或无法再拆。
+    let guard = 0;
+    while (groups.length < 4 && guard < 20) {
+      guard += 1;
+      groups.sort((a, b) => b.doc_ids.length - a.doc_ids.length);
+      const big = groups[0];
+      if (!big || big.doc_ids.length < 2) break;
+      const mid = Math.ceil(big.doc_ids.length / 2);
+      groups.splice(0, 1, { name: `${baseName(big.name)}（一）`, doc_ids: big.doc_ids.slice(0, mid) }, { name: `${baseName(big.name)}（二）`, doc_ids: big.doc_ids.slice(mid) });
+    }
+  }
+  // 单簇 ≤8：超出拆子簇。
+  const capped = [];
+  for (const g of groups) {
+    if (g.doc_ids.length > 8) {
+      chunk(g.doc_ids, 8).forEach((ids, i) => capped.push({ name: `${baseName(g.name)}（${i + 1}）`, doc_ids: ids }));
+    } else capped.push(g);
+  }
+  // 多于 6 簇：把最小的簇并进当前最大的簇（不超 8 篇的前提）。
+  let out = capped.filter((g) => g.doc_ids.length);
+  out.sort((a, b) => b.doc_ids.length - a.doc_ids.length);
+  while (out.length > 6) {
+    const small = out.pop();
+    const target = out.find((g) => g.doc_ids.length + small.doc_ids.length <= 8) || out[0];
+    target.doc_ids = target.doc_ids.concat(small.doc_ids);
+  }
+  return out.slice(0, 6).map((g, i) => ({ cluster_id: `c${i + 1}`, name: g.name, doc_ids: g.doc_ids }));
+}
+
+// 校验模型输出：簇数 4–6、单簇 ≤8、id 全部已知且不重复、覆盖全部文档。
+function validClusters(data, known) {
+  const cs = data && Array.isArray(data.clusters) ? data.clusters : null;
+  if (!cs || cs.length < 4 || cs.length > 6) return null;
+  const seen = new Set();
+  const out = [];
+  for (const c of cs) {
+    const ids = Array.isArray(c.doc_ids) ? c.doc_ids.map(String) : [];
+    if (!ids.length || ids.length > 8) return null;
+    for (const id of ids) {
+      if (!known.has(id) || seen.has(id)) return null;
+      seen.add(id);
+    }
+    out.push({ name: String(c.name || "").trim().slice(0, 20) || "未命名方向", doc_ids: ids });
+  }
+  if (seen.size !== known.size) return null;
+  return out.map((c, i) => ({ cluster_id: `c${i + 1}`, name: c.name, doc_ids: c.doc_ids }));
+}
+
+export async function clusterDocs(items) {
+  const known = new Set(items.map((i) => i.doc_id));
+  const brief = items
+    .map((i) => `${i.doc_id}｜${i.research_question || "未标注"}｜${i.method_type || "未标注"}｜${i.sample || "未标注"}`)
+    .join("\n");
+  const user = [
+    "下面每行是一篇文献的「id｜研究问题｜方法类型｜样本」。请把它们归入 4–6 个研究方向簇：",
+    "要求：① 每组给一个 ≤12 字的方向名；② 单簇不超过 8 篇；③ 必须覆盖全部 id，每个 id 只能出现一次；④ 只输出 JSON。",
+    "",
+    brief,
+  ].join("\n");
+  const res = await llm.generate({ schema: CLUSTER_SCHEMA, system: SYSTEM, user, maxTokens: 700, temperature: 0 });
+  if (res.ok) {
+    const ok = validClusters(res.data, known);
+    if (ok) return { clusters: ok, fallback: false, ms: res.ms, error: null };
+  }
+  return { clusters: fallbackClusters(items), fallback: true, ms: res.ms, error: res.ok ? { code: "E-CLUSTER", message: "模型聚类不合规，已走确定性兜底" } : res.error };
+}
