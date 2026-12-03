@@ -88,7 +88,7 @@ img{max-width:100%;border:1px solid var(--line);margin:8px 0}
 <p>成果索引页，一页列全交付物：交互原型、策划文档、MVP 说明、测试报告、缺陷台账、提交包。文档链接都指向 HTML 渲染版，浏览器直接可读。</p>
 <p><strong>② 提交包</strong> → <a href="%E6%88%90%E6%9E%9C%E6%96%87%E6%A1%A3/"><code>成果文档/</code></a>（在线版：<a href="%E6%88%90%E6%9E%9C%E6%96%87%E6%A1%A3/index.html">成果文档/index.html</a>）</p>
 <p>按课程要求组织：<code>学号-姓名-缺口挖掘助手/</code> 下含 01–08 文档、05-原型、06-MVP、过程证据。</p>
-<p><strong>③ 想跑起来</strong> → <a href="06-MVP-README.html"><code>成果文档/杜诗雪-2026210522-1129杨述老师/06-MVP/README.md</code></a></p>
+<p><strong>③ 想跑起来</strong> → <a href="06-MVP-README.html"><code>成果文档/2026210522-杜诗雪-缺口挖掘助手/06-MVP/README.md</code></a></p>
 <pre><code class="language-bash">npm i
 node app/pipeline.mjs &quot;AI 与就业 · 开题项目 v0.7&quot; &quot;AI就业文献PDF&quot;
 </code></pre>
@@ -318,8 +318,32 @@ node app/pipeline.mjs &quot;AI 与就业 · 开题项目 v0.7&quot; &quot;AI就�
 </tbody></table>
 <p>原始会话记录（<code>.workbuddy/projects/**/*.jsonl</code>，约 7 MB）同样未入库：其中含工具内部指令细节，不适合作为项目资产。<strong>多轮对话的可读版本就是 <a href="dialog.html"><code>dialog.md</code></a></strong>，逐轮记录了用户提示词全文与决策结论。</p>
 <h3>排除全文之后，怎么核查结果</h3>
-<p>「不公开原文」与「结果可核查」是两件事，本项目用一份脱敏摘要把后者补回来：</p>
-<p><a href="%E6%88%90%E6%9E%9C%E6%96%87%E6%A1%A3/%E6%9D%9C%E8%AF%97%E9%9B%AA-2026210522-1129%E6%9D%A8%E8%BF%B0%E8%80%81%E5%B8%88/06-MVP/%E6%88%90%E6%9E%9C%E6%95%B0%E6%8D%AE%E6%91%98%E8%A6%81.json"><code>成果文档/杜诗雪-2026210522-1129杨述老师/06-MVP/成果数据摘要.json</code></a> 记录语料规模、解析成功率、字段填充率、缺口池数量、缺口类型分布、三闸门布尔判定与复跑命令，<strong>只含计数、比率、分布和 true/false，不含任何原文摘句、字段值或选题标题</strong>。</p>
+<p>「不公开原文」与「结果可核查」是两件事，本项目用一份脱敏摘要把后者补回来。同一份数据出三种形态，按用途取用：</p>
+<table>
+<thead>
+<tr>
+<th>形态</th>
+<th>位置</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>网页版（推荐）</td>
+<td><a href="docs/%E6%88%90%E6%9E%9C%E6%95%B0%E6%8D%AE%E6%91%98%E8%A6%81.html"><code>docs/成果数据摘要.html</code></a></td>
+<td>浏览器直接读，表格化排版</td>
+</tr>
+<tr>
+<td>Markdown</td>
+<td><a href="%E6%88%90%E6%9E%9C%E6%96%87%E6%A1%A3/2026210522-%E6%9D%9C%E8%AF%97%E9%9B%AA-%E7%BC%BA%E5%8F%A3%E6%8C%96%E6%8E%98%E5%8A%A9%E6%89%8B/06-MVP/%E6%88%90%E6%9E%9C%E6%95%B0%E6%8D%AE%E6%91%98%E8%A6%81.md"><code>成果数据摘要.md</code></a></td>
+<td>本地编辑器打开，或粘进论文正文</td>
+</tr>
+<tr>
+<td>原始 JSON</td>
+<td><a href="%E6%88%90%E6%9E%9C%E6%96%87%E6%A1%A3/2026210522-%E6%9D%9C%E8%AF%97%E9%9B%AA-%E7%BC%BA%E5%8F%A3%E6%8C%96%E6%8E%98%E5%8A%A9%E6%89%8B/06-MVP/%E6%88%90%E6%9E%9C%E6%95%B0%E6%8D%AE%E6%91%98%E8%A6%81.json"><code>成果数据摘要.json</code></a></td>
+<td>机器读取、逐项交叉核对</td>
+</tr>
+</tbody></table>
+<p>三种形态记录的是同一组读数：语料规模、解析成功率、字段填充率、缺口池数量、缺口类型分布、三闸门布尔判定与复跑命令，<strong>只含计数、比率、分布和 true/false，不含任何原文摘句、字段值或选题标题</strong>。</p>
 <p>这份摘要由 <a href="tools/make-summary.mjs"><code>tools/make-summary.mjs</code></a> 生成，脚本末尾会遍历语料文件名与全部抽取字段值逐条比对输出文件，一旦发现泄漏即以退出码 2 失败。也就是说，脱敏不是靠人工保证，而是每次生成时被脚本检查一次。</p>
 <p>若需要素材原件，从本机原目录获取即可，仓库不含引用它们的硬编码路径。</p>
 <hr>

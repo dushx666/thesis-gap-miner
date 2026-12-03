@@ -26,14 +26,15 @@ const DOCS = [
   ["07-开发计划.md", "07-开发计划.html", "07 开发计划", "开发"],
   ["08-缺陷登记.md", "08-缺陷登记.html", "08 缺陷登记", "开发"],
   ["tests/report.md", "测试报告.html", "测试报告", "开发"],
-  ["成果文档/杜诗雪-2026210522-1129杨述老师/06-MVP/README.md", "06-MVP-README.html", "06-MVP 说明", "提交包"],
+  ["成果文档/2026210522-杜诗雪-缺口挖掘助手/06-MVP/README.md", "06-MVP-README.html", "06-MVP 说明", "提交包"],
   // 下面两份是 2026-12-03 为回答「05 到底几个版本」「06 公网链接填哪个」而写的说明。
   // 必须是 md + 渲成 HTML 两份：只留 md 的话，Pages 会当文件下载（DEF-030 同类）。
-  ["成果文档/杜诗雪-2026210522-1129杨述老师/05-原型/README.md", "05-原型-版本说明.html", "05-原型 版本说明（哪个才是现行版）", "提交包"],
-  ["成果文档/杜诗雪-2026210522-1129杨述老师/06-MVP/公网访问链接.md", "06-MVP-公网访问链接.html", "06-MVP 公网访问链接（提交用）", "提交包"],
-  ["成果文档/杜诗雪-2026210522-1129杨述老师/04-PRD（含所有版本）.md", "04-PRD-全版本.html", "04 产品需求文档（v0.3 / v0.2 / v0.1 全版本）", "提交包"],
+  ["成果文档/2026210522-杜诗雪-缺口挖掘助手/05-原型/README.md", "05-原型-版本说明.html", "05-原型 版本说明（哪个才是现行版）", "提交包"],
+  ["成果文档/2026210522-杜诗雪-缺口挖掘助手/06-MVP/成果数据摘要.md", "成果数据摘要.html", "成果数据摘要（人可读版）", "提交包"],
+  ["成果文档/2026210522-杜诗雪-缺口挖掘助手/06-MVP/公网访问链接.md", "06-MVP-公网访问链接.html", "06-MVP 公网访问链接（提交用）", "提交包"],
+  ["成果文档/2026210522-杜诗雪-缺口挖掘助手/04-PRD（含所有版本）.md", "04-PRD-全版本.html", "04 产品需求文档（v0.3 / v0.2 / v0.1 全版本）", "提交包"],
   ["成果文档/README.md", "提交包-README.html", "提交包总说明", "提交包"],
-  ["成果文档/杜诗雪-2026210522-1129杨述老师/过程证据/README.md", "过程证据-README.html", "过程证据说明", "提交包"],
+  ["成果文档/2026210522-杜诗雪-缺口挖掘助手/过程证据/README.md", "过程证据-README.html", "过程证据说明", "提交包"],
   ["dialog.md", "dialog.html", "对话决策台账", "留痕"],
   ["CHANGELOG.md", "CHANGELOG.html", "变更日志", "留痕"],
   ["README.md", "README.html", "仓库导航 README", "留痕"],
@@ -51,7 +52,7 @@ function rewrite(html) {
     })
     // 图片相对路径：docs/ 在仓库根下一层
     .replace(/src="screenshots\//g, 'src="../screenshots/')
-    .replace(/src="界面截图\//g, 'src="../成果文档/杜诗雪-2026210522-1129杨述老师/过程证据/界面截图/');
+    .replace(/src="界面截图\//g, 'src="../成果文档/2026210522-杜诗雪-缺口挖掘助手/过程证据/界面截图/');
 }
 
 function page(title, group, body) {
@@ -168,7 +169,7 @@ for (const [src, out, title, group] of DOCS) {
   fs.writeFileSync(file, page(title, group, html), "utf8");
   const kb = fs.statSync(file).size / 1024;
   console.log(`✓ ${src} → docs/${out}  ${kb.toFixed(0)} KB`);
-  built.push({ out, title, group, kb });
+  built.push({ out, title, group, kb, src });
 }
 
 // docs/ 目录本身在 Pages 上会 404（没有 index.html）。生成一页总目录，
@@ -178,7 +179,7 @@ const rows = GROUPS.map((g) => {
   const items = built.filter((b) => b.group === g);
   if (!items.length) return "";
   return `<h2>${esc(g)}</h2><table><thead><tr><th>文档</th><th>体积</th><th>源文件</th></tr></thead><tbody>
-${items.map((b) => `<tr><td><a href="${b.out}">${esc(b.title)}</a></td><td class="num">${b.kb.toFixed(0)} KB</td><td><code>${esc((DOCS.find((d) => d[1] === b.out) || [""])[0])}</code></td></tr>`).join("\n")}
+${items.map((b) => `<tr><td><a href="${b.out}">${esc(b.title)}</a></td><td class="num">${b.kb.toFixed(0)} KB</td><td><code>${esc(b.src || (DOCS.find((d) => d[1] === b.out) || [""])[0])}</code></td></tr>`).join("\n")}
 </tbody></table>`;
 }).join("\n");
 

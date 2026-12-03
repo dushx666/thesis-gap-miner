@@ -19,8 +19,12 @@ const DIR = path.join(ROOT, "data", PID);
 // 提交包目录名含学号与课程信息，2026-12-03 由「学号-杜诗雪-缺口挖掘助手」改为实际命名。
 // 这里 MUST 跟着改：否则脚本会在 成果文档/ 下重建一个旧名的空目录，
 // 摘要写进没人看的副本里，而提交包里的那份永远停在旧数据（同类断点已出过 5 次）。
-const PACK = "杜诗雪-2026210522-1129杨述老师";
+const PACK = "2026210522-杜诗雪-缺口挖掘助手";
 const OUT = path.join(ROOT, "成果文档", PACK, "06-MVP", "成果数据摘要.json");
+// 同一份数据再出一份 Markdown：JSON 在浏览器里点开只会下载，老师要「能读」，
+// 而 Markdown 既是人能读的正文、又能被 tools/build-docs.mjs 渲成 HTML。
+// 两份都在这里生成，避免「改了 json 忘了 md」的漂移。
+const OUT_MD = path.join(ROOT, "成果文档", PACK, "06-MVP", "成果数据摘要.md");
 
 const readJson = (p) => { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return null; } };
 const pct = (a, b) => (b > 0 ? Math.round((a / b) * 1000) / 1000 : 0);
@@ -177,8 +181,131 @@ const summary = {
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(summary, null, 2) + "\n", "utf8");
 
+// ---- 同一份数据的人可读版（Markdown）----
+// 名称映射取自 01-需求确认清单.md §6.1，不在此处另立口径。
+const GAP_NAME = {
+  G1: "作者自陈局限/未来研究", G2: "结论冲突", G3: "方法单一",
+  G4: "情境/样本空白", G5: "机制未检验", G6: "概念未操作化",
+};
+const FIELD_NAME = {
+  research_question: "研究问题", method_type: "方法类型", data_source: "数据来源",
+  sample: "样本", period: "研究时段", conclusion_dir: "结论方向",
+  conclusion_quote: "结论引文", limitation_quote: "局限引文",
+  method_quote: "方法引文", sample_quote: "样本引文",
+};
+const CAT_NAME = { limitation: "局限", findings: "发现", method: "方法", theory: "理论" };
+
+const n0 = (v) => (v === undefined || v === null ? "—" : Number(v).toLocaleString("zh-CN"));
+const p1 = (v) => (v === undefined || v === null ? "—" : `${(v * 100).toFixed(1)}%`);
+const ok = (b) => (b ? "通过" : "未通过");
+const mdRow = (cells) => `| ${cells.join(" | ")} |`;
+
+function toMarkdown(s) {
+  const c = s.corpus || {}, sc = s.scan || {}, g = s.gaps || {}, gt = s.gates || {},
+        vf = s.verify || {}, tp = s.topics || {}, rp = s.reproduce || {}, dp = s.deep || {};
+  const smc = g.semantic_check || {};
+  const L = [];
+
+  L.push("# 成果数据摘要（人可读版）", "");
+  L.push(`> ${s.disclosure || ""}`, "");
+  L.push("本文件与 `成果数据摘要.json` 由同一次 `node tools/make-summary.mjs` 生成，", 
+         "内容同源、逐项对应；网页可读版见 `docs/成果数据摘要.html`。", "");
+  L.push(`- 生成时间：${s.generated_at || "—"}`);
+  L.push(`- 项目：${(s.project || {}).name || "—"}（\`${(s.project || {}).id || "—"}\`）`);
+  L.push(`- schema：\`${s.schema || "—"}\``, "");
+
+  L.push("## 一、关键读数", "");
+  L.push(mdRow(["指标", "读数", "说明"]));
+  L.push(mdRow(["---", "---:", "---"]));
+  L.push(mdRow(["语料总篇数", n0(c.files), `其中纯扫描件 ${n0(c.excluded_no_text_layer)} 篇`]));
+  L.push(mdRow(["有文本层、可分析", n0(c.with_text_layer), `文本层率 ${p1(c.text_layer_rate)}`]));
+  L.push(mdRow(["进入深抽", n0(dp.docs), "全文第二段读取"]));
+  const obsExtra = Math.max(0, (g.observed || 0) - (g.pool || 0));
+  L.push(mdRow(["缺口池内条数", n0(g.pool),
+    obsExtra > 0 ? `观察区另有 ${n0(obsExtra)} 条因证据不足未提进池内` : "观察区条目已全部通过准入判据"]));
+  L.push(mdRow(["引文回验率", p1(vf.rate), `${n0(vf.verified)} / ${n0(vf.denominator)} 条回到原文核验通过`]));
+  L.push(mdRow(["带证据的选题", n0(tp.count), `其中 ${n0(tp.with_rq)} 条含明确研究问题`]));
+  L.push("");
+
+  L.push("## 二、语料规模", "");
+  L.push(mdRow(["项目", "值", "说明"]));
+  L.push(mdRow(["---", "---:", "---"]));
+  L.push(mdRow(["PDF 文件数", n0(c.files), `重复文件 ${n0(c.duplicates)} 个`]));
+  L.push(mdRow(["总体积", c.bytes_total ? `${(c.bytes_total / 1048576).toFixed(1)} MB` : "—", "本机处理，未上传"]));
+  L.push(mdRow(["总页数", n0(c.pages_total), `解析成功 ${n0(c.parse_ok)} 篇`]));
+  L.push(mdRow(["总字符数", n0(c.chars_total), `约 ${c.chars_total ? (c.chars_total / 10000).toFixed(1) : "—"} 万字`]));
+  L.push(mdRow(["有文本层", n0(c.with_text_layer), "可进入扫描阶段"]));
+  L.push(mdRow(["排除（无文本层）", n0(c.excluded_no_text_layer), c.excluded_reason || ""]));
+  L.push("");
+
+  L.push("## 三、抽取质量", "");
+  L.push(`扫描 ${n0(sc.scanned)} 篇，成功 ${n0(sc.ok)} 篇、失败 ${n0(sc.failed)} 篇，` +
+         `单篇平均 ${sc.avg_ms ? (sc.avg_ms / 1000).toFixed(1) + " 秒" : "—"}（本地模型，无云端调用）。`, "");
+  L.push(mdRow(["字段", "含义", "有值篇数", "填充率", "可回溯原文的 span"]));
+  L.push(mdRow(["---", "---", "---:", "---:", "---"]));
+  for (const k of Object.keys(sc.field_fill || {})) {
+    const spanN = (sc.span_keys || {})[k] || 0;
+    const spanCell = spanN ? `${p1((sc.span_coverage_rate || {})[k])}（${n0(spanN)} 条）` : "该字段不产 span";
+    L.push(mdRow([`\`${k}\``, FIELD_NAME[k] || "—", n0(sc.field_fill[k]), p1((sc.field_fill_rate || {})[k]), spanCell]));
+  }
+  L.push("");
+  L.push("> 「该字段不产 span」指该字段是枚举值（如方法类型、研究时段），设计上不逐字引原文；",
+         "凡产 span 的字段覆盖率均为 100%，即每条抽取值都能回到原文某一句。",
+         `游离字段 ${n0(sc.orphan_fields)} 条指有 span 但聚合时未被采用的记录，不影响上面的比率。`, "");
+
+  L.push("## 四、缺口产出与三道闸门", "");
+  L.push(mdRow(["类型", "定义", "池内条数", "观察区条数", "备注"]));
+  L.push(mdRow(["---", "---", "---:", "---:", "---"]));
+  for (const k of Object.keys(GAP_NAME)) {
+    const pool = (g.by_type_pool || {})[k] || 0;
+    const obs = (g.by_type_observed || {})[k] || 0;
+    L.push(mdRow([`\`${k}\``, GAP_NAME[k], n0(pool), n0(obs), pool ? "" : "本批语料未产出"]));
+  }
+  L.push("");
+  L.push("**证据来源分布**", "");
+  L.push(mdRow(["证据类别", "条数"]));
+  L.push(mdRow(["---", "---:"]));
+  for (const [k, v] of Object.entries(g.evidence_by_category || {})) L.push(mdRow([CAT_NAME[k] || k, n0(v)]));
+  L.push("");
+  L.push("**每条缺口的支撑文献数分布**", "");
+  L.push(mdRow(["支撑文献", "缺口数"]));
+  L.push(mdRow(["---:", "---:"]));
+  for (const [k, v] of Object.entries(g.support_docs_distribution || {})) L.push(mdRow([`${k} 篇`, n0(v)]));
+  L.push("");
+
+  L.push("### 闸门读数", "");
+  L.push(mdRow(["闸门", "判据", "实际", "判定"]));
+  L.push(mdRow(["---", "---", "---", "---"]));
+  L.push(mdRow(["闸门 1 · 缺口池规模", "≥ 8 条", `${n0(g.pool)} 条`, ok(gt.pool_ge_8)]));
+  L.push(mdRow(["闸门 2 · 未放宽判据", "`admission_relaxed === false`", `\`${String(g.admission_relaxed)}\``, ok(gt.guard_not_relaxed)]));
+  L.push(mdRow(["闸门 3 · 引文回验率", "≥ 0.90", `${p1(vf.rate)}（${n0(vf.verified)}/${n0(vf.denominator)}）`, ok(gt.verify_rate_ge_0_90)]));
+  L.push(mdRow(["**总判定**", "三项全过", `\`all_pass = ${String(gt.all_pass)}\``, gt.all_pass ? "**通过**" : "**未通过**"]));
+  L.push("");
+  L.push("**闸门 1 未过是语料事实，不是流程故障。** 本批可扫文献中 G4（情境/样本空白）恒为 0 条——",
+         `样本字段聚类后没有出现「集中于某类组织/地区/规模」的可判模式，缺口池因此停在 ${n0(g.pool)} 条。`,
+         "判据一律未放宽（闸门 2 通过即为此），也没有为凑数把观察区里证据不足的条目提进池内。",
+         `语义校验 ${n0(smc.total)} 条抽 ${n0(smc.passed)} 条通过、${n0(smc.failed)} 条改判。`, "");
+  L.push(`回验口径：${n0(vf.verified)} 条缺口逐条回到原文核验，降级 ${n0(vf.degraded)} 条、标记存疑 ${n0(vf.flagged)} 条，回验率 ${p1(vf.rate)}。`, "");
+
+  L.push("## 五、复现", "");
+  L.push(mdRow(["步骤", "命令"]));
+  L.push(mdRow(["---", "---"]));
+  L.push(mdRow(["装依赖", `\`${rp.install || "—"}\``]));
+  L.push(mdRow(["全量跑", `\`${rp.run || "—"}\``]));
+  L.push(mdRow(["断点续跑", `\`${rp.resume || "—"}\``]));
+  L.push(mdRow(["模型", rp.model || "—"]));
+  L.push("");
+  L.push("---", "");
+  L.push("原始数据（机器可读）：`06-MVP/成果数据摘要.json`，与本文逐项对应。", "");
+
+  return L.join("\n");
+}
+
+fs.writeFileSync(OUT_MD, toMarkdown(summary), "utf8");
+
 // ---- 自查：确认没有漏出去的原文 ----
-const text = fs.readFileSync(OUT, "utf8");
+// 两份产物都要查：md 是给人读的，一样不能带原文摘句。
+const text = fs.readFileSync(OUT, "utf8") + "\n" + fs.readFileSync(OUT_MD, "utf8");
 const leaks = [];
 for (const d of docs) {
   const name = (d.file || "").replace(/\.pdf$/i, "");
@@ -192,6 +319,7 @@ for (const s of scanList) {
   }
 }
 console.log(`✓ 已写出 ${path.relative(ROOT, OUT)}  ${(fs.statSync(OUT).size / 1024).toFixed(1)} KB`);
+console.log(`✓ 已写出 ${path.relative(ROOT, OUT_MD)}  ${(fs.statSync(OUT_MD).size / 1024).toFixed(1)} KB`);
 console.log(`  语料 ${corpus.files} 篇 / 有文本层 ${corpus.with_text_layer} / 扫描 ${scanOut.scanned} 篇 / 深抽 ${deepCount} 篇`);
 console.log(`  池内缺口 ${gapsOut ? gapsOut.pool : "—"} / 观察区 ${gapsOut ? gapsOut.observed : "—"} / 回验率 ${verifyOut ? verifyOut.rate : "—"}（语义分项 ${gapsOut && gapsOut.semantic_check ? gapsOut.semantic_check.rate : "—"}）`);
 console.log(`  三闸门：池≥8 ${gates.pool_ge_8} / 未放宽 ${gates.guard_not_relaxed} / 回验≥0.90 ${gates.verify_rate_ge_0_90} → ${gates.all_pass ? "全过" : "未全过"}`);

@@ -206,7 +206,7 @@ npm start          # 启动界面，浏览器打开提示的地址（默认 127.
 └── report/        导出的 .docx 开题报告
 </code></pre>
 <blockquote>
-<p><code>data/</code> 整体不入 git：公开仓库二次分发他人论文有版权风险。可核查的<strong>脱敏摘要</strong>见本目录 <code>成果数据摘要.json</code>（只含计数、比率、类型分布与布尔判定，不含任何原文摘句、字段值或选题标题）。</p>
+<p><code>data/</code> 整体不入 git：公开仓库二次分发他人论文有版权风险。可核查的<strong>脱敏摘要</strong>见本目录 <code>成果数据摘要.md</code>（网页版 <code>docs/成果数据摘要.html</code>；原始数据 <code>成果数据摘要.json</code>），只含计数、比率、类型分布与布尔判定，不含任何原文摘句、字段值或选题标题。</p>
 </blockquote>
 <hr>
 <h2>五、怎么核对「真的跑过」</h2>
@@ -219,7 +219,7 @@ npm start          # 启动界面，浏览器打开提示的地址（默认 127.
 </tr>
 </thead>
 <tbody><tr>
-<td><code>成果数据摘要.json</code></td>
+<td><code>成果数据摘要.md</code>（网页版 <code>docs/成果数据摘要.html</code>）</td>
 <td>语料规模、字段填充率、span 覆盖率、缺口类型分布、闸门读数、回验率</td>
 </tr>
 <tr>
@@ -235,7 +235,7 @@ npm start          # 启动界面，浏览器打开提示的地址（默认 127.
 <td>在仓库根执行 <code>npm i &amp;&amp; node app/pipeline.mjs</code>（两个参数可省略，默认即本项目名与 <code>AI就业文献PDF</code> 目录）</td>
 </tr>
 </tbody></table>
-<p><code>成果数据摘要.json</code> 由 <code>tools/make-summary.mjs</code> 生成，脚本末尾带<strong>脱敏自查</strong>：遍历语料文件名与全部抽取字段值逐条比对，命中即报错退出。这一步不是可选项——公开仓库里漏一句原文，性质就从「成果」变成「二次分发」。</p>
+<p><code>成果数据摘要.md</code> 与 <code>成果数据摘要.json</code> 由 <code>tools/make-summary.mjs</code> 的<strong>同一次运行</strong>生成，两者逐项对应；脚本末尾带<strong>脱敏自查</strong>：遍历语料文件名与全部抽取字段值逐条比对两份产物，命中即报错退出。这一步不是可选项——公开仓库里漏一句原文，性质就从「成果」变成「二次分发」。</p>
 <hr>
 <h2>六、测试</h2>
 <p>见 <code>测试报告.md</code>（本目录）。测试由独立 Test 角色执行，逐条记录命令与实际输出，不采信口头声明；已知未修项与用户签署记录见仓库 <code>tests/accepted-failures.md</code>。</p>

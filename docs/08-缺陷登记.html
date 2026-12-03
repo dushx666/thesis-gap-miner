@@ -1312,6 +1312,34 @@ node tools/check-links.mjs  # 期望「全部指向真实文件，无断链」
 </code></pre>
 <p><strong>教训</strong>：目录改名是一次跨文件的字符串迁移，不是一次文件系统操作。凡改名，必须同时跑一遍「旧名残留扫描 + 死链检查 + 构建产物条数比对」，三者缺一都会留下静默缺口。这条与 DEF-030（md 在 Pages 上被当文件下载）、DEF-033（白名单复制粘贴错位）同属「改名/复制后引用未更新」一族。</p>
 <hr>
+<h2>DEF-038【高】DEF-037 原样复发：目录二次改名后 18 张截图全裂、摘要入口失效，且自检脚本查不出来</h2>
+<p><strong>现象</strong>：提交包内层目录再次改名（<code>杜诗雪-2026210522-1129杨述老师</code> → <code>2026210522-杜诗雪-缺口挖掘助手</code>，改为课程要求的「学号-姓名-项目名」格式）后，提交包主页 18 张截图<strong>全部裂图</strong>，摘要入口点开 404。这与 DEF-037 是同一个故障，只是方向反过来。</p>
+<p><strong>为什么上次的修法没挡住</strong>：</p>
+<ol>
+<li><strong>截图路径根本不在自检范围内</strong>。18 张截图是页面加载后由 JS 用 <code>BASE + 文件名</code> 拼出来再 <code>appendChild</code> 的，静态 HTML 里一个 <code>&lt;img&gt;</code> 都没有。<code>tools/check-links.mjs</code> 扫的是 HTML 里的字面 <code>href</code>/<code>src</code>，<strong>看不见 JS 拼出来的路径</strong>——所以目录一改，页面裂成一片，自检仍然报「全部指向真实文件，无断链」。这是「检查通过」与「用户看见」两套事实分叉的典型。</li>
+<li><strong>改名只做了 <code>mv</code></strong>。DEF-037 的教训写进了文档，但没有变成可执行的检查；人改名时不会去读文档。</li>
+</ol>
+<p><strong>修复</strong>：</p>
+<ol>
+<li><strong>截图网格静态化</strong>：18 个 <code>&lt;a&gt;&lt;img&gt;</code> 直接写进 <code>成果文档/index.html</code>，删掉 JS 拼接逻辑与 <code>BASE</code> 常量。改完后 <code>check-links</code> 覆盖的本地链接从 80 条升到 120 条——18 张图 × 2（href + src）全部纳入存在性判定。<strong>下次再改名，自检会直接报 34 条断链</strong>，而不是页面静悄悄地裂。</li>
+<li><strong>摘要入口失效一并修</strong>：<code>成果数据摘要</code> 改为三形态同源——<ul>
+<li>网页版 <code>docs/成果数据摘要.html</code>（浏览器直接读）</li>
+<li><code>06-MVP/成果数据摘要.md</code>（本地可读、可粘进论文）</li>
+<li><code>06-MVP/成果数据摘要.json</code>（机器核对）
+其中 md 由 <code>tools/make-summary.mjs</code> 与 json <strong>同一次运行生成</strong>，不再出现「改了 json 忘了 md」；<code>build-docs.mjs</code> 只保留「md → html」一条渲染通道，删掉了此前为 json 单写的 130 行渲染函数。</li>
+</ul>
+</li>
+<li>全仓旧目录名同步：<code>tools/build-docs.mjs</code>（4 处）、<code>tools/make-summary.mjs</code>（<code>PACK</code>）、<code>成果文档/index.html</code>、<code>成果文档/README.md</code>、包内 <code>README-补充.md</code>、根 <code>README.md</code>。</li>
+</ol>
+<p><strong>验收口径</strong>：</p>
+<pre><code class="language-bash">node tools/make-summary.mjs   # 期望同时写出 成果数据摘要.json + 成果数据摘要.md
+node tools/build-docs.mjs     # 期望「共 18 份」，无「跳过（不存在）」
+node tools/check-links.mjs    # 期望 120 条链接 0 断链（含 18 张截图的 href 与 src）
+grep -rn &quot;杜诗雪-2026210522-1129杨述老师&quot; --include=*.html --include=*.mjs . | grep -v node_modules
+# 期望：仅缺陷登记内的历史引用
+</code></pre>
+<p><strong>教训</strong>：<strong>「检查脚本没报错」只有在「它真的覆盖了这条路径」时才有意义。</strong> 动态拼出来的链接是自检的盲区，凡是由 JS 生成的资源路径，要么静态化，要么让自检能执行到那段逻辑——否则自检给的是虚假的安全感，比没有自检更危险。</p>
+<hr>
 <h2>汇总（截至 2026-12-03 v0.5 复核后）</h2>
 <h3>全量状态表</h3>
 <table>

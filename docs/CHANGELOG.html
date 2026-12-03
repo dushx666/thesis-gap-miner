@@ -395,6 +395,17 @@ img{max-width:100%;border:1px solid var(--line);margin:8px 0}
 <li>线上复核（GitHub Pages，<code>built</code>）：<code>/</code> <code>200</code>、<code>/docs/</code> <code>200</code>、<code>/成果文档/</code> <code>200</code>（中文目录正常路由，先前担心的 404 未发生）、<code>/docs/04-PRD.html</code> <code>200 text/html</code>、截图 <code>01_V0_启动自检.png</code> <code>200 image/png 112 KB</code>、<code>成果数据摘要.json</code> <code>200 application/json</code></li>
 <li>回滚：<code>git diff 39432eb -- 成果文档/ tools/build-docs.mjs</code> 可逐项核对；本轮未改动 <code>app/</code>（上一版 v0.7 的代码不变）</li>
 </ul>
+<h2>v0.8 — 2026-12-03 18:45</h2>
+<ul>
+<li>触发：用户反馈「提交包页 18 张截图全部看不到」「06-MVP 里的成果数据摘要打不开，能否换成 md」</li>
+<li>真因：包目录被二次改名（<code>杜诗雪-2026210522-1129杨述老师</code> → <code>2026210522-杜诗雪-缺口挖掘助手</code>，改为课程要求的「学号-姓名-项目名」格式），18 张截图的路径由页面 JS 用 <code>BASE</code> 常量拼出、静态 HTML 里没有 <code>&lt;img&gt;</code>，所以 <code>check-links</code> 扫不到，页面裂成一片而自检仍报「0 断链」</li>
+<li>变更文件：<code>成果文档/index.html</code>（截图网格静态化为 18 个 <code>&lt;a&gt;&lt;img&gt;</code>、删掉 JS 拼接与 <code>BASE</code> 常量、摘要入口改三形态、缺陷数 31→37）、<code>tools/make-summary.mjs</code>（新增 <code>toMarkdown()</code>，同一次运行写出 <code>.md</code> + <code>.json</code>，脱敏自查同时覆盖两份）、<code>tools/build-docs.mjs</code>（登记摘要 md、删掉此前为 json 单写的 130 行渲染通道）、<code>README.md</code>（摘要三形态入口表）、<code>06-MVP/README.md</code>、<code>08-缺陷登记.md</code>（新增 DEF-038）、包内 <code>README-补充.md</code> 与 <code>成果文档/README.md</code> 的目录命名说明</li>
+<li>新增文件：<code>成果文档/…/06-MVP/成果数据摘要.md</code>（4.7 KB，人可读）、<code>docs/成果数据摘要.html</code>（13 KB，网页版）</li>
+<li><strong>DEF-038</strong>：DEF-037 原样复发。教训——「检查脚本没报错」只在它真的覆盖到那条路径时才有意义；JS 拼出来的资源路径是自检盲区，必须静态化或让自检可执行到</li>
+<li>顺带修复：包内 <code>08-缺陷登记.md</code> 是停在 DEF-025 的旧快照，已与根目录同步（38 条）；<code>dialog.md</code> / <code>CHANGELOG.md</code> 的过程证据副本同步更新</li>
+<li>实测验收（2026-12-03 18:45）：<code>make-summary</code> 同时写出 json 3.3 KB + md 4.7 KB 且脱敏自查通过；<code>build-docs</code> 共 18 份、无「跳过（不存在）」；<code>check-links</code> 120 条链接 0 断链（较此前 80 条新增的正是 18 张截图的 href + src）</li>
+<li>回滚：<code>git diff HEAD~1 -- 成果文档/index.html tools/</code> 可逐项核对；未改动 <code>app/</code></li>
+</ul>
 </div>
   <div class="foot">
     <span>清华大学 MEM · 论文方法课程项目 · 杜诗雪</span>
