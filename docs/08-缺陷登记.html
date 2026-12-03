@@ -1248,6 +1248,70 @@ G6: [&quot;theory&quot;],     // §6.1：G6 可接受证据为「定义字段对
 </ul>
 <p><strong>验收口径</strong>：摘要的 <code>verify.rate = 1</code>、<code>gates.verify_rate_ge_0_90 = true</code>、<code>gates.pool_ge_8 = false</code>、<code>gates.all_pass = false</code>，与 <code>runs/</code> 与 <code>gaps.json</code> 完全一致。</p>
 <hr>
+<h2>DEF-036【高】05-原型里「v0.2」那份，内容其实是 v0.1——文件名谎报版本，评审按名取件必取错</h2>
+<p><strong>现象</strong>：<code>05-原型/</code> 下并列三个 HTML，按文件名读像是「v0.1 / v0.2 / 提交版」三份递进版本。逐份读 <code>&lt;title&gt;</code> 与文件内嵌的 <code>version</code> 常量，实际只有两个内容：</p>
+<table>
+<thead>
+<tr>
+<th>文件名</th>
+<th><code>&lt;title&gt;</code></th>
+<th>内嵌 <code>version</code> / 对齐的 PRD</th>
+<th>真实身份</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>05-交互原型_v0.1_1129.html</code></td>
+<td>…交互原型 v0.1</td>
+<td><code>v0.1</code> / 04-PRD v0.2</td>
+<td>v0.1 ✓</td>
+</tr>
+<tr>
+<td><strong><code>05-交互原型_v0.2_1129.html</code></strong></td>
+<td><strong>…交互原型 v0.1</strong></td>
+<td><strong><code>v0.1</code> / 04-PRD v0.2</strong></td>
+<td><strong>实为 v0.1（与上一份除标题行外无差异）</strong></td>
+</tr>
+<tr>
+<td><code>2026-杜诗雪-文献缺口挖掘与研究选题.html</code></td>
+<td>…交互原型 v0.2</td>
+<td><code>v0.2</code> / 04-PRD v0.3</td>
+<td>v0.2 ✓（现行版）</td>
+</tr>
+</tbody></table>
+<p>即：<strong>真正的最新版藏在一个不带版本号的文件名里，而带 v0.2 号的那份是旧版复制品</strong>。提交包主页还给它写了说明「与现行版内容一致，留作版本证据」——这句话本身也是错的。</p>
+<p><strong>真因</strong>：定版时把 v0.1 复制成 <code>05-交互原型_v0.2_1129.html</code> 后只改了文件名与正文的版本说明句，<strong>没有替换主体 HTML</strong>；<code>&lt;title&gt;</code>、<code>CONST.version</code>、页脚「对齐 04-PRD v0.2」都还是旧值。而判定版本的三处标识（文件名 / <code>&lt;title&gt;</code> / <code>version</code> 常量）各写各的，没有任何一处被当作唯一真源校验过。</p>
+<p><strong>修复</strong>：</p>
+<ol>
+<li>删除 <code>05-交互原型_v0.2_1129.html</code>（内容与 v0.1 重复且误导），版本证据由「v0.1 快照 + 现行版」两份承担；</li>
+<li><code>05-原型/README.md</code> 写明两份文件的版本、对齐的 PRD、以及本条已删文件的来龙去脉；</li>
+<li>提交包主页 <code>成果文档/index.html</code> 删掉「v0.2 快照」条目与那句错误说明。</li>
+</ol>
+<p><strong>验收口径</strong>：<code>05-原型/</code> 只剩 2 份 HTML，且 <code>grep -o &quot;&lt;title&gt;[^&lt;]*&lt;/title&gt;&quot;</code> 的输出与文件名版本号一一对应；提交包主页 05 区块条目数与目录实际文件数一致。</p>
+<p><strong>教训</strong>：版本号写在文件名上不等于写进文件里。凡「按名取件」的交付物，都要有一条机器可跑的对应关系校验（文件名版本 ↔ 文件内版本常量），否则复制改名就是一次静默的版本回退。</p>
+<hr>
+<h2>DEF-037【高】提交包目录改名后 4 处引用没跟上：主页 18 张截图全裂、3 份文档静默跳过、摘要写进旧目录</h2>
+<p><strong>现象</strong>：提交包内层目录由 <code>学号-杜诗雪-缺口挖掘助手</code> 改为 <code>杜诗雪-2026210522-1129杨述老师</code> 后，出现三个互不相干、但同源的故障：</p>
+<ol>
+<li><strong>提交包主页 18 张界面截图全部裂图</strong>。截图是 JS 拼路径注入的，<code>var BASE=&quot;学号-杜诗雪-缺口挖掘助手/过程证据/界面截图/&quot;</code> 写死旧名，浏览器请求 404，页面只剩「V0_启动自检」等 alt 文字。</li>
+<li><strong><code>docs/</code> 少 3 份文档且无报错</strong>。<code>tools/build-docs.mjs</code> 的 <code>DOCS</code> 表里 3 条源路径仍是旧目录名，构建时走「文件不存在 → 跳过」分支，只打印一行「跳过（不存在）」，产物却照常输出「共 14 份」，看不出缺了什么。缺的三份恰是 <code>06-MVP-README</code>、<code>04-PRD-全版本</code>、<code>过程证据-README</code>，全是提交包主角。</li>
+<li><strong>摘要写进旧名目录</strong>。<code>tools/make-summary.mjs</code> 的 <code>OUT</code> 仍是旧路径，且脚本会 <code>mkdirSync</code> 自建目录——它不报错，而是<strong>重建一个旧名目录</strong>把新摘要写进去，提交包里那份从此停在旧数据。</li>
+</ol>
+<p><strong>真因</strong>：改名只做了 <code>mv</code>，没有对「旧目录名字符串」做一次全仓扫描。旧名以四种形态散落在代码里：HTML 里的相对路径前缀、JS 里的 <code>BASE</code> 常量、构建脚本的表驱动路径、脚本的输出路径常量。四种都不属于 TypeScript 能查的类型引用，改名时全部静默通过。</p>
+<p><strong>修复</strong>：</p>
+<ol>
+<li><code>成果文档/index.html</code> 的 <code>BASE</code> 与 <code>fetch</code> 摘要路径改为新目录名（同批替换 20 处相对链接前缀）；</li>
+<li><code>tools/build-docs.mjs</code> 4 处路径同步；<code>tools/make-summary.mjs</code> 抽出 <code>PACK</code> 常量并加注释说明「不改会重建旧名目录」；</li>
+<li><code>README.md</code> 与成果包内 3 处文档引用同步；</li>
+<li>补 <code>tools/check-links.mjs</code> 覆盖 <code>成果文档/index.html</code>，把这类断链变成可跑出来的失败而不是肉眼看。</li>
+</ol>
+<p><strong>验收口径</strong>（三条都要能跑）：</p>
+<pre><code class="language-bash">grep -rn &quot;学号-杜诗雪-缺口挖掘助手&quot; --include=*.html --include=*.md --include=*.mjs . | grep -v node_modules
+# 期望：只剩缺陷登记里的历史引用，共 0 处路径引用
+node tools/build-docs.mjs   # 期望「共 15 份」，不再出现「跳过（不存在）」
+node tools/check-links.mjs  # 期望「全部指向真实文件，无断链」
+</code></pre>
+<p><strong>教训</strong>：目录改名是一次跨文件的字符串迁移，不是一次文件系统操作。凡改名，必须同时跑一遍「旧名残留扫描 + 死链检查 + 构建产物条数比对」，三者缺一都会留下静默缺口。这条与 DEF-030（md 在 Pages 上被当文件下载）、DEF-033（白名单复制粘贴错位）同属「改名/复制后引用未更新」一族。</p>
+<hr>
 <h2>汇总（截至 2026-12-03 v0.5 复核后）</h2>
 <h3>全量状态表</h3>
 <table>

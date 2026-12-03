@@ -383,6 +383,18 @@ img{max-width:100%;border:1px solid var(--line);margin:8px 0}
 <li>对应 dialog.md 记录：2026-12-03 14:49 Dev·方案 A 扩语料重跑与闸门 3 修复</li>
 <li>回滚方法：<code>app/</code> 已纳入 git，<code>git diff 39432eb -- app/</code> 可逐行核对本轮全部代码改动；产物侧退出旧状态读 <code>data/ai-与就业-开题项目-v0-7-20261203053750/*.json.bak</code>（原子写保留的上一版）</li>
 </ul>
+<h2>v0.7.1 — 2026-12-03 18:20</h2>
+<ul>
+<li>触发：定稿前自查 05-原型 与 06-MVP 的公网可达性，查出两处「按名取件会取错」的问题</li>
+<li>变更文件：<code>08-缺陷登记.md</code>（新增 DEF-036/037，台账 35→37 条）、<code>成果文档/index.html</code>（替代原 <code>汇总文档.html</code>，20 处相对链接前缀换新目录名、删除失效的「v0.2 快照」条目）、<code>成果文档/…/05-原型/README.md</code>（新增）、<code>成果文档/…/06-MVP/公网访问链接.md</code>（新增）、<code>tools/build-docs.mjs</code>（4 处路径）、<code>tools/make-summary.mjs</code>（<code>OUT</code> 抽 <code>PACK</code> 常量）、<code>README.md</code> 与成果包 3 处引用</li>
+<li>删除：<code>05-原型/05-交互原型_v0.2_1129.html</code>（title 与 version 常量实为 v0.1，文件名谎报版本）、两份重复的 <code>汇总html文档.html</code>、<code>README 2.md</code> / <code>README 1.md</code> 之类下载重名副本（已恢复为 <code>README.md</code>）</li>
+<li><strong>DEF-036</strong>：<code>05-交互原型_v0.2_1129.html</code> 只有文件名是 v0.2，<code>&lt;title&gt;</code>、<code>version</code> 常量、页脚自述全是 v0.1，且与 v0.1 那份除标题行外无差异。真正的最新版反而在 <code>2026-杜诗雪-文献缺口挖掘与研究选题.html</code>（不带版本号）。处置：删掉冒名副本，<code>05-原型/README.md</code> 写明两份的版本与对应 PRD</li>
+<li><strong>DEF-037</strong>：提交包内层目录改名后，引用未同步 →（a）主页 18 张截图 <code>BASE</code> 写死旧名，全部裂图；（b）<code>build-docs.mjs</code> 3 条源路径失效，静默「跳过（不存在）」仍报「共 14 份」；（c）<code>make-summary.mjs</code> 会 <code>mkdirSync</code> 重建旧名目录，把新摘要写进没人看的副本</li>
+<li>顺带修复：<code>成果文档/</code> 根新增 <code>index.html</code> 作为入口——原先没有 index，Pages 上 <code>/成果文档/</code> 直接 404，链接表里那条「提交包目录」形同虚设</li>
+<li>实测验收（2026-12-03 18:20）：<code>build-docs</code> 共 15 份且无「跳过」；<code>check-links</code> 74 条链接 0 断链；旧目录名仅剩缺陷登记内的历史引用（路径引用 0 处）</li>
+<li>线上复核（GitHub Pages，<code>built</code>）：<code>/</code> <code>200</code>、<code>/docs/</code> <code>200</code>、<code>/成果文档/</code> <code>200</code>（中文目录正常路由，先前担心的 404 未发生）、<code>/docs/04-PRD.html</code> <code>200 text/html</code>、截图 <code>01_V0_启动自检.png</code> <code>200 image/png 112 KB</code>、<code>成果数据摘要.json</code> <code>200 application/json</code></li>
+<li>回滚：<code>git diff 39432eb -- 成果文档/ tools/build-docs.mjs</code> 可逐项核对；本轮未改动 <code>app/</code>（上一版 v0.7 的代码不变）</li>
+</ul>
 </div>
   <div class="foot">
     <span>清华大学 MEM · 论文方法课程项目 · 杜诗雪</span>

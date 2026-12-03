@@ -1,9 +1,15 @@
 // 在 github.com 主站被代理拦截、但 api.github.com 可用的环境下，用 Git Data API 完成提交。
-// 步骤：建 blob → 组 tree（base_tree 复用未变文件）→ 建 commit → 移动 main 引用。
+// 步骤：取远端 tree → 与本地 index 逐路径比对 → 只上传内容变了的 blob → 组 tree → 建 commit → 移动 main。
 // 不新建分支、不 force，失败即停。
 //
 // 前提：先在本地 git add + git commit（本条提交信息会被原样复用为远端 commit message）。
 // 用法：GH_TOKEN=$(gh auth token) node tools/push-api.mjs
+//
+// 【为什么不用 git diff origin/main..HEAD 算差异】
+// 首次推送是通过本 API 完成的，本地 origin/main 这个 ref 不会自动前进（git 协议被拦，fetch 不了）。
+// 于是第二次跑脚本时，diff 的基线是旧提交，会把上一轮已推上去的删除项再删一遍、
+// 把老改动当新改动重传，GitHub 侧报 422 GitRPC::BadObjectState。
+// 现在改成「远端 tree 列表 vs 本地 index」比对：两侧都是当前真实状态，与本地 ref 新旧无关。
 
 import fs from "node:fs";
 import path from "node:path";
@@ -38,35 +44,45 @@ async function api(pathname, init = {}) {
   return text ? JSON.parse(text) : null;
 }
 
-// core.quotepath=false：让中文路径原样输出，不被转成 \346\226… 八进制转义。
-const out = execSync("git -c core.quotepath=false diff --name-status origin/main..HEAD", { encoding: "utf8", cwd: ROOT });
-const adds = [];
-const dels = [];
-for (const line of out.trim().split("\n")) {
-  if (!line) continue;
-  const p = line.split("\t");
-  const st = p[0][0];
-  if (st === "R") {
-    dels.push(p[1]);
-    adds.push(p[2]);
-  } else if (st === "A" || st === "M") {
-    adds.push(p[1]);
-  } else if (st === "D") {
-    dels.push(p[1]);
-  }
-}
-console.log(`新增/修改 ${adds.length} 个，删除/改名旧路径 ${dels.length} 个`);
-if (!adds.length && !dels.length) {
-  console.error("origin/main 与 HEAD 无差异：先本地 git commit，再跑本脚本。");
-  process.exit(2);
-}
-
+// ---- 1. 远端当前状态（以 API 为准，不信本地 ref）----
 const ref = await api(`/repos/${OWNER}/${REPO}/git/ref/heads/main`);
 const baseCommit = await api(`/repos/${OWNER}/${REPO}/git/commits/${ref.object.sha}`);
 const baseTree = baseCommit.tree.sha;
-console.log(`远端 main=${ref.object.sha.slice(0, 8)} tree=${baseTree.slice(0, 8)}`);
+const remote = await api(`/repos/${OWNER}/${REPO}/git/trees/${baseTree}?recursive=1`);
+const remoteMap = new Map(); // path -> {sha, mode}
+for (const e of remote.tree || []) {
+  if (e.type === "blob") remoteMap.set(e.path, { sha: e.sha, mode: e.mode });
+}
+console.log(`远端 main=${ref.object.sha.slice(0, 8)} tree=${baseTree.slice(0, 8)} 文件 ${remoteMap.size} 个`);
 
-// 并发建 blob
+// ---- 2. 本地当前状态（index = HEAD，因提交前已 git add）----
+// core.quotepath=false：中文路径原样输出，不被转成 \346\226… 八进制转义。
+const ls = execSync("git -c core.quotepath=false ls-files -s", { encoding: "utf8", cwd: ROOT });
+const localMap = new Map(); // path -> {sha, mode}
+for (const line of ls.split("\n")) {
+  if (!line) continue;
+  const m = line.match(/^(\d{6}) ([0-9a-f]{40}) \d\t(.+)$/);
+  if (!m) continue;
+  localMap.set(m[3], { sha: m[2], mode: m[1] === "100755" ? "100755" : "100644" });
+}
+console.log(`本地 index 文件 ${localMap.size} 个`);
+
+// ---- 3. 差异：新增/内容变 / 删除 ----
+const uploads = [];
+const unchanged = [];
+for (const [p, lv] of localMap) {
+  const rv = remoteMap.get(p);
+  if (rv && rv.sha === lv.sha) unchanged.push(p);
+  else uploads.push(p);
+}
+const deletes = [...remoteMap.keys()].filter((p) => !localMap.has(p));
+console.log(`需上传 ${uploads.length} 个，内容未变 ${unchanged.length} 个，需删除 ${deletes.length} 个`);
+if (!uploads.length && !deletes.length) {
+  console.error("本地与远端内容一致，无改动可推。");
+  process.exit(2);
+}
+
+// ---- 4. 建 blob（只传变了的）----
 const tree = [];
 let done = 0;
 async function one(p) {
@@ -75,15 +91,16 @@ async function one(p) {
     method: "POST",
     body: JSON.stringify({ content: buf.toString("base64"), encoding: "base64" }),
   });
-  tree.push({ path: p, mode: "100644", type: "blob", sha: blob.sha });
+  tree.push({ path: p, mode: localMap.get(p).mode, type: "blob", sha: blob.sha });
   done += 1;
-  if (done % 10 === 0) console.log(`  blob ${done}/${adds.length}`);
+  if (done % 10 === 0) console.log(`  blob ${done}/${uploads.length}`);
 }
-for (let i = 0; i < adds.length; i += CONCURRENCY) {
-  await Promise.all(adds.slice(i, i + CONCURRENCY).map(one));
+for (let i = 0; i < uploads.length; i += CONCURRENCY) {
+  await Promise.all(uploads.slice(i, i + CONCURRENCY).map(one));
 }
-for (const p of dels) tree.push({ path: p, mode: "100644", type: "blob", sha: null });
+for (const p of deletes) tree.push({ path: p, mode: "100644", type: "blob", sha: null });
 
+// ---- 5. 组 tree → 建 commit → 移动 main ----
 const newTree = await api(`/repos/${OWNER}/${REPO}/git/trees`, {
   method: "POST",
   body: JSON.stringify({ base_tree: baseTree, tree }),
@@ -105,3 +122,4 @@ await api(`/repos/${OWNER}/${REPO}/git/refs/heads/main`, {
   body: JSON.stringify({ sha: commit.sha, force: false }),
 });
 console.log(`main 已指向 ${commit.sha.slice(0, 8)}`);
+console.log(`提示：本地 origin/main 不会自动更新（git 协议被拦），下次比对已不依赖它。`);
