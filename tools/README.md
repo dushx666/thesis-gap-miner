@@ -8,7 +8,7 @@ cd tools && npm i     # 只为 build-docs.mjs 装一个 marked
 
 | 脚本 | 作用 | 用法 |
 |---|---|---|
-| `build-docs.mjs` | 把 15 份主文档 markdown 渲染成可直接在浏览器打开的 HTML，输出到 `docs/` | `node build-docs.mjs` |
+| `build-docs.mjs` | 把 17 份主文档 markdown 渲染成可直接在浏览器打开的 HTML，输出到 `docs/` | `node build-docs.mjs` |
 | `check-links.mjs` | 全量链接自检：把三个入口页的所有本地 `href`/`src` 逐条判定文件是否存在 | `node check-links.mjs` |
 | `make-summary.mjs` | 从 `data/<项目>/` 的产物生成**脱敏**成果摘要 `成果数据摘要.json` | `node make-summary.mjs [项目id]` |
 | `test-pdf.mjs` | 「点回原文」端点自测：200 / 206 / 416 / 404 四类状态码与字节数 | 先起服务，再 `node test-pdf.mjs` |
